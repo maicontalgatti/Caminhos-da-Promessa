@@ -108,7 +108,7 @@ func test_joints_bend_like_people() -> void:
 		var worst_elbow := 180.0
 		var knee := {}
 		var elbow := {}
-		for a in ["idle", "walk", "run", "talk", "interact", "gather", "pour"]:
+		for a in ["idle", "walk", "run", "talk", "interact", "gather", "pour", "give"] + (["draw", "drink", "warm", "grind", "work", "reap", "look"] if id == "traveler" else []):
 			if not anim.has_animation(a):
 				check(false, "%s tem a animação %s" % [id, a])
 				continue
@@ -315,6 +315,74 @@ func _interface(view: View3D, game: Node) -> void:
 	await wait(2)
 
 
+## Cada interação tem o seu gesto, e o que as mãos seguram aparece e some na hora certa.
+func _hands(view: View3D) -> void:
+	var h := view.hands
+	var anim := view.traveler._anim
+	for v: String in Hands3D.VERBS:
+		check(anim.has_animation(Hands3D.VERBS[v]), "o gesto de \"%s\" existe" % v)
+	var it := Interactable.new()
+	for q in [["Beber da nascente", "drink"], ["Olhar o fogo", "warm"], ["Olhar ao longe", "look"], ["Examinar a pedra", "interact"]]:
+		it.prompt_text = q[0]
+		check(Hands3D.gesture_for(it) == q[1], "%s: %s" % [q[0], q[1]])
+	it.kind = Interactable.Kind.TALK
+	check(Hands3D.gesture_for(it) == "", "conversar não mexe nas coisas")
+	it.free()
+	var arms := h._arms.mesh
+	var tris := 0
+	for s in arms.get_surface_count():
+		tris += arms.surface_get_array_index_len(s) / 3
+	check(tris > 300 and tris < 5000, "primeira pessoa mostra só os braços (%d triângulos)" % tris)
+	h.play("drink")
+	check(h.active(), "beber: as mãos trabalham")
+	for i in 900:
+		if not h.active():
+			break
+		await wait(1)
+	check(not h.active() and not h._water.visible, "beber termina sozinho e a água some")
+	h.play("warm")
+	await wait(10)
+	check(h.active(), "junto ao fogo, o gesto continua")
+	h.stop()
+	check(view.traveler._action_left == 0.0, "e acaba quando a conversa acaba")
+	# a volta do poço, com a missão de verdade
+	var home := view.player.global_position
+	QuestManager.start_quest("canaan_wells", true)
+	Inventory.add("clay_jar")
+	var well: Interactable = null
+	for n in r.get_tree().get_nodes_in_group("interactable"):
+		if (n as Interactable).dialogue_id == Hands3D.WELL:
+			well = n
+	view.player.global_position = well.global_position + Vector2(0, 22)
+	view.traveler.snap()
+	view._on_focus(well)
+	well.interact(view.player)
+	check(h.kind == "draw", "no poço, com o cântaro: puxa a corda")
+	for i in 900:
+		if h._jar_y < 0.0:
+			break
+		await wait(1)
+	check(h._jar.visible and h._jar_y < 0.0, "o cântaro desce no poço")
+	for i in 20:
+		if Inventory.count("clay_jar_full") > 0:
+			break
+		DialogueManager.advance()
+		await wait(1)
+	DialogueManager._end()
+	check(h.kind == "draw" and h._raised, "leu depressa: a corda ainda termina de subir")
+	for i in 900:
+		if not h.active():
+			break
+		await wait(1)
+	check(not h.active() and not h._jar.visible, "com o cântaro em cima, as mãos descansam")
+	Inventory.remove("clay_jar_full")
+	Inventory.remove("clay_jar", Inventory.count("clay_jar"))
+	GameState.quests.erase("canaan_wells")
+	view.player.global_position = home
+	view.traveler.snap()
+	await wait(3)
+
+
 ## A água do cocho sobe a cada cântaro, com encenação, e volta certa de um save.
 func _trough(view: View3D) -> void:
 	var t := view.trough
@@ -389,6 +457,7 @@ func test_attach_and_detach() -> void:
 	check(view.scene.tree_count > 200 and view.scene.grass_total > 3000, "vegetação montada (%d árvores, %d tufos)" % [view.scene.tree_count, view.scene.grass_total])
 	await _interface(view, game)
 	await _trough(view)
+	await _hands(view)
 	# câmera
 	view.rig.set_first_person(true)
 	await wait(20)

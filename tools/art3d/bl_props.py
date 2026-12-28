@@ -190,7 +190,7 @@ def house(w=4.8, d=4.2, h=2.75, seed=0, door_x=0.0, windows=(), ladder=None, can
 def jar(seed=0, s=1.0, tall=1.0, layer="terracotta", lid=False):
     """Jarro cananeu: corpo ovoide, base estreita, gargalo curto e duas alças."""
     g = Geo()
-    q = [(.02, 0), (.075, .0), (.10, .03), (.155, .14), (.178, .25), (.168, .34), (.115, .42), (.068, .455), (.062, .50), (.084, .535), (.080, .55), (.058, .545), (.050, .48)]
+    q = [(.0, 0), (.075, .0), (.10, .03), (.155, .14), (.178, .25), (.168, .34), (.115, .42), (.068, .455), (.062, .50), (.084, .535), (.080, .55), (.058, .545), (.050, .48)]
     lathe(g, [(r * s, y * s * tall) for r, y in q], layer, 14, bumps=.03, seed=seed, dirt=[.55 if y < .08 else .12 for _, y in q for _ in range(15)])
     g.add([(math.cos(a) * .054 * s, .485 * s * tall, math.sin(a) * .054 * s) for a in np.linspace(0, 2 * math.pi, 9)[:-1]], [tuple(range(8))[::-1]], layer, pal="char")
     for a in (seed * 1.3, seed * 1.3 + math.pi):

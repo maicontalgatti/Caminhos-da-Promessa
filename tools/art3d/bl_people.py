@@ -950,15 +950,65 @@ class Pose:
     def key(self, frame, rot, hips=(0, 0, 0)):
         """rot: osso -> lista de (eixo do mundo, graus), aplicada no referencial do pai."""
         for pb in self.arm.pose.bones:
-            q = Quaternion()
-            for ax, deg in rot.get(pb.name, []):
-                q = Quaternion(ax, math.radians(deg)) @ q
+            q = self.turn(rot.get(pb.name, []))
             r = self.rest[pb.name]
             pb.rotation_quaternion = (r.inverted() @ q.to_matrix() @ r).to_quaternion()
             pb.keyframe_insert("rotation_quaternion", frame=frame)
         pb = self.arm.pose.bones["hips"]
         pb.location = self.rest["hips"].inverted() @ Vector(hips)
         pb.keyframe_insert("location", frame=frame)
+
+    @staticmethod
+    def turn(steps):
+        """Giro de um osso: lista de (eixo, graus) ou um quaternion já pronto."""
+        if isinstance(steps, Quaternion):
+            return steps
+        q = Quaternion()
+        for ax, deg in steps:
+            q = Quaternion(ax, math.radians(deg)) @ q
+        return q
+
+    def trunk(self, r, hips, point, last="chest"):
+        """Onde vai parar um ponto do corpo preso ao tronco, e o giro acumulado até ali."""
+        J = self.J
+        at, q = Vector(J["hips"]) + Vector(hips), Quaternion()
+        prev = Vector(J["hips"])
+        for b in ("hips", "spine", "chest", "neck", "head"):
+            here = Vector(J[b])
+            at = at + q @ (here - prev)
+            q = q @ self.turn(r.get(b, []))
+            prev = here
+            if b == last:
+                break
+        return at + q @ (Vector(point) - prev), q
+
+    def reach(self, r, hips, S, target, pole=(.45, .30, -1), palm=0.0, bend=0.0):
+        """Leva o punho a `target` (mundo; x do lado esquerdo, y para trás): braço e antebraço por
+        cinemática inversa. palm = giro do antebraço no próprio eixo; bend = dobra da mão."""
+        k = -1 if S == ".R" else 1
+        J = {a: Vector((J_[0] * k, J_[1], J_[2])) for a, J_ in self.J.items() if a in ("arm", "elbow", "wrist", "tip")}
+        sh, qc = self.trunk(r, hips, J["arm"])
+        l1, l2 = (J["elbow"] - J["arm"]).length, (J["wrist"] - J["elbow"]).length
+        to = Vector(target) - sh
+        d = max(min(to.length, (l1 + l2) * .985), abs(l1 - l2) * 1.05)
+        u = to.normalized()
+        side = Vector((pole[0] * k, pole[1], pole[2]))
+        side = (side - u * side.dot(u)).normalized()
+        a = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)
+        el = sh + u * (l1 * a) + side * (l1 * math.sqrt(max(0, 1 - a * a)))
+        wr = sh + u * d
+        q1 = (J["elbow"] - J["arm"]).rotation_difference(el - sh)
+        q2 = (J["wrist"] - J["elbow"]).rotation_difference(wr - el)
+        # sai do giro do braço, para o antebraço não torcer no cotovelo
+        fore = q1 @ (J["wrist"] - J["elbow"])
+        q2 = fore.rotation_difference(wr - el) @ q1
+        ax = (wr - el).normalized()
+        q2 = Quaternion(ax, math.radians(palm * .5 * k)) @ q2
+        across = (q2 @ Vector((1, 0, 0)))
+        q3 = Quaternion(across, math.radians(bend)) @ Quaternion(ax, math.radians(palm * .5 * k)) @ q2
+        r["arm" + S] = qc.inverted() @ q1
+        r["forearm" + S] = q1.inverted() @ q2
+        r["hand" + S] = q2.inverted() @ q3
 
     def leg(self, S, foot_y, foot_z, hips, pitch=0.0, hip_x=0.0):
         """Cinemática inversa no plano do passo: ângulos de coxa, canela e pé para pôr o tornozelo no alvo."""
@@ -1084,19 +1134,147 @@ def animate(arm, J, c):
         return r, h
     action("interact", 30, interact)
 
-    def gather(t):
-        g = float(smooth(0, .36, t) * smooth(1.0, .66, t))
-        h = [0, .10 * g, -.40 * leg / .83 * g]
+    u = J["arm"][2] / 1.40                                 # os alvos das mãos são de um adulto de 1,72 m
+    k83 = leg / .83
+
+    def at(x, y, z):
+        return Vector((x * u, y * u, z * u))
+
+    def mix(a, b, g):
+        return a.lerp(b, float(g))
+
+    def rest_hand(r, h, S):
+        """Mão solta ao lado do corpo."""
+        k = -1 if S == ".R" else 1
+        p, _ = ps.trunk(r, h, Vector((J["arm"][0] * k + .07 * u * k, -.03 * u, J["arm"][2] - .53 * u)))
+        return p
+
+    def body(h, spine, chest, neck, head, feet, turn=0.0):
         r = {}
-        r.update(ps.leg(".L", -.22 * g, 0, h, 0))
-        r.update(ps.leg(".R", .24 * g, .03 * g, h, 34 * g))
-        r["spine"] = [(X, lean + 26 * g)]
-        r["chest"] = [(X, lean * .5 + 16 * g)]
-        r["neck"] = [(X, -lean * .9 - 8 * g)]
-        r["head"] = [(X, -lean * .4 - 4 * g)]
-        r.update(arms(2 + 40 * g, 1 + 46 * g, 15 + 14 * g, 18 + 10 * g))
+        for S, (y, z, pitch) in zip((".L", ".R"), feet):
+            r.update(ps.leg(S, y, z, h, pitch))
+        r["spine"] = [(X, lean + spine)]
+        r["chest"] = [(X, lean * .5 + chest), (Z, turn)]
+        r["neck"] = [(X, -lean * .9 + neck)]
+        r["head"] = [(X, -lean * .4 + head)]
+        return r
+
+    def kneel(g):
+        """Um joelho perto do chão: quadril e pés."""
+        return [0, .08 * g * u, -.43 * k83 * g], ((-.24 * g, 0, 0), (.27 * g, .04 * g, 40 * g))
+
+    def gather(t):
+        """Abaixa, pega com a mão direita e guarda na bolsa."""
+        g = float(smooth(0, .34, t) * smooth(.94, .58, t))
+        h, feet = kneel(g)
+        r = body(h, 22 * g, 13 * g, -5 * g, 0, feet, 10 * g)
+        low = at(-.10, -.46, .09)
+        bag = at(-.16, -.20, .98)
+        a, b = smooth(.08, .36, t), smooth(.46, .74, t)
+        p = mix(mix(rest_hand(r, h, ".R"), low, a), bag, b)
+        ps.reach(r, h, ".R", mix(p, rest_hand(r, h, ".R"), smooth(.80, 1, t)), palm=20 * float(a), bend=-14 * float(a))
+        knee = at(.13, -.36, .56)
+        ps.reach(r, h, ".L", mix(rest_hand(r, h, ".L"), knee, g), palm=10 * g)
         return r, h
-    action("gather", 40, gather)
+    action("gather", 44, gather)
+
+    def give(t):
+        """Estende com as duas mãos o que se entrega, ou recebe."""
+        g = float(smooth(0, .30, t) * smooth(1, .70, t))
+        h = [0, -.02 * g, -.012 * g]
+        r = body(h, 6 * g, 5 * g, 0, 2 * g, ((-.08 * g, 0, 0), (.05 * g, 0, 0)))
+        for S, k in ((".L", 1), (".R", -1)):
+            ps.reach(r, h, S, mix(rest_hand(r, h, S), at(.105 * k, -.47, 1.10), g), palm=-55 * g)
+        return r, h
+    action("give", 52, give)
+
+    more = c["seed"] == 1                                  # daqui em diante, só o viajante
+
+    def draw(t):
+        """Puxa a corda do poço, mão sobre mão (em laço)."""
+        s_ = math.sin(2 * math.pi * t)
+        h = [.012 * s_, .01, -.05 + .014 * math.cos(4 * math.pi * t)]
+        r = body(h, 7 + 3 * math.cos(4 * math.pi * t), 4, -6, -6, ((-.16, 0, 0), (.16, .015, 12)), 9 * s_)
+        for S, k, ph in ((".L", 1, 0), (".R", -1, .5)):
+            p = (t + ph) % 1
+            if p < .58:                                    # puxa: mão fechada na corda
+                q = float(smooth(0, .58, p))
+                w = at(.012 * k, -.40 + .05 * q, 1.60 - .56 * q)
+            else:                                          # solta e volta a pegar no alto
+                q = float(smooth(.58, 1, p))
+                w = at((.012 + .13 * math.sin(math.pi * q)) * k, -.35 - .05 * q + .06 * math.sin(math.pi * q), 1.04 + .56 * q)
+            ps.reach(r, h, S, w, (.75, .2, -1), palm=0, bend=0)
+        return r, h
+
+    def drink(t):
+        """Ajoelha, junta água nas mãos e leva à boca."""
+        g = float(smooth(0, .22, t) * smooth(1, .84, t))
+        up = float(smooth(.40, .56, t) * smooth(.80, .70, t))
+        h, feet = kneel(g)
+        r = body(h, (30 - 15 * up) * g, (17 - 9 * up) * g, -8 * g + 2 * up, (-2 + 6 * up) * g, feet)
+        mouth, _ = ps.trunk(r, h, (0, J["head"][1] - .135 * u, J["head"][2] + .035 * u), "head")
+        for S, k in ((".L", 1), (".R", -1)):
+            low = at(.045 * k, -.55, .16 + .02 * math.sin(t * 40) * (1 - up))
+            top = mouth + at(.045 * k, -.075, -.165)
+            p = mix(rest_hand(r, h, S), mix(low, top, up), smooth(.04, .24, t) * smooth(.98, .82, t))
+            ps.reach(r, h, S, p, (.9, .1, -1), palm=-80 * g, bend=-10 * g)
+        return r, h
+
+    def warm(t):
+        """Agachado junto ao fogo, palmas para a brasa (em laço)."""
+        w = 2 * math.pi * t
+        h, feet = kneel(1.0)
+        h = [.010 * math.sin(w), h[1], h[2] + .003 * math.sin(2 * w)]
+        r = body(h, 13 + math.sin(2 * w), 8 + math.sin(2 * w), -4, 0, feet, 3 * math.sin(w))
+        rub = float(smooth(.52, .60, t) * smooth(.92, .84, t))
+        for S, k in ((".L", 1), (".R", -1)):
+            open_ = at(.13 * k, -.52, .80 + .012 * math.sin(2 * w + k))
+            close = at(.024 * k, -.44 + .035 * k * math.sin(16 * w), .84)
+            ps.reach(r, h, S, mix(open_, close, rub), (.8, .1, -1), palm=30 * (1 - rub), bend=-42 * (1 - rub))
+        return r, h
+
+    def grind(t):
+        """De joelhos, empurra a mó de mão para a frente e puxa (em laço)."""
+        q = .5 - .5 * math.cos(2 * math.pi * t)
+        h = [0, .02 - .10 * q * u, -.44 * k83]
+        r = body(h, 20 + 14 * q, 12 + 8 * q, -8, -4, ((.40 * k83, .05, 62), (.40 * k83, .05, 62)))
+        for S, k in ((".L", 1), (".R", -1)):
+            ps.reach(r, h, S, at(.095 * k, -.38 - .23 * q, .33 - .03 * q), (.9, .3, -.6), palm=25, bend=-22)
+        return r, h
+
+    def work(t):
+        """Trabalho à altura da cintura: amassar, girar a roda, passar o fio (em laço)."""
+        w = 2 * math.pi * t
+        h = [.010 * math.sin(w), .05, -.05]
+        r = body(h, 20 + 3 * math.sin(2 * w), 11, -3, 2, ((-.12, 0, 0), (.10, 0, 0)), 5 * math.sin(w))
+        for S, k in ((".L", 1), (".R", -1)):
+            a = w + (0 if k > 0 else math.pi)
+            ps.reach(r, h, S, at((.12 + .035 * math.cos(a)) * k, -.50 - .05 * math.sin(a), .92 + .035 * math.cos(a)), (.8, .2, -1), palm=20, bend=-12)
+        return r, h
+
+    def reap(t):
+        """A esquerda junta as hastes, a direita passa a foice (em laço)."""
+        q = float(smooth(.10, .42, t) * smooth(1, .60, t))
+        w = 2 * math.pi * t
+        h = [0, .07, -.16 * k83]
+        r = body(h, 34, 18, -12, -6, ((-.22, 0, 0), (.20, .03, 24)), -10 + 22 * q)
+        ps.reach(r, h, ".L", at(.13 + .05 * math.sin(w), -.56, .52 + .05 * q), (.8, .2, -1), palm=0)
+        ps.reach(r, h, ".R", at(-.42 + .44 * q, -.40 - .16 * math.sin(math.pi * q), .36), (.8, .3, -.8), palm=20, bend=0)
+        return r, h
+
+    def look(t):
+        """Mão em pala sobre os olhos, varrendo o horizonte (em laço)."""
+        w = 2 * math.pi * t
+        h = [.012 * math.sin(w), 0, -.006]
+        r = body(h, 0, -1 + math.sin(2 * w), 0, -2, ((-.03, 0, 0), (.03, 0, 0)), 9 * math.sin(w))
+        r["head"].append((Z, 12 * math.sin(w)))
+        brow, _ = ps.trunk(r, h, (-.165 * u, J["head"][1] - .135 * u, J["head"][2] + .085 * u), "head")
+        ps.reach(r, h, ".R", brow, (1, -.25, -.55), palm=70, bend=0)
+        ps.reach(r, h, ".L", rest_hand(r, h, ".L"))
+        return r, h
+    if more:
+        for n, frames, fn in (("draw", 34, draw), ("drink", 92, drink), ("warm", 144, warm), ("grind", 32, grind), ("work", 44, work), ("reap", 42, reap), ("look", 120, look)):
+            action(n, frames, fn)
 
     def pour(t):
         """Despejar um cântaro: ergue com as duas mãos, inclina e devolve (3 s; o jarro é do jogo)."""
@@ -1129,7 +1307,7 @@ def animate(arm, J, c):
         t.mute = True
 
 
-def preview(name, path):
+def preview(name, path, shots=None):
     """Foto de revisão: frente, lado, costas e um quadro do passo."""
     from mathutils import Euler
     sc = bpy.context.scene
@@ -1151,7 +1329,7 @@ def preview(name, path):
     q = tint[np.round(a[:, 2] * 255).astype(int)] * a[:, :1]
     col.data.foreach_set("color", np.c_[q, np.ones(len(q))].astype(np.float32).ravel())
     ob.data.color_attributes.active_color = col
-    shots = [(0, None, 1, 2.1, .88), (90, None, 1, 2.1, .88), (180, None, 1, 2.1, .88), (35, "walk", 1, 2.1, .88), (90, "walk", 7, 2.1, .88), (90, "run", 5, 2.1, .88), (25, "talk", 30, 2.1, .88), (12, None, 1, .46, 1.56)]
+    shots = shots or [(0, None, 1, 2.1, .88), (90, None, 1, 2.1, .88), (180, None, 1, 2.1, .88), (35, "walk", 1, 2.1, .88), (90, "walk", 7, 2.1, .88), (90, "run", 5, 2.1, .88), (25, "talk", 30, 2.1, .88), (12, None, 1, .46, 1.56)]
     for i, (ang, act, fr, scale, z) in enumerate(shots):
         arm.animation_data.action = bpy.data.actions[act] if act else None
         if act and bpy.data.actions[act].slots:
@@ -1182,6 +1360,12 @@ def strays(name):
             print("solto", i, tuple(round(x, 2) for x in r.co), tuple(round(x, 2) for x in q.co), w)
 
 
+def gestures(name, path):
+    """Folha de revisão dos gestos: cada um em três quadros, de través e de lado."""
+    preview(name, path, [(ang, a, max(1, int(f * bpy.data.actions[a].frame_range[1])), 2.0, .85)
+            for a in ("gather", "give", "draw", "drink", "warm", "grind", "work", "reap", "look") if a in bpy.data.actions for ang in (35, 90) for f in (.15, .42, .65)])
+
+
 names = [a for a in args() if a in PEOPLE] or list(PEOPLE)
 for n in names:
     build(n)
@@ -1189,3 +1373,5 @@ for n in names:
         strays(n)
     if "--preview" in args():
         preview(n, args()[args().index("--preview") + 1])
+    if "--gestures" in args():
+        gestures(n, args()[args().index("--gestures") + 1])

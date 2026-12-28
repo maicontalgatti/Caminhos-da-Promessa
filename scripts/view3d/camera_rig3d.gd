@@ -50,6 +50,28 @@ var _want_mouse := false
 var _face := Vector3.INF
 ## Altura dos olhos de quem conversa com o viajante.
 var partner_eyes := 1.55
+## Gesto em primeira pessoa: olhos do corpo animado, mãos e quanto o olhar já foi até elas.
+var _act := 0.0
+var _act_eye := Vector3.ZERO
+var _act_hands := Vector3.ZERO
+var _act_on := false
+var _act_free := false
+
+
+## `eye` = olhos do corpo durante um gesto (INF = nenhum); `at` = as mãos. Com `free`
+## o olhar continua com quem joga (olhar ao longe).
+func watch(eye: Vector3, at: Vector3, free := false) -> void:
+	_act_on = eye.is_finite()
+	if _act_on:
+		_act_free = free
+		if _act < 0.01:
+			_act_eye = eye
+			_act_hands = at
+		else:
+			# segue macio: a mão vai e vem, a vista não pode tremer
+			var k := 1.0 - exp(-get_process_delta_time() * 6.0)
+			_act_eye = _act_eye.lerp(eye, k)
+			_act_hands = _act_hands.lerp(at, k * 0.7)
 
 
 static func ensure_actions() -> void:
@@ -208,6 +230,7 @@ func follow(player: Vector3, vel: Vector3, partner: Vector3, pan: Vector3, delta
 				if absf(q) < absf(best):
 					best = q
 			_shot_yaw = yaw + best
+	_act = move_toward(_act, 1.0 if _act_on else 0.0, delta / 0.45)
 	_shot = move_toward(_shot, 1.0 if partner.is_finite() else 0.0, delta / 0.9)
 	_apply(player)
 
@@ -252,6 +275,12 @@ func _blend_first(player: Vector3, talk: float) -> void:
 	var b := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, deg_to_rad(_look)) * Basis(Vector3.BACK, sway * 0.0035 * _bob)
 	if talk > 0.0 and _face.is_finite():
 		b = b.slerp(Basis.looking_at(_face - Vector3(0, 0.16, 0) - eye, Vector3.UP), talk)
+	var a := _act * _act * (3.0 - 2.0 * _act) * (1.0 - talk)
+	if a > 0.0:
+		eye = eye.lerp(_act_eye, a)
+		var to := _act_hands - Vector3(0, 0.09, 0) - eye
+		if not _act_free and Vector2(to.x, to.z).length() > 0.05:
+			b = b.slerp(Basis.looking_at(to, Vector3.UP), a * 0.82)
 	global_transform = Transform3D(global_transform.basis.slerp(b, k), global_position.lerp(eye, k))
 	fov = lerpf(FOV_THIRD, FOV_FIRST, k)
 	near = 0.07

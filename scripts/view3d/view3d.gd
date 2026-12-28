@@ -43,6 +43,7 @@ var rig: CameraRig3D
 var fx: Effects3D
 var overlay: Overlay3D
 var trough: Trough3D
+var hands: Hands3D
 var _told := {}
 var traveler: Actor3D
 var actors: Array[Actor3D] = []
@@ -118,6 +119,9 @@ func attach(m: GameMap) -> bool:
 	traveler.apply_traveler_look()
 	traveler.stepped.connect(_on_step)
 	actors.append(traveler)
+	hands = Hands3D.new()
+	add_child(hands)
+	hands.setup(self)
 	Market.changed.connect(_on_look)
 	GameState.state_replaced.connect(_on_look)
 	GameState.flag_changed.connect(_on_flag)
@@ -167,6 +171,7 @@ func detach() -> void:
 	actors.clear()
 	_props.clear()
 	trough = null
+	hands = null
 	_wired.clear()
 	traveler = null
 	scene = null
@@ -588,16 +593,12 @@ func _on_step() -> void:
 func _on_focus(target: Interactable) -> void:
 	if target != null and not _wired.has(target.get_instance_id()):
 		_wired[target.get_instance_id()] = true
-		target.interacted.connect(_on_interacted.bind(target.kind))
+		target.interacted.connect(_on_interacted.bind(target))
 
 
-func _on_interacted(_who: Node, kind: Interactable.Kind) -> void:
-	if traveler == null:
-		return
-	if kind == Interactable.Kind.COLLECT:
-		traveler.action("gather")
-	elif kind != Interactable.Kind.TALK and not (trough and trough.pouring()):
-		traveler.action("interact")
+func _on_interacted(_who: Node, what: Interactable) -> void:
+	if traveler != null and not (trough and trough.pouring()):
+		hands.on_interact(what)
 
 
 func _on_look() -> void:

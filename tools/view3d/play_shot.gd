@@ -47,6 +47,8 @@ func _ready() -> void:
 			await call("_shot_" + s)
 		elif s.begins_with("fala="):
 			await _talk_to(s.trim_prefix("fala="))
+		elif s.begins_with("gesto="):
+			await _gesture(s.trim_prefix("gesto="))
 		elif s.begins_with("flag="):
 			GameState.set_flag(s.trim_prefix("flag="), true)
 			await wait(0.6)
@@ -56,6 +58,67 @@ func _ready() -> void:
 			await put(p[0], p[1], deg_to_rad(p[2]), p[3], p[4])
 			await snap(s.replace(":", "_").replace("-", "m"))
 	get_tree().quit()
+
+
+## "gesto=<nome>[:<momento 0..1>]": o viajante faz o gesto onde está, por fora e pelos olhos dele.
+func _gesture(spec: String) -> void:
+	var p := spec.split(":")
+	var k := float(p[1]) if p.size() > 1 else 0.45
+	for first: bool in [false, true]:
+		view.rig.set_first_person(first)
+		if not first:
+			view.rig.set_orbit(view.traveler.rotation.y + 0.9, 14.0, 3.6)
+		else:
+			view.rig.set_orbit(view.traveler.rotation.y + PI)
+		await wait(0.7)
+		if p[0] == "draw":
+			view.hands._well = Vector3(30, view.scene.height_at(30, 21), 21)
+		if p[0] == "gather":
+			view.hands._item.mesh = view._prop_meshes.wool
+		view.hands.play(p[0], view.hands._well if p[0] == "draw" else Vector3.INF)
+		await wait(view.hands._length * k if not p[0] in Hands3D.HELD else 1.6)
+		await snap("%s_%s" % [p[0], "olhos" if first else "fora"])
+		view.hands.stop()
+		await wait(0.4)
+	view.rig.set_first_person(false)
+
+
+## O poço de verdade: a missão ativa, o cântaro na bolsa e a conversa que o enche.
+func _shot_puxar() -> void:
+	QuestManager.start_quest("canaan_wells", true)
+	for first: bool in [false, true]:
+		view.rig.set_first_person(first)
+		Inventory.add("clay_jar")
+		await put(30.1, 22.1, 0.9, 16.0, 4.2)
+		if first:
+			view.rig.set_orbit(0.0)
+			await wait(0.5)
+		var well: Interactable = null
+		for n in get_tree().get_nodes_in_group("interactable"):
+			if (n as Interactable).dialogue_id == "well_examine":
+				well = n
+		player.detector.focus_changed.emit(well)
+		well.interact(player)
+		var who := "olhos" if first else "fora"
+		await wait(1.8)
+		await snap("poco_desce_" + who)
+		while DialogueManager.is_active() and Inventory.count("clay_jar_full") == 0:
+			DialogueManager.advance()
+			await wait(0.1)
+		await wait(2.4)
+		await snap("poco_sobe_" + who)
+		await _finish_talk()
+		Inventory.remove("clay_jar_full")
+		# fecha o cartão de descoberta que a conversa abriu
+		for i in 6:
+			var e := InputEventAction.new()
+			e.action = "interact"
+			e.pressed = true
+			Input.parse_input_event(e)
+			await wait(0.35)
+		await _finish_talk()
+		view.hands.stop()
+	view.rig.set_first_person(false)
 
 
 ## Conversa com qualquer personagem da região, em terceira pessoa.
@@ -273,6 +336,18 @@ func _finish_talk() -> void:
 
 
 ## Três cântaros no bebedouro: a mesma conversa e os mesmos itens da missão.
+func _shot_cocho_olhos() -> void:
+	QuestManager.start_quest("canaan_wells", true)
+	view.rig.set_first_person(true)
+	await put(27.7, 33.1)
+	Inventory.add("clay_jar_full", 1)
+	view.map.find_object("examinable", "canaan_trough").get_node("Interactable").interact(player)
+	await wait(1.6)
+	await snap("cocho_olhos")
+	await _finish_talk()
+	view.rig.set_first_person(false)
+
+
 func _shot_cocho() -> void:
 	QuestManager.start_quest("canaan_wells", true)
 	for n in 3:

@@ -83,7 +83,7 @@ func setup(id: String, node: Node2D, region: RegionScene3D) -> void:
 	mesh.extra_cull_margin = 0.6
 	_anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for a in _anim.get_animation_list():
-		_anim.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ["interact", "gather", "pour"] else Animation.LOOP_LINEAR
+		_anim.get_animation(a).loop_mode = Animation.LOOP_NONE if a in ["interact", "gather", "pour", "give", "drink"] else Animation.LOOP_LINEAR
 	for b in skeleton.get_bone_count():
 		var bn := skeleton.get_bone_name(b).to_lower()
 		if bn == "head":
@@ -236,12 +236,30 @@ func _play(anim: String, blend: float) -> void:
 		_phase = 0.0
 
 
-func action(anim: String) -> void:
+## Toca um gesto. `hold` = em laço até release() (ou até andar). false = não há o gesto.
+func action(anim: String, hold := false) -> bool:
 	if animal or not _anim.has_animation(anim):
-		return
+		return false
 	_state = ""
-	_play(anim, 0.15)
-	_action_left = _anim.get_animation(anim).length - 0.2
+	_play(anim, 0.45 if hold else 0.15)
+	_action_left = INF if hold else _anim.get_animation(anim).length - 0.2
+	return true
+
+
+func action_length() -> float:
+	return _anim.get_animation(_state).length if _anim.has_animation(_state) else 0.0
+
+
+func release() -> void:
+	_action_left = 0.0
+
+
+## Mão "l" ou "r", no mundo (o punho).
+func hand(side: String) -> Vector3:
+	var i := skeleton.find_bone("hand." + side.to_upper())
+	if i < 0:
+		i = skeleton.find_bone("hand_" + side.to_upper())
+	return skeleton.global_transform * skeleton.get_bone_global_pose(i).origin if i >= 0 else top()
 
 
 ## A cabeça acompanha quem está por perto, sem passar do que um pescoço vira.
