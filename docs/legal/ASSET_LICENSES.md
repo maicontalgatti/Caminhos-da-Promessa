@@ -22,6 +22,7 @@ Categorias:
 | `assets/shaders/` | Shader e material | Escrito para o projeto | Próprio | MIT | Verificado |
 | `assets/audio/` (138 WAV, fora `music/`) | Efeitos e ambiente | Síntese procedural (`tools/audio/generate_sfx.gd`, `synth.gd`), sementes fixas; `source: procedural` em `data/audio/sfx.json` | Próprio | CC BY 4.0 | Verificado: nenhum arquivo externo; sem metadados embutidos |
 | `assets/audio/music/` (9 WAV) | Música instrumental | Síntese procedural (`tools/audio/generate_music.gd`) a partir de partituras em `tools/audio/scores/`; catálogo em `data/audio/music.json` | Próprio (arranjos e temas originais); melodias de hinos em domínio público | Arranjos e temas originais: CC BY 4.0. Melodias: domínio público (ver "Música") | Verificado: nenhuma gravação externa; datas dos compositores conferidas em `music.json`. **Melodias transcritas de memória, pendentes de escuta humana** (KI-22) |
+| `assets/3d/` | Cenário, personagens, animais, plantas, texturas e céu da versão 3D | Gerado por `tools/art3d/`; texturas, plantas e céus derivados de 39 recursos da **Poly Haven**, corpo humano derivado de **Human Base Meshes** (Blender Studio) | Próprio, com fontes de terceiros compatíveis | Fontes: CC0 1.0. Resultado: CC BY 4.0 | Licença declarada pela fonte; autoria, link e MD5 de cada recurso em `tools/art3d/sources.json` e [ASSET_MANIFEST](../3d/ASSET_MANIFEST.md) |
 | `docs/images/` (68 PNG) | Capturas de tela | `tools/screenshot/` e capturas antigas da v0.1 (KI-04) | Próprio | CC BY 4.0 | Verificado: todas mostram o próprio jogo; sem metadados embutidos |
 | `assets/fonts/PixelifySans-Variable.ttf` | Fonte | The Pixelify Sans Project Authors | Terceiros, compatível | SIL OFL 1.1 (`assets/fonts/OFL.txt`) | Verificado: aviso de copyright presente; fonte não modificada |
 | `assets/fonts/Lora-Variable.ttf`, `Lora-Italic-Variable.ttf` | Fonte | The Lora Project Authors | Terceiros, compatível | SIL OFL 1.1 (`assets/fonts/OFL-Lora.txt`); nome reservado "Lora" | Verificado: fonte não modificada |
@@ -32,6 +33,7 @@ Categorias:
 
 ## Não incluído no repositório
 - **Godot Engine 4.7.2** (MIT): baixado à parte em `tools/godot/` (fora do Git).
+- **Blender 4.5.18 LTS** (GPL) e as fontes originais do 3D: baixados em `tools/blender/` e `tools/art3d/cache/` (fora do Git); só geram a arte.
 - **Templates de exportação**: instalados no perfil do usuário.
 - **Executável do jogo** (`CaminhosDaPromessa.exe`, `dist/`, `build/`): fora do Git. Uma distribuição do
   exe deve levar junto as licenças do Godot (MIT e componentes de terceiros), das fontes (OFL) e o

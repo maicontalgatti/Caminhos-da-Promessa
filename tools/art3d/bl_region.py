@@ -1,0 +1,743 @@
+"""Cenário 3D de uma região a partir da disposição do mapa 2D.
+
+  tools/blender/blender.exe -b --factory-startup --python tools/art3d/bl_region.py -- [região] [--keep-ground]
+Lê tools/art3d/layout/<região>.json (gerado por export_layout.gd) e regions.py, e grava em
+assets/3d/<pasta>/: <pasta>_static.glb (cenário fixo unido por célula, com a luz
+indireta e o sol das quatro fases assados por vértice), terrain.glb, control.png
+(terra, calçamento, secura, oclusão), ground.png (cor de cada ponto do chão + cascalho),
+relief.png (sulcos, pegadas e erosão), sun_mask.png e <pasta>.json (alturas, árvores,
+moitas, capim). As colinas vêm de make_hills.py, que precisa rodar antes. Os objetos soltos
+(que dependem do estado do jogo) são de bl_loose.py.
+"""
+import base64
+import json
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy
+import numpy as np
+
+import bl_props as P
+import regions
+from bl_common import ART, OUT as ASSETS, Geo, bake_vertex_ao, bake_vertex_sun, block, cloth, cycles, export, fbm, lathe, reset, smooth, stone, tube, vnoise
+import bl_plants
+
+R = regions.chosen()
+OUT = os.environ.get("ART3D_OUT") or ASSETS
+LAYOUT = R.layout
+W, H = R.W, R.H
+VILLAGE = R.folder == "village"
+# área coberta pelo mapa de controle e pelo mapa de alturas (m)
+X0, Z0, X1, Z1 = R.rect
+PX = 20
+CELL = 12.0
+
+HILLS = np.load(os.path.join(ART, "cache", "hills_%s.npz" % R.folder))
+
+props = LAYOUT["props"]
+houses = [p for p in props if p["id"].startswith("house")]
+
+
+def tiles(name):
+    return np.array([[c != "." for c in r] for r in LAYOUT["layers"][name]], float)
+
+
+def blur(a, r):
+    k = np.exp(-np.linspace(-2, 2, 2 * r + 1) ** 2)
+    k /= k.sum()
+    a = np.apply_along_axis(lambda m: np.convolve(np.pad(m, r, mode="edge"), k, "valid"), 0, a)
+    return np.apply_along_axis(lambda m: np.convolve(np.pad(m, r, mode="edge"), k, "valid"), 1, a)
+
+
+# ---------------------------------------------------------------- alturas
+
+def outside(x, z):
+    """Distância até a borda do mapa jogável (0 dentro)."""
+    dx = np.maximum(np.maximum(-x, x - W), 0)
+    dz = np.maximum(np.maximum(-z, z - H), 0)
+    return np.hypot(dx, dz)
+
+
+FLAT = R.flat
+
+
+def height(x, z):
+    x, z = np.broadcast_arrays(np.asarray(x, float), np.asarray(z, float))
+    sh = x.shape
+    x, z = x.ravel(), z.ravel()
+    p = np.stack([x, x * 0, z], 1)
+    h = fbm(p, .055, 3 + R.seed, 3) * .42 + fbm(p, .22, 9 + R.seed, 2) * .10
+    keep = np.ones_like(h)
+    for fx, fz, r in FLAT:
+        keep = np.minimum(keep, smooth(r * .72, r * 1.35, np.hypot(x - fx, z - fz)))
+    h *= keep
+    road = smooth(1.1, 2.6, np.abs(R.road_h(x, z)))
+    h = h * (.35 + .65 * road) - (1 - road) * .06 + R.swell(x, z)
+    return (h + hills("h", x, z)).reshape(sh)
+
+
+def hills(key, x, z):
+    """Amostra bilinear de um campo de make_hills.py."""
+    a = HILLS[key]
+    n = a.shape[0]
+    u = np.clip((np.asarray(x, float) - HILLS["x0"]) / HILLS["cell"] - .5, 0, n - 1.001)
+    v = np.clip((np.asarray(z, float) - HILLS["z0"]) / HILLS["cell"] - .5, 0, n - 1.001)
+    i, j = u.astype(int), v.astype(int)
+    f, g = u - i, v - j
+    return (a[j, i] * (1 - f) + a[j, i + 1] * f) * (1 - g) + (a[j + 1, i] * (1 - f) + a[j + 1, i + 1] * f) * g
+
+
+RIM = 262
+# o chão jogável sai em 4 x 3 blocos
+BW, BH = (X1 - X0) // 4, (Z1 - Z0) // 3
+
+
+def grid_lines():
+    """Linhas da malha do terreno: 2 m perto do mapa, até 7,5 m nas colinas."""
+    ring, step = [0.0], 2.0
+    while ring[-1] < RIM:
+        ring.append(min(ring[-1] + step, RIM))
+        step = min(step * 1.10, 7.5)
+    ring = np.array(ring)
+    return ([X0 - ring[::-1], np.arange(X0, X1 + 1, 2.0), X1 + ring], [Z0 - ring[::-1], np.arange(Z0, Z1 + 1, 2.0), Z1 + ring])
+
+
+def hm(x, z):
+    """Altura na malha desenhada (a grade larga das colinas corta os morros)."""
+    if X0 < x < X1 and Z0 < z < Z1:
+        return h1(x, z)
+    ex, ez = (np.unique(np.concatenate(a)) for a in grid_lines())
+    i, j = int(np.clip(np.searchsorted(ex, x) - 1, 0, len(ex) - 2)), int(np.clip(np.searchsorted(ez, z) - 1, 0, len(ez) - 2))
+    gx, gz = np.meshgrid(ex[i:i + 2], ez[j:j + 2])
+    y = height(gx, gz)
+    u, v = (x - ex[i]) / (ex[i + 1] - ex[i]), (z - ez[j]) / (ez[j + 1] - ez[j])
+    return float(np.minimum((y[0, 0] * (1 - u) + y[0, 1] * u) * (1 - v) + (y[1, 0] * (1 - u) + y[1, 1] * u) * v, y.max())) - .12
+
+
+def h1(x, z):
+    return float(height(np.array([x]), np.array([z]))[0])
+
+
+# ---------------------------------------------------------------- mapa de controle
+
+def control():
+    """Devolve (controle, cor do chão + cascalho, relevo fino em metros, umidade)."""
+    w, hh = (X1 - X0) * PX, (Z1 - Z0) * PX
+    x = X0 + (np.arange(w) + .5) / PX
+    z = Z0 + (np.arange(hh) + .5) / PX
+    gx, gz = np.meshgrid(x, z)
+    p = np.stack([gx.ravel(), np.zeros(gx.size), gz.ravel()], 1)
+    N = lambda f, s, o: fbm(p, f, s + R.seed, o).reshape(gx.shape)
+    n1, n2, n3, n4 = N(.55, 4, 4), N(2.3, 8, 3), N(.16, 14, 3), N(6.5, 19, 2)
+
+    def field(t, soft, warp=.62, pad="edge"):
+        """Camada de blocos do 2D -> campo suave com beira irregular, estendida para fora do mapa."""
+        up = np.kron(np.pad(t, ((-Z0, Z1 - H), (-X0, X1 - W)), mode=pad), np.ones((4, 4)))
+        up = blur(up, max(1, int(soft * 4)))
+        u = np.clip((gx - X0 + (n1 + n3 * .7) * warp + n2 * .12) * 4 - .5, 0, up.shape[1] - 1.001)
+        v = np.clip((gz - Z0 + (np.roll(n1, 377, 1) + np.roll(n3, 611, 1) * .7) * warp + np.roll(n2, 91, 0) * .12) * 4 - .5, 0, up.shape[0] - 1.001)
+        i, j = u.astype(int), v.astype(int)
+        fu, fv = u - i, v - j
+        return (up[j, i] * (1 - fu) + up[j, i + 1] * fu) * (1 - fv) + (up[j + 1, i] * (1 - fu) + up[j + 1, i + 1] * fu) * fv
+    paths, dry = field(tiles("Paths"), .95, .80), field(tiles("DryGrass"), 2.2, 2.4, "reflect")
+    plaza = field(tiles("Plaza"), .55) if "Plaza" in LAYOUT["layers"] else np.zeros_like(gx)
+    lat = R.road_c(gx, gz)
+    trail = np.zeros_like(gx)
+    if not VILLAGE:
+        # aqui a estrada curva de verdade; os blocos do 2D só alargam os cantos
+        paths = np.maximum(paths * .45, smooth(1.75, .55, np.abs(lat) + n3 * .35))
+        trail = smooth(.80, .22, R.trail.dist(gx, gz) + n1 * .22 + n2 * .10)
+    # a beira do caminho se perde no campo ao longo de quase um metro
+    dirt = np.maximum(smooth(.12, .74, paths + n2 * .13 + n1 * .12), trail * .9)
+    onroad = smooth(1.7, .9, np.abs(lat)) * R.road_mask(gx, gz)
+    # capim que resiste entre os sulcos
+    mid = np.exp(-((lat - .06 * n1) / .26) ** 2) * onroad
+    dirt *= 1 - .62 * mid * smooth(-.25, .35, n1 + n2 * .3)
+    trod = np.zeros_like(gx)
+    soot, damp, near = np.zeros_like(gx), np.zeros_like(gx), np.zeros_like(gx)
+    for q in props:
+        i = q["id"]
+        zz = q["y"] - (1.7 if i.startswith("house") else .4 if not i.startswith("tent") else 1.3)
+        d = np.hypot(gx - q["x"], gz - zz)
+        r = {"house_small": 3.6, "house_wide": 4.2, "tent": 3.3, "tent_plain": 3.0, "stall_produce": 2.5, "stall_textiles": 2.5, "well": 2.6, "oven": 1.5, "firepit": 1.7,
+             "journal": 1.0, "boundary_stone": .7, "firewood": 1.0, "pots": 1.2, "sacks": .9}.get(i)
+        if r:
+            trod = np.maximum(trod, smooth(r * 1.10, r * .50, d + n1 * .95 + n2 * .25))
+        if i in ("firepit", "oven"):
+            soot = np.maximum(soot, smooth(1.3, .15, np.hypot(gx - q["x"], gz - q["y"] + (.1 if i == "firepit" else -.35)) + n1 * .5 + n2 * .2))
+        if i == "well":
+            damp = np.maximum(damp, smooth(2.1, .7, d + n1 * .8 + n2 * .25))
+        if i.startswith("tree"):
+            near = np.maximum(near, smooth(2.6, .3, np.hypot(gx - q["x"], gz - q["y"]) + n1 * .6))
+    # curral pisoteado, com um corredor até o bebedouro
+    pen = np.zeros_like(gx)
+    if VILLAGE or R.folder == "dothan":
+        px, pz, pw, ph = (30.5, 34.3, 4.6, 3.2) if VILLAGE else (35.5, 26.8, 4.6, 3.6)
+        fx = np.maximum(np.abs(gx - px) - pw, 0)
+        fz = np.maximum(np.abs(gz - pz) - ph, 0)
+        pen = smooth(1.6, .0, np.hypot(fx, fz) + n1 * 1.1 + n2 * .3)
+    trod = np.maximum(trod, .95 * pen * (.66 + .55 * n1))
+    # clareiras de terra nua pelo campo e o pisado rente às cercas e muros
+    bare = smooth(.20, .46, n3 * .8 + n1 * .30 + n2 * .10) * .72
+    dirt = np.clip(np.maximum(np.maximum(dirt, trod * .97), bare * (1 - near)), 0, 1)
+    pave = np.clip(smooth(.40, .68, plaza + n2 * .18 + n4 * .05), 0, 1)
+    # umidade: junto ao poço, à sombra das árvores e nas baixadas o capim é verde
+    wet = np.clip(.34 + n3 * .85 + n1 * .35 + near * .42 + damp * .8 + (smooth(6, 0, np.abs(gz - 24.5) + np.abs(gx - 20) * .4) * .12 if VILLAGE else 0) - dry * .85, 0, 1)
+    dryness = np.clip(.90 - wet * 1.20 + n2 * .16 + (dirt * (1 - dirt)) * .9, 0, 1)
+    dirt = np.clip(dirt * (1 - pave), 0, 1)
+
+    # ------------------------------------------------ relevo fino (m)
+    micro = n2 * .010 + n4 * .004 + n1 * .02
+    soft_road = onroad * smooth(.25, .7, dirt + mid * .5)
+    for off, deep in ((.68, .060), (.98, .022)):
+        e = np.abs(lat - .05 * n1) - off
+        micro -= np.exp(-(e / .10) ** 2) * deep * soft_road * (.75 + .6 * n1)
+        micro += np.exp(-((np.abs(e) - .20) / .08) ** 2) * deep * .34 * soft_road
+    # trilha funda no meio dos caminhos de pé
+    foot = smooth(.62, 1.0, blur(paths[::4, ::4], 3).repeat(4, 0).repeat(4, 1)[:hh, :w]) * (1 - onroad)
+    foot = np.maximum(foot, trail * .8)
+    micro -= foot * .035
+    # pegadas e cascos
+    turn = R.road_angle(gx, gz)
+    r = np.random.default_rng(31)
+    print_ = np.zeros_like(gx)
+    want = np.maximum(dirt * .8, pen)
+    for _ in range(9000):
+        i, j = int(r.integers(8, w - 8)), int(r.integers(8, hh - 8))
+        if r.random() > want[j, i] * .8:
+            continue
+        a = r.uniform(0, 3.14) if pen[j, i] > .5 or onroad[j, i] < .3 else r.normal(0, .3) + turn[j, i]
+        L_, B_ = (2.3, 1.1) if r.random() < .55 else (1.2, 1.0)
+        yy, xx = np.mgrid[-5:6, -5:6]
+        u, v = xx * math.cos(a) + yy * math.sin(a), -xx * math.sin(a) + yy * math.cos(a)
+        g = np.exp(-((u / L_) ** 2 + (v / B_) ** 2))
+        ring = np.exp(-(((np.hypot(u / L_, v / B_)) - 1.7) / .5) ** 2)
+        print_[j - 5:j + 6, i - 5:i + 6] += (-g * .022 + ring * .006) * r.uniform(.5, 1)
+    micro += print_ * (1 - pave)
+    # regos de chuva atravessando os caminhos e descendo o campo
+    rill = 1 - np.abs(fbm(np.stack([gx.ravel() * .35 + n1.ravel() * 1.2, np.zeros(gx.size), gz.ravel() + n3.ravel() * 2], 1), .55, 51, 3).reshape(gx.shape)) * 2
+    micro -= smooth(.80, 1.0, rill) * .035 * (1 - pave) * smooth(.1, .5, dirt)
+
+    # ------------------------------------------------ cascalho e cor
+    edge = np.clip(dirt * (1 - dirt) * 4, 0, 1)
+    gravel = np.clip(smooth(.05, .42, n1 * .55 + n3 * .55 + n2 * .25) * .75 * smooth(.15, .6, dirt) + edge * smooth(-.15, .35, n2 + n1 * .5) * .55 + smooth(.86, 1.0, rill) * .7 * dirt
+                     - onroad * np.exp(-((np.abs(lat) - .68) / .16) ** 2) * .8, 0, 1) * (1 - pen * .7)
+    sand = smooth(.05, .40, -n1 * .5 - n3 * .5 + n2 * .1) * dirt
+    c = np.ones(gx.shape + (3,))
+    def dye(k, rgb):
+        nonlocal c
+        c = c * (1 + (np.array(rgb) - 1) * np.clip(k, 0, 1)[..., None])
+    dye(.5 + n3 * 1.1 + n1 * .5, (1.12, 1.10, 1.06))
+    dye(.5 - n3 * .9 - n2 * .5, (.84, .84, .85))
+    dye(sand, (1.13, 1.11, 1.06))                 # pó claro acumulado
+    dye(foot * .8 + soft_road * .35, (.95, .94, .93))
+    dye(smooth(-.012, -.045, micro - blur(micro, 6)), (.74, .72, .70))   # fundo dos sulcos
+    dye(smooth(.006, .02, micro - blur(micro, 6)), (1.10, 1.10, 1.08))
+    dye(soot, (.40, .39, .40))
+    dye(damp * (1 - pave * .3), (.72, .72, .74))
+    dye(pen * smooth(-.1, .5, n1 + n2 * .4), (.78, .72, .64))            # esterco e palha pisada
+    dye(near * .7, (.84, .83, .78))                # folhas caídas
+    dye(edge * .5, (.93, .92, .88))
+    # terra trazida para cima das lajes da praça, pelas beiras
+    dye(pave * smooth(.95, .45, plaza) * .8 + pave * smooth(.1, .5, n1 + n2 * .3) * .6, (.90, .84, .76))
+    d = np.gradient(micro, 1 / PX)
+    inv = 1 / np.sqrt(d[1] ** 2 + d[0] ** 2 + 1)
+    relief = np.stack([-d[1] * inv * .5 + .5, -d[0] * inv * .5 + .5, np.clip(.5 + micro * 6, 0, 1)], -1)
+    return np.stack([dirt, pave, dryness], -1), np.dstack([np.clip(c * .5, 0, 1), gravel]), relief, wet
+
+
+# ---------------------------------------------------------------- cenário fixo
+
+class Scenery:
+    def __init__(self):
+        self.cells = {}
+
+    def put(self, g, x, z, yaw=0.0, scale=1.0, y=None):
+        k = (int(x // CELL), int(z // CELL))
+        self.cells.setdefault(k, Geo()).merge(g, (x, h1(x, z) if y is None else y, z), yaw, scale)
+
+
+def build_static(ground, gravel):
+    v = Scenery()
+    n = {}
+    for p in props:
+        i, x, z = p["id"], p["x"], p["y"]
+        k = n[i] = n.get(i, 0) + 1
+        s = int(x * 7 + z * 13)
+        if i == "house_small":
+            first = k == 1
+            v.put(P.house(4.8, 4.2 if first else 3.15, 2.75 if first else 2.6, 3 if first else 8, windows=(-1.55,) if first else (1.5,), ladder=1.75 if first else None, canopy=False), x, z)
+        elif i == "house_wide":
+            v.put(P.house(6.4, 4.4, 2.95, 5, windows=(-2.1, 2.0), ladder=-1.25, canopy=True), x, z)
+        elif i == "well":
+            v.put(P.well(), x, z)
+        elif i == "tent":
+            v.put(P.tent(), x, z)
+        elif i == "tent_plain":
+            v.put(P.tent(plain=True), x, z)
+        elif i.startswith("stall"):
+            v.put(P.stall(i[6:], 1 if "prod" in i else 2), x, z)
+        elif i in ("oven", "pots", "firepit", "firewood", "journal"):
+            v.put(getattr(P, i)(), x, z)
+        elif i == "sacks":
+            v.put(P.sacks(k * 3), x, z, .2 * k)
+        elif i == "jar":
+            v.put(P.jar(k, 1.05 + .12 * (k % 3), .95 + .08 * (k % 2)), x, z, k * 1.7)
+        elif i == "basket":
+            v.put(P.basket(.27, .26, ("fig", "olive")[k % 2], k), x, z, k)
+        elif i == "boundary_stone":
+            v.put(P.boundary_stone(k), x, z, .15 * (-1) ** k)
+    if VILLAGE:
+        fold(v)
+    elif R.folder == "dothan":
+        dothan_fold(v)
+    walls(v)
+    pebbles(v, ground, gravel)
+    return v
+
+
+def fold(v):
+    """Curral da aldeia, com o portão que o 2D deixa livre, e sinais de uso ao pé das casas."""
+    f = P.fence_run([(29.0 - i * 1.17, 30.75) for i in range(3)] + [(25.5, 30.78)] + [(25.5 + .05 * math.sin(i), 30.75 + i * 1.0) for i in range(1, 7)] + [(25.5, 37.75)]
+                    + [(25.5 + i * 1.11, 37.77 + .05 * math.sin(i * 2)) for i in range(1, 9)] + [(35.5, 37.75)] + [(35.5 + .05 * math.sin(i), 37.75 - i * 1.0) for i in range(1, 7)] + [(35.5, 30.75), (34.0, 30.78), (32.5, 30.72), (31.0, 30.75)], 2)
+    hz = f.verts()
+    ky = height(hz[:, 0], hz[:, 2])
+    o = 0
+    for a in f.v:
+        a[:, 1] += ky[o:o + len(a)]
+        o += len(a)
+    split(v, f)
+    gate = P.fence_run([(0, 0), (.85, .02), (1.75, 0)], 9)
+    v.put(gate, 29.05, 30.55, 1.95)
+    v.put(straw(), 32.6, 35.2)
+    v.put(debris(4), 41.2, 10.15)
+    v.put(debris(9), 13.5, 27.0)
+
+
+def follow(v, f):
+    """Assenta uma peça comprida no relevo e a distribui pelas células."""
+    hz = f.verts()
+    ky = height(hz[:, 0], hz[:, 2])
+    o = 0
+    for a in f.v:
+        a[:, 1] += ky[o:o + len(a)]
+        o += len(a)
+    split(v, f)
+
+
+def dothan_fold(v):
+    """Curral de Dotã: cerca com a porteira ao norte, onde o 2D deixa passar."""
+    w = lambda i: .06 * math.sin(i * 1.7)
+    x0, x1, z0, z1 = 30.5, 40.5, 22.8, 30.8
+    f = P.fence_run([(34.0 - i * 1.166, z0 + w(i)) for i in range(4)] + [(x0 + w(i), z0 + i) for i in range(1, 8)] + [(x0 + i * 1.111, z1 + w(i + 3)) for i in range(0, 10)]
+                    + [(x1 + w(i + 5), z1 - i) for i in range(1, 8)] + [(x1 - i * 1.125, z0 + w(i + 2)) for i in range(0, 5)], 6)
+    follow(v, f)
+    v.put(P.fence_run([(0, 0), (.9, .02), (1.8, 0)], 12), 34.05, 22.6, 1.75)
+    v.put(straw(), 37.8, 28.4)
+
+
+def walls(v):
+    """Muros de pedra seca fora da área jogável: terraços e beira da estrada."""
+    if VILLAGE:
+        runs = (([(-9 + t * 3.1, -1.6 - .8 * math.sin(t * .8)) for t in range(12)], .85), ([(29 + t * 3.2, -1.9 + .7 * math.sin(t * .7 + 1)) for t in range(12)], .95),
+                ([(-1.4 + .4 * math.sin(t), 3 + t * 2.1) for t in range(8)], .8), ([(61.4 + .5 * math.sin(t), 2 + t * 2.1) for t in range(8)], .85),
+                ([(-1.5 - .3 * math.sin(t), 24.4 + t * 2.0) for t in range(8)], .75), ([(61.5 + .4 * math.sin(t), 24.2 + t * 2.0) for t in range(8)], .8),
+                ([(-6 + t * 2.9, 41.5 + .6 * math.sin(t * .9)) for t in range(11)], .7), ([(36 + t * 2.9, 41.6 + .7 * math.sin(t * .8 + 2)) for t in range(10)], .8))
+    elif R.folder == "dothan":
+        runs = (([(20 + t * 3.0, -2.8 - .7 * math.sin(t * .7)) for t in range(14)], .7), ([(66.0 + .6 * math.sin(t), 6 + t * 2.3) for t in range(9)], .8),
+                ([(6 + t * 3.1, 42.4 + .7 * math.sin(t * .8)) for t in range(16)], .7))
+    else:
+        # terraços abandonados: trechos curtos, sem fechar a passagem de ninguém
+        runs = (([(-8 + t * 2.9, -2.6 - .7 * math.sin(t * .7)) for t in range(10)], .75), ([(33 + t * 3.0, -3.0 + .8 * math.sin(t * .6 + 1)) for t in range(12)], .85),
+                ([(4 + t * 3.1, 37.0 + .7 * math.sin(t * .8)) for t in range(9)], .7), ([(41 + t * 2.8, 36.6 + .6 * math.sin(t * .9 + 2)) for t in range(9)], .75))
+    for i, (pts, h) in enumerate(runs):
+        fine = []
+        for a, b in zip(pts[:-1], pts[1:]):
+            for t in np.linspace(0, 1, 5)[:-1]:
+                fine.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+        split(v, P.drystone(fine, h, 30 + i, h1))
+
+
+def pebbles(v, ctrl, gravel):
+    """Pedrinhas nas beiras dos caminhos, ao pé dos muros e das árvores, em grupos."""
+    r = np.random.default_rng(41)
+    n = 0
+    while n < 620:
+        x, z = r.uniform(X0 + 2, X1 - 2), r.uniform(Z0 + 2, Z1 - 2)
+        i, j = int((x - X0) * PX), int((z - Z0) * PX)
+        k = ctrl[j, i, 0]
+        if ctrl[j, i, 1] > .2 or r.random() > .10 + 1.4 * k * (1 - k) * 2 + gravel[j, i] * .5 or any(abs(x - p["x"]) < 3.4 and -4.6 < z - p["y"] < .1 for p in houses):
+            continue
+        g = Geo()
+        for _ in range(int(r.integers(1, 5))):
+            q = r.normal(0, .22, 2)
+            stone(g, (q[0], -.006, q[1]), float(r.gamma(3, .013)) + .018, "limestone", seed=int(r.integers(999)), sub=0 if r.random() < .8 else 1, squash=(1, .62, .85), dirt=.35)
+            n += 1
+        v.put(g, x, z, r.uniform(0, 6))
+
+
+def split(v, g):
+    """Distribui uma peça comprida pelas células, face a face."""
+    pos = g.verts()
+    o = 0
+    for i, f in enumerate(g.f):
+        c = pos[f].mean(0)
+        cell = v.cells.setdefault((int(c[0] // CELL), int(c[2] // CELL)), Geo())
+        base = cell.n
+        cell.v.append(pos[f])
+        cell.f.append([base + j for j in range(len(f))])
+        cell.n += len(f)
+        cell.uv += g.uv[o:o + len(f)]
+        cell.l2 += g.l2[o:o + len(f)]
+        cell.col += g.col[o:o + len(f)]
+        cell.flat.append(g.flat[i])
+        o += len(f)
+
+
+def straw():
+    """Palha espalhada no curral."""
+    g = Geo()
+    lathe(g, [(.95, -.03), (.70, .10), (.35, .24), (0, .30)], "straw", 12, bumps=.28, seed=3, squash=.8)
+    r = np.random.default_rng(5)
+    for i in range(26):
+        a, d = r.uniform(0, 6.28), r.uniform(.8, 1.9)
+        x, z, b = math.cos(a) * d, math.sin(a) * d, r.uniform(0, 3.14)
+        tube(g, [(x, .012, z), (x + math.cos(b) * .3, .02, z + math.sin(b) * .3)], .008, "straw", 3, caps=False)
+    return g
+
+
+def debris(seed):
+    """Cacos de cerâmica, gravetos e pedrinhas: sinais de uso ao pé das casas."""
+    g = Geo()
+    r = np.random.default_rng(seed)
+    for i in range(16):
+        x, z = r.normal(0, .55, 2)
+        k = i % 3
+        if k == 0:
+            block(g, (x, .012, z), (r.uniform(.05, .11), .014, r.uniform(.04, .08)), "terracotta", r.uniform(0, 6), seed=i, rough=.3, n=1, tilt=(r.uniform(-.2, .2), 0))
+        elif k == 1:
+            a = r.uniform(0, 6)
+            tube(g, [(x, .012, z), (x + math.cos(a) * .16, .02, z + math.sin(a) * .16)], .009, "bark", 4, seed=i)
+        else:
+            stone(g, (x, .0, z), r.uniform(.03, .07), "limestone", seed=i + 40, sub=1)
+    return g
+
+
+# ---------------------------------------------------------------- terreno
+
+def terrain_objects():
+    """Malha em blocos. COR.b = 1 nas serras do fundo (só silhueta e neblina)."""
+    obs = []
+
+    def surface(gx, y, gz, name, far=0.0, wrap=False):
+        rows, k = gx.shape
+        v = np.stack([gx, y, gz], -1).reshape(-1, 3)
+        f = [(j * k + i, (j + 1) * k + i, (j + 1) * k + i + 1, j * k + i + 1) for j in range(rows - 1) for i in range(k - 1)]
+        dx, dz = np.gradient(v.reshape(rows, k, 3), axis=1), np.gradient(v.reshape(rows, k, 3), axis=0)
+        nrm = np.cross(dz, dx).reshape(-1, 3)
+        nrm *= np.sign(nrm[:, 1:2])
+        nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
+        g = Geo()
+        if np.cross(v[f[0][1]] - v[f[0][0]], v[f[0][3]] - v[f[0][0]])[1] < 0:
+            f = [q[::-1] for q in f]
+        g.add(v, f, 0, uv=np.stack([v[:, 0], v[:, 2]], 1))
+        g.col = [(1, 0, far, 1)] * len(g.col)
+        ob = g.to_object(name, sharp=180)
+        ob.data.normals_split_custom_set_from_vertices(np.stack([nrm[:, 0], -nrm[:, 2], nrm[:, 1]], 1).tolist())
+        obs.append(ob)
+
+    def grid(xs, zs, name):
+        gx, gz = np.meshgrid(xs, zs)
+        surface(gx, height(gx, gz), gz, name)
+    for j in range(3):
+        for i in range(4):
+            grid(np.arange(X0 + i * BW, X0 + (i + 1) * BW + 1, 1.0), np.arange(Z0 + j * BH, Z0 + (j + 1) * BH + 1, 1.0), f"in_{i}_{j}")
+    ex, ez = grid_lines()
+    cut = lambda a: [a[:len(a) // 2 + 1], a[len(a) // 2:]]
+    xs, zs = cut(ex[0]) + [ex[1]] + cut(ex[2]), cut(ez[0]) + [ez[1]] + cut(ez[2])
+    for j in range(5):
+        for i in range(5):
+            if i == 2 and j == 2:
+                continue
+            grid(xs[i], zs[j], f"out_{i}_{j}")
+    # duas fileiras de serras, cada vez mais azuis: dão a profundidade do vale
+    for k, (r0, r1, top, seed) in enumerate(((285, 430, 78, 5), (440, 590, 150, 9))):
+        a = np.linspace(0, 2 * math.pi, 133)
+        q = np.linspace(0, 1, 7)
+        A, Q = np.meshgrid(a, q)
+        dist = r0 + (r1 - r0) * Q
+        ca, sa = np.cos(A), np.sin(A)
+        m = fbm(np.stack([ca.ravel() * 4.2, Q.ravel() * .8, sa.ravel() * 4.2], 1), 1.0, seed + R.seed, 4).reshape(A.shape)
+        n = 1 - np.abs(fbm(np.stack([ca.ravel() * 9, Q.ravel() * 1.6, sa.ravel() * 9], 1), 1.0, seed + 3 + R.seed, 3).reshape(A.shape)) * 1.6
+        low = 1 - .72 * np.exp(-(sa / .13) ** 2)  # o vale continua aberto a leste e oeste
+        y = -4 + top * smooth(0, .72, Q) * (.62 + .42 * m + .20 * n) * low
+        y[-1] *= .8
+        surface(CX + ca * dist, y, CZ + sa * dist, f"far_{k}", 1.0)
+    return obs
+
+
+CX, CZ = W / 2, H / 2
+
+
+# direção até o sol/lua em cada fase: (x leste, z sul, elevação em graus). Igual a sky_light.gd.
+SUN = {"morning": (.90, .44, 22), "day": (-.42, .91, 48), "evening": (-.93, .36, 15), "night": (.35, .94, 58)}
+
+
+def bake_ground(ctrl, leaf_objs):
+    """Oclusão e sombra do sol no chão, assadas em imagem: devolve (oclusão, sombra das 4 fases)."""
+    xs, zs = np.arange(X0, X1 + .1, 1.0), np.arange(Z0, Z1 + .1, 1.0)
+    gx, gz = np.meshgrid(xs, zs)
+    v = np.stack([gx, height(gx, gz), gz], -1).reshape(-1, 3)
+    k = len(xs)
+    g = Geo()
+    g.add(v, [(j * k + i, (j + 1) * k + i, (j + 1) * k + i + 1, j * k + i + 1) for j in range(len(zs) - 1) for i in range(k - 1)], 0,
+          uv=[((x - X0) / (X1 - X0), 1 - (z - Z0) / (Z1 - Z0)) for x, _, z in v])
+    ob = g.to_object("ground", sharp=180)
+    ob.data.uv_layers["UVMap"].data.foreach_set("uv", np.asarray([(u, w) for u, w in g.uv], np.float32).ravel())
+    ob.data.uv_layers.active = ob.data.uv_layers["UVMap"]
+    img = bpy.data.images.new("ao", ctrl.shape[1], ctrl.shape[0], float_buffer=True)
+    m = bpy.data.materials.new("bake")
+    m.use_nodes = True
+    t = m.node_tree.nodes.new("ShaderNodeTexImage")
+    t.image = img
+    m.node_tree.nodes.active = t
+    ob.data.materials.append(m)
+    sc = cycles(20)
+    sc.world.light_settings.distance = 3.2
+    sc.render.bake.margin = 2
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.bake(type="AO", target="IMAGE_TEXTURES")
+    a = np.empty(ctrl.shape[0] * ctrl.shape[1] * 4, np.float32)
+    img.pixels.foreach_get(a)
+    ao = blur(np.clip(a.reshape(ctrl.shape[0], ctrl.shape[1], 4)[..., 0], 0, 1), 2)
+    # segundo passe curto: a sombra de contato que prende cada objeto no chão
+    sc.world.light_settings.distance = .55
+    bpy.ops.object.bake(type="AO", target="IMAGE_TEXTURES")
+    img.pixels.foreach_get(a)
+    ao = ao * (.45 + .55 * blur(np.clip(a.reshape(ctrl.shape[0], ctrl.shape[1], 4)[..., 0], 0, 1), 1))
+    # folhas recortadas de verdade: a sombra das copas fica rendada
+    leaf = bpy.data.materials.new("leaf")
+    leaf.use_nodes = True
+    nt = leaf.node_tree
+    tx, tr, df, mx = (nt.nodes.new(x) for x in ("ShaderNodeTexImage", "ShaderNodeBsdfTransparent", "ShaderNodeBsdfDiffuse", "ShaderNodeMixShader"))
+    tx.image = bpy.data.images.load(os.path.join(ASSETS, "textures", "foliage.png"))
+    nt.links.new(tx.outputs[1], mx.inputs[0])
+    nt.links.new(tr.outputs[0], mx.inputs[1])
+    nt.links.new(df.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], nt.nodes["Material Output"].inputs[0])
+    for o in leaf_objs:
+        o.data.materials.append(leaf)
+    lamp = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    bpy.context.scene.collection.objects.link(lamp)
+    lamp.data.energy = 1
+    lamp.data.angle = math.radians(1.6)
+    sc.cycles.samples = 12
+    sc.cycles.transparent_max_bounces = 24
+    sc.render.bake.use_pass_direct, sc.render.bake.use_pass_indirect, sc.render.bake.use_pass_color = True, False, False
+    masks = []
+    from mathutils import Vector
+    for k in ("morning", "day", "evening", "night"):
+        x, z, el = SUN[k]
+        n = math.hypot(x, z)
+        d = Vector((x / n * math.cos(math.radians(el)), -z / n * math.cos(math.radians(el)), math.sin(math.radians(el))))
+        lamp.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+        bpy.ops.object.bake(type="DIFFUSE", target="IMAGE_TEXTURES")
+        img.pixels.foreach_get(a)
+        m = a.reshape(ctrl.shape[0], ctrl.shape[1], 4)[..., 0]
+        lo, hi = np.percentile(m, 2), np.percentile(m, 95)
+        masks.append(blur(np.clip((m - lo) / (hi - lo), 0, 1), 1))
+    bpy.data.objects.remove(lamp)
+    bpy.data.objects.remove(ob)
+    return ao, np.stack(masks, -1)
+
+
+# ---------------------------------------------------------------- vegetação
+
+def on_trail(x, z, wide):
+    return R.trail_x is not None and z < 1 and abs(x - float(R.far_trail(z))) < wide
+
+
+def vegetation(ctrl, wet):
+    r = np.random.default_rng(77)
+    trees, bushes, rocks, shrubs = [], [], [], []
+    age = lambda: float(np.clip(r.normal(1.0, .15), .70, 1.34))
+    for p in props:
+        i, x, z = p["id"], p["x"], p["y"]
+        yaw = round(float(r.uniform(0, 6.283)), 3)
+        if i.startswith("tree"):
+            sp = ["olive_a", "olive_b"] if "olive" in i else ["oak_a", "oak_b", "oak_b"]
+            trees.append([sp[int(r.integers(len(sp)))], x, z, yaw, round(age(), 3)])
+        elif i == "bush":
+            bushes.append([f"bush_{'abcd'[int(r.integers(4))]}", x, z, yaw, round(float(r.uniform(.85, 1.35)), 3)])
+        elif i.startswith("rock"):
+            rocks.append([f"{i}_{int(r.integers(3))}", x, z, yaw, round(float(r.uniform(.85, 1.1)), 3)])
+    # nas colinas: bosque nas ravinas e encostas frescas, olival plantado nos terraços baixos
+    n = tries = 0
+    while n < 640 and tries < 60000:
+        tries += 1
+        x, z = r.uniform(CX - 180, CX + 180), r.uniform(CZ - 190, CZ + 180)
+        d = float(outside(np.array([x]), np.array([z]))[0])
+        road = float(R.far_road(x))
+        if d < 3 or abs(z - road) < 4.5 + d * .02 or on_trail(x, z, 2.2):
+            continue
+        gully, slope = float(hills("gully", x, z)), float(hills("slope", x, z))
+        if slope > .85:
+            continue
+        cl = float(fbm([[x, 0, z]], .032, 90, 3)[0])
+        k = .10 + .95 * gully + 1.5 * max(0, cl) + (.25 if z > CZ + 1 else 0)
+        k *= math.exp(-d / 95)
+        orch = d < 48 and slope < .34 and float(vnoise([[x, 0, z]], .022, 95)[0]) > .15
+        if r.random() > (.75 if orch else k):
+            continue
+        if orch:
+            x, z = round(x / 5.2) * 5.2 + r.uniform(-.8, .8), round(z / 5.2) * 5.2 + r.uniform(-.8, .8)
+        if min([99] + [math.hypot(x - t[1], z - t[2]) for t in trees]) < (3.4 if orch else 1.9) or outside(np.array([x]), np.array([z]))[0] < 2.5:
+            continue
+        trees.append([("olive_a", "olive_b")[n % 2] if orch or r.random() < .12 else ("oak_a", "oak_b", "oak_b")[int(r.integers(3))], round(x, 2), round(z, 2), round(float(r.uniform(0, 6.283)), 3), round(float(np.clip(r.normal(1.02, .24), .55, 1.6)), 3)])
+        n += 1
+    # moitas: algumas de verdade perto da borda, o resto como fotos ao longe
+    n = tries = 0
+    while n < 900 and tries < 40000:
+        tries += 1
+        x, z = CX + r.normal(0, 62), CZ + r.normal(0, 55)
+        d = float(outside(np.array([x]), np.array([z]))[0])
+        if d < 1.0 or d > 125 or abs(z - float(R.far_road(x))) < 3.2 + d * .03 or on_trail(x, z, 1.4):
+            continue
+        gully, cl = float(hills("gully", x, z)), float(fbm([[x, 0, z]], .09, 99, 3)[0])
+        if r.random() > .16 + .5 * gully + 1.3 * max(0, cl):
+            continue
+        row = [f"bush_{'aabbbccdd'[int(r.integers(9))]}", round(x, 2), round(z, 2), round(float(r.uniform(0, 6.283)), 3), round(float(np.clip(r.gamma(6, .19), .5, 2.1)), 3)]
+        (bushes if d < 5.5 else shrubs).append(row)
+        n += 1
+    for _ in range(46):
+        x, z = r.uniform(X0 + 1, X1 - 1), r.uniform(Z0 + 1, Z1 - 1)
+        d = float(outside(np.array([x]), np.array([z]))[0])
+        if d > 1.2 and abs(z - float(R.far_road(x))) > 2.6 and not on_trail(x, z, 1.4):
+            s_ = float(r.uniform(.7, 1.5))
+            rocks.append([f"rock_{'big' if s_ > 1.05 else 'small'}_{int(r.integers(3))}", round(x, 2), round(z, 2), round(float(r.uniform(0, 6.283)), 3), round(s_, 3)])
+    # capim: verde onde há umidade, palha no seco, ralo na terra batida; junta-se nas beiras,
+    # ao pé de pedras, muros e cercas, e nunca nasce no calçamento
+    solid = [(p["x"] - w, p["x"] + w, p["y"] - d, p["y"] + .1) for p in houses for w, d in [((2.6, 4.4) if p["id"] == "house_small" else (3.4, 4.6))]]
+    solid += [(p["x"] - 2.5, p["x"] + 2.5, p["y"] - 2.8, p["y"] + .2) for p in props if p["id"].startswith("tent")] if not VILLAGE else [(10.0, 15.0, 22.2, 25.2)]
+    shelter = [(q[1], q[2], .9) for q in rocks + bushes]
+    if VILLAGE:
+        shelter += [(25.5, 30.8 + i, .5) for i in range(8)] + [(35.5, 30.8 + i, .5) for i in range(8)] + [(25.5 + i, 37.8, .5) for i in range(11)]
+    sx, sz = np.array([q[0] for q in shelter]), np.array([q[1] for q in shelter])
+    grass = {k: [] for k in ("grass", "grass_dry", "poppy", "yellow", "white")}
+    N = 62000
+    xs, zs, u = r.uniform(X0 + .5, X1 - .5, N), r.uniform(Z0 + .5, Z1 - .5, N), r.uniform(0, 1, N)
+    q = np.stack([xs, xs * 0, zs], 1)
+    clump, fine, fl, kind = fbm(q, .38, 60, 3), fbm(q, 1.6, 61, 2), fbm(q, .10, 64, 2), r.uniform(0, 1, N)
+    for i in range(N):
+        x, z = xs[i], zs[i]
+        iy, ix = int((z - Z0) * PX), int((x - X0) * PX)
+        c = ctrl[iy, ix]
+        m = wet[iy, ix]
+        near = float(np.exp(-((sx - x) ** 2 + (sz - z) ** 2) / .5).max())
+        edge = c[0] * (1 - c[0]) * 4
+        dens = max(0, 1 - c[0] * 1.22) * (1 - min(1, c[1] * 1.7)) * np.clip(.16 + 1.7 * (clump[i] + .10) + fine[i] * .5 + m * .25, .03, 1)
+        dens = max(dens, near * .6 * (1 - c[1])) + edge * .16 * (1 - c[1])
+        if u[i] > dens * 1.15 or any(a < x < b and e < z < f for a, b, e, f in solid):
+            continue
+        if fl[i] > .16 and m > .30 and kind[i] < .20 and c[0] < .4:
+            k = ("poppy", "yellow", "white")[int(vnoise([[x, 0, z]], .16, 71)[0] * 1.5 + 1.5) % 3]
+        else:
+            k = "grass" if kind[i] < smooth(.70, .36, c[2]) * .92 + .06 else "grass_dry"
+        size = .40 + .62 * np.clip(.35 + clump[i] * 1.2 + near * .3, 0, 1) * r.uniform(.6, 1.25)
+        grass[k].append((x, z, r.uniform(0, 6.283), size * (1 - .35 * c[0])))
+    return trees, bushes, rocks, grass, shrubs
+
+
+UNIT = 800 if X1 - X0 <= 81 else 700
+
+
+def pack(rows):
+    """[(x, z, giro, escala)] em uint16: 1/UNIT m a partir do canto da região."""
+    a = np.array(rows, float).reshape(-1, 4)
+    np.random.default_rng(1).shuffle(a)
+    q = np.stack([(a[:, 0] - X0) * UNIT, (a[:, 1] - Z0) * UNIT, a[:, 2] / 6.2832 * 65535, a[:, 3] * 20000], 1)
+    return base64.b64encode(np.clip(q, 0, 65535).astype("<u2").tobytes()).decode()
+
+
+def main():
+    reset()
+    ctrl, tint, relief, wet = control()
+    v = build_static(ctrl, tint[..., 3])
+    trees, bushes, rocks, grass, shrubs = vegetation(ctrl, wet)
+    for n, x, z, yaw, sc in rocks:
+        i = int(n[-1])
+        v.put(P.rock(30 + i * 7, .62, True) if "big" in n else P.rock(61 + i * 5, .33, False), x, z, yaw, sc)
+    statics = []
+    for (i, j), g in sorted(v.cells.items()):
+        ob = g.to_object(f"cell_{i}_{j}".replace("-", "m"))
+        statics.append(ob)
+    print("cenário:", sum(g.tris() for g in v.cells.values()), "tris em", len(statics), "células")
+    # copas e arbustos só para a oclusão e a sombra (nível médio), apagados depois
+    lib, big, stems = {}, {}, {}
+    for n, x, z, yaw, s in trees + bushes:
+        if X0 - 2 < x < X1 + 2 and Z0 - 2 < z < Z1 + 2:
+            if n not in lib:
+                lib[n] = bl_plants.geometry(n, 1)
+            c = (int(x // 20), int(z // 20))
+            stems.setdefault(c, Geo()).merge(lib[n][0], (x, h1(x, z), z), yaw, s)
+            big.setdefault(c, Geo()).merge(lib[n][1], (x, h1(x, z), z), yaw, s)
+    leaf_objs = [g.to_object(f"occ_{i}") for i, g in enumerate(big.values())]
+    temp = leaf_objs + [g.to_object(f"stem_{i}") for i, g in enumerate(stems.values())]
+    # o assamento do chão é a parte lenta: reaproveitado com "-- --keep-ground" quando só os objetos mudam
+    cache = os.path.join(ART, "cache", "ground_%s.npz" % R.folder)
+    if "--keep-ground" in sys.argv and os.path.exists(cache):
+        z = np.load(cache)
+        ao, sun = z["ao"], z["sun"]
+    else:
+        ao, sun = bake_ground(ctrl, leaf_objs)
+        np.savez(cache, ao=ao, sun=sun)
+    ground = terrain_objects()
+
+    def lift(k, x, y, z):
+        # o pano da tenda e dos toldos deixa passar um pouco de luz para dentro
+        for t in props:
+            if t["id"].startswith("tent"):
+                inside = (np.abs(x - t["x"]) < 2.6) & (z > t["y"] - 3.1) & (z < t["y"] + .5) & (y < 2.2 + max(0, h1(t["x"], t["y"])))
+                k = np.where(inside, np.maximum(k * 1.15, .20) + .10, k)
+        for q in props:
+            if q["id"].startswith("stall"):
+                under = (np.abs(x - q["x"]) < 1.7) & (z > q["y"] - 1.9) & (z < q["y"] + .5) & (y < 2.4)
+                k = np.where(under, k + .10, k)
+        return k
+    bake_vertex_ao(statics, 1.6, 20, floor=.06, sky=True, lift=lift)
+    bake_vertex_sun(statics, list(SUN.values()))
+    for o in temp:
+        bpy.data.objects.remove(o)
+    out = os.path.join(OUT, R.folder)
+    export(statics, os.path.join(out, R.folder + "_static.glb"))
+    from bl_common import material
+    for o in ground:
+        o.data.materials.clear()
+        o.data.materials.append(material("terrain"))
+    export(ground, os.path.join(out, "terrain.glb"))
+    # mapas do chão: Blender grava de baixo para cima
+    for name, px in (("control", np.concatenate([ctrl[::-1], ao[..., None]], -1)), ("ground", tint[::-1]), ("relief", np.dstack([relief, np.ones(relief.shape[:2])])[::-1]), ("sun_mask", sun)):
+        img = bpy.data.images.new(name, ctrl.shape[1], ctrl.shape[0], alpha=name != "relief")
+        img.colorspace_settings.name = "Non-Color"
+        img.alpha_mode = "CHANNEL_PACKED"
+        img.pixels.foreach_set(px.astype(np.float32).ravel())
+        img.filepath_raw = os.path.join(out, name + ".png")
+        img.file_format = "PNG"
+        img.save()
+    hx, hz = np.meshgrid(np.arange(X0, X1 + .01, .5), np.arange(Z0, Z1 + .01, .5))
+    hh = height(hx, hz)
+    lo, hi = float(hh.min()), float(hh.max())
+    place = lambda rows: [[t[0], t[1], round(hm(t[1], t[2]), 2), *t[2:]] for t in rows]
+    data = {"layout_hash": LAYOUT["hash"], "unit": UNIT, "rect": [X0, Z0, X1, Z1], "hills": [float(HILLS["x0"]), float(HILLS["z0"]), float(HILLS["cell"]) * HILLS["h"].shape[0]],
+            "height": {"step": .5, "w": hx.shape[1], "h": hx.shape[0], "min": lo, "max": hi, "data": base64.b64encode(((hh - lo) / (hi - lo) * 65535).astype("<u2").tobytes()).decode()},
+            "trees": place(trees), "bushes": place(bushes), "shrubs": place(shrubs),
+            "grass": {k: pack(x) for k, x in grass.items() if x}}
+    json.dump(data, open(os.path.join(out, R.folder + ".json"), "w", encoding="utf8", newline="\n"), separators=(",", ":"))
+    print("árvores", len(trees), "arbustos", len(bushes), "moitas", len(shrubs), "pedras", len(rocks), "capim", {k: len(x) for k, x in grass.items()}, "terreno tris", sum(len(o.data.polygons) * 2 for o in ground))
+
+
+main()

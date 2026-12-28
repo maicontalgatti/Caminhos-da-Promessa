@@ -38,7 +38,7 @@ func check(cond: bool, label: String) -> void:
 
 ## Seções independentes; "-- --only=world,audio" roda só as citadas (ver
 ## tools/run_tests.ps1, que as distribui em processos paralelos com user:// isolado).
-const SECTIONS := ["core", "world", "journeys", "scenes", "playtest", "content", "audio", "music", "gameplay", "menu", "quests", "systems", "routines"]
+const SECTIONS := ["core", "world", "journeys", "scenes", "playtest", "content", "audio", "music", "gameplay", "menu", "quests", "systems", "routines", "view3d"]
 
 
 func _run_all() -> void:
@@ -204,6 +204,24 @@ func _run_content() -> void:
 		xt.test_quests_and_links()
 		xt.test_scenes()
 		xt.test_region_targets()
+
+
+func _run_view3d() -> void:
+	print("\n[camada 3D]")
+	var vt_script: GDScript = load("res://tests/view3d_tests.gd")
+	check(vt_script != null and vt_script.can_instantiate(), "tests/view3d_tests.gd compila")
+	if vt_script != null and vt_script.can_instantiate():
+		var vt = vt_script.new(self)
+		vt.begin()
+		vt.test_layout_matches_2d()
+		vt.test_presets()
+		vt.test_sun_matches_bakes()
+		vt.test_shader_variants()
+		vt.test_joints_bend_like_people()
+		vt.test_mouse_speed()
+		await vt.test_attach_and_detach()
+		await vt.test_travel()
+		vt.finish()
 
 
 func _run_audio() -> void:

@@ -184,6 +184,8 @@ func _give_up() -> void:
 
 
 func _seen() -> bool:
+	if View3D.current and View3D.current.active:
+		return View3D.current.sees(global_position)
 	return get_viewport().get_visible_rect().grow(24).has_point(get_global_transform_with_canvas().origin)
 
 

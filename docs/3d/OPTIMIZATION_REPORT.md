@@ -1,0 +1,105 @@
+# Relatório de otimização da versão 3D
+
+Números de 2026-12-28. Tudo na seção "Medido" veio de execução real; estimativas estão numa seção própria.
+
+## Como foi medido
+- Computador de desenvolvimento: Core i7-10510U, 32 GB de RAM, Windows 11. GPUs: **Intel UHD Graphics** integrada (24 EU,
+  mesma família da UHD 630) e **NVIDIA MX230**.
+- Partida de verdade na aldeia (moradores, interface, efeitos), clima limpo, de manhã, sem sincronia vertical nem limite de quadros.
+  Seis pontos fixos, cinco em terceira pessoa e um em primeira; o bosque é o pior caso.
+- Ferramenta: `tools/view3d/bench.tscn`. "Antes" é a versão 3D anterior à reforma visual, no mesmo roteiro.
+- **Precisão:** entre rodadas idênticas há até uns 10% de variação (notebook, relógio da GPU variável, outros programas abertos).
+  Diferença menor que isso é empate.
+
+## Medido: antes e depois da reforma visual
+
+### Intel UHD, 1280×720
+| Nível | FPS antes | FPS depois | ms antes | ms depois | Pior 1% (ms) | Bosque (ms) | Desenhos | Resultado |
+|---|---|---|---|---|---|---|---|---|
+| Mínimo | 128,8 | 136,1 | 7,77 | 7,35 | 13,4 → 12,6 | 10,4 → 8,1 | 66 → 73 | empate |
+| Baixo | 110,8 | 130,8 | 9,02 | 7,65 | 15,2 → 14,1 | 13,1 → 10,0 | 73 → 76 | 15% mais rápido |
+| Médio | 90,2 | 97,4 | 11,09 | 10,27 | 23,0 → 18,7 | 18,9 → 12,3 | 106 → 131 | empate; bosque 35% mais rápido |
+| Alto | 51,0 | 50,4 | 19,61 | 19,83 | 33,4 → 29,6 | 29,3 → 26,4 | 147 → 145 | empate |
+
+### Intel UHD, 1920×1080
+| Nível | FPS antes | FPS depois | ms antes | ms depois | Pior 1% (ms) | Bosque (ms) | Resultado |
+|---|---|---|---|---|---|---|---|
+| Baixo | 53,5 | 65,9 | 18,69 | 15,16 | 35,6 → 28,7 | 31,6 → 23,2 | 19% mais rápido |
+| Médio | 49,4 | 50,1 | 20,22 | 19,96 | 41,4 → 32,0 | 38,3 → 26,2 | empate; bosque 32% mais rápido |
+| Alto | — | 24,8 | — | 40,29 | 62,7 | 57,6 | não indicado para integrada |
+
+O Baixo em 1080p passou de 60 FPS **na média**. Não é 60 constante: no curral a média foi 15,9 ms, e no bosque 23,2 ms (43 FPS).
+As rodadas feitas ao longo da otimização, no mesmo dia, variaram de 53,5 a 65,9 FPS.
+
+### Regiões novas (Intel UHD, 2026-12-28)
+Mesmo método, seis pontos por região. A aldeia foi medida de novo na mesma sessão, para comparar.
+
+| Região | Tamanho | Nível | FPS | ms | Pior 1% (ms) | Bosque (ms) | Desenhos | Triângulos (+ sombra) |
+|---|---|---|---|---|---|---|---|---|
+| Caminho das Caravanas | 720p | Mínimo | 149,2 | 6,70 | 10,3 | 7,5 | 95 | 79 mil |
+| | 720p | Baixo | 157,2 | 6,36 | 10,2 | 7,5 | 99 | 99 mil |
+| | 720p | Médio | 104,7 | 9,55 | 15,0 | 10,7 | 150 | 125 mil (+69 mil) |
+| | 720p | Alto | 46,7 | 21,43 | 42,6 | 25,9 | 172 | 156 mil (+77 mil) |
+| | 1080p | Baixo | 59,4 | 16,83 | 30,4 | 21,2 | 99 | 104 mil |
+| | 1080p | Médio | 46,2 | 21,63 | 34,6 | 26,8 | 150 | 126 mil (+69 mil) |
+| Dotã | 720p | Mínimo | 89,2 | 11,21 | 18,2 | 10,5 | 95 | 102 mil |
+| | 720p | Baixo | 100,3 | 9,97 | 21,5 | 8,7 | 100 | 110 mil |
+| | 720p | Médio | 114,7 | 8,71 | 12,5 | 9,4 | 152 | 137 mil (+74 mil) |
+| | 720p | Alto | 52,7 | 18,97 | 27,5 | 21,7 | 166 | 163 mil (+77 mil) |
+| | 1080p | Baixo | 54,8 | 18,25 | 44,5 | 21,1 | 100 | 125 mil |
+| | 1080p | Médio | 45,7 | 21,89 | 34,4 | 25,0 | 152 | 145 mil (+74 mil) |
+| Aldeia (repetida) | 720p | Baixo | 136,2 | 7,34 | 17,8 | 8,0 | 76 | 141 mil |
+| | 720p | Médio | 98,6 | 10,14 | 15,9 | 10,5 | 128 | 158 mil (+117 mil) |
+
+- **Uma rodada só por região.** Em Dotã o Mínimo e o Baixo saíram mais lentos que o Médio, com o tempo de processador quase dobrado e o de GPU normal:
+  sinal de outra coisa ocupando o computador naquele momento. Repetir antes de tirar conclusão desses dois números.
+- Baixo em 1080p fica um pouco abaixo de 60 FPS de média nas duas regiões.
+- O Médio encosta no limite de 150 desenhos: a próxima região precisa juntar mais objetos soltos.
+- RAM de 527 a 658 MB (pico de 766 MB); memória de vídeo de 240 a 256 MB; entrada de 2,4 a 3,8 s.
+
+### NVIDIA MX230, 1920×1080 (só depois)
+| Nível | FPS | ms | Pior 1% (ms) | Desenhos |
+|---|---|---|---|---|
+| Médio | 106,9 | 9,35 | 12,6 | 128 |
+| Alto | 56,1 | 17,82 | 22,5 | 145 |
+| Ultra | 37,6 | 26,59 | 36,1 | 202 |
+
+### Memória
+| | Antes | Depois |
+|---|---|---|
+| RAM (pico), Intel | 573 MB (602 MB) | 533 a 603 MB (667 a 680 MB) |
+| Memória de vídeo no Baixo, 720p | 193 MB | 206 MB |
+| Memória de vídeo no Alto, 720p | 230 MB | 261 MB |
+
+## O que deu resultado
+Medido com variantes intercaladas na mesma execução (tempo de GPU, Intel UHD), para a variação entre rodadas não enganar.
+
+| Mudança | Ganho | Onde vale |
+|---|---|---|
+| Tirar o ajuste de contraste em passada extra | 1,2 a 2,3 ms | Alto e Ultra (720p) |
+| Uma faixa de sombra em vez de duas | 1,4 a 1,6 ms e 12 a 24 desenhos | Alto (720p) |
+| Copas sem corte de carta lateral e sem filtro anisotrópico | 0,6 a 1,7 ms | Mínimo e Baixo (bosque, 1080p) |
+| Copas numa passada só | 0,3 (praça) a 1,9 ms (bosque) | Aplicada ao Médio; medida no Alto (720p) |
+| Capim numa passada só | 0,2 a 0,7 ms | Médio e Alto (720p) |
+| Capim sem filtro anisotrópico | 0,6 ms | Mínimo e Baixo (1080p) |
+
+Sem isolamento próprio, mas parte do resultado: curva fílmica no shader (sem quadro intermediário), sol assado por vértice, árvores da
+frente desenhadas primeiro, árvores fora do quadro cortadas uma a uma e serras numa textura única.
+
+## O que foi tentado e não valeu
+- **Escala de renderização reduzida até 1080p:** na integrada o quadro intermediário custa mais do que economiza. Só o Mínimo a usa.
+- **Tirar o desgaste das paredes e a textura das serras:** diferença dentro do ruído; ficaram.
+
+## Estimado (não medido)
+- **Intel HD 4400 (mínima):** 20 EU de geração mais antiga e memória DDR3. Supondo de 2 a 3 vezes o tempo de GPU da UHD e o dobro do de CPU,
+  o Baixo em 720p ficaria entre 15 e 28 ms (conforme CPU e GPU trabalhem ao mesmo tempo ou em fila), dentro dos 33,3 ms. É conta, não medição: o driver OpenGL dela não foi testado.
+- **Intel UHD 630 (recomendada):** mesma família e mesmo número de EU da GPU medida, com mais folga de energia em desktop. Espera-se desempenho
+  igual ou um pouco melhor que a tabela da UHD.
+
+## Repetir a medição
+```powershell
+$g = ".\tools\godot\Godot_v4.7.2-stable_win64_console.exe"
+& $g --path . res://tools/view3d/bench.tscn -- C:/TEMP/saida.json low,medium 1280x720
+& $g --path . res://tools/view3d/isolate.tscn -- low 1920x1080   # custo de cada parte da cena
+```
+Use uma pasta de usuário descartável em `APPDATA`, feche programas pesados e rode mais de uma vez.

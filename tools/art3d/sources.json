@@ -1,0 +1,1595 @@
+[
+ {
+  "id": "kloofendal_48d_partly_cloudy_puresky",
+  "kind": "hdri",
+  "use": "céu do dia",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+  "authors": [
+   "Greg Zaal",
+   "Jarod Guest"
+  ],
+  "size_mm": null,
+  "files": [
+   {
+    "file": "kloofendal_48d_partly_cloudy_puresky.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/kloofendal_48d_partly_cloudy_puresky_4k.hdr",
+    "md5": "816340c969d2e60d659051d13ac3c4dc"
+   }
+  ]
+ },
+ {
+  "id": "qwantani_moon_noon_puresky",
+  "kind": "hdri",
+  "use": "céu da noite",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/qwantani_moon_noon_puresky",
+  "authors": [
+   "Greg Zaal",
+   "Jarod Guest"
+  ],
+  "size_mm": null,
+  "files": [
+   {
+    "file": "qwantani_moon_noon_puresky.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/qwantani_moon_noon_puresky_4k.hdr",
+    "md5": "9bb9a0b94f054ed9a4ab5f40a34e1003"
+   }
+  ]
+ },
+ {
+  "id": "qwantani_morning_puresky",
+  "kind": "hdri",
+  "use": "céu da manhã",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/qwantani_morning_puresky",
+  "authors": [
+   "Jarod Guest"
+  ],
+  "size_mm": null,
+  "files": [
+   {
+    "file": "qwantani_morning_puresky.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/qwantani_morning_puresky_4k.hdr",
+    "md5": "b065d32bfc96c2a87f0547bd06ba30f5"
+   }
+  ]
+ },
+ {
+  "id": "wasteland_clouds_puresky",
+  "kind": "hdri",
+  "use": "céu da tarde",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/wasteland_clouds_puresky",
+  "authors": [
+   "Jarod Guest",
+   "Sergej Majboroda"
+  ],
+  "size_mm": null,
+  "files": [
+   {
+    "file": "wasteland_clouds_puresky.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/wasteland_clouds_puresky_4k.hdr",
+    "md5": "cabbc907e709f4d7ec85934876acc37f"
+   }
+  ]
+ },
+ {
+  "id": "flower_heliophila",
+  "kind": "model",
+  "use": "capim em flor, branco",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/flower_heliophila",
+  "authors": [
+   "Jenelle van Heerden"
+  ],
+  "size_mm": [
+   2754.0570497512817,
+   1417.3968434333801,
+   399.2791064083576
+  ],
+  "files": [
+   {
+    "file": "flower_heliophila_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/flower_heliophila/flower_heliophila_1k.gltf",
+    "md5": "0f0838e09b55edfe74ab34ef7d6980ea"
+   },
+   {
+    "file": "textures/flower_heliophila_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_heliophila/flower_heliophila_nor_gl_1k.jpg",
+    "md5": "7dee360a2a64500056b1ce0f3cfefba9"
+   },
+   {
+    "file": "textures/flower_heliophila_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_heliophila/flower_heliophila_arm_1k.jpg",
+    "md5": "769a32a15f4d73465a12f1f3fa05c948"
+   },
+   {
+    "file": "textures/flower_heliophila_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_heliophila/flower_heliophila_diff_1k.jpg",
+    "md5": "5bc66662e45e47c957bcc893dcc79161"
+   },
+   {
+    "file": "flower_heliophila.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/flower_heliophila/flower_heliophila.bin",
+    "md5": "68a757b5563acc23b3d92959f6c07c2d"
+   },
+   {
+    "file": "alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/flower_heliophila/flower_heliophila_alpha_1k.png",
+    "md5": "fea8485812ce7637d2558a2cc0ba83a3"
+   }
+  ]
+ },
+ {
+  "id": "flower_stinkkruid",
+  "kind": "model",
+  "use": "flor amarela",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/flower_stinkkruid",
+  "authors": [
+   "Jenelle van Heerden",
+   "Rico Cilliers"
+  ],
+  "size_mm": [
+   1705.3872346878052,
+   300.4951626062393,
+   178.21717727929354
+  ],
+  "files": [
+   {
+    "file": "flower_stinkkruid_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/flower_stinkkruid/flower_stinkkruid_1k.gltf",
+    "md5": "819470db7e2fc539e0ee01f52809f5ca"
+   },
+   {
+    "file": "textures/flower_stinkkruid_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_stinkkruid/flower_stinkkruid_arm_1k.jpg",
+    "md5": "160fff2e7cd93077aff996a3217f6b50"
+   },
+   {
+    "file": "flower_stinkkruid.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/flower_stinkkruid/flower_stinkkruid.bin",
+    "md5": "eb7cd1b1e4237be592107bd14a2791ff"
+   },
+   {
+    "file": "textures/flower_stinkkruid_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_stinkkruid/flower_stinkkruid_nor_gl_1k.jpg",
+    "md5": "1ff1f184e61216979310ebec4ec712cc"
+   },
+   {
+    "file": "textures/flower_stinkkruid_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_stinkkruid/flower_stinkkruid_diff_1k.jpg",
+    "md5": "59a7c5e2079adea1b0fc09cc2ab04eb9"
+   },
+   {
+    "file": "alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/flower_stinkkruid/flower_stinkkruid_alpha_1k.png",
+    "md5": "71d8ea334f7acde4054eeaac85796add"
+   }
+  ]
+ },
+ {
+  "id": "flower_ursinia",
+  "kind": "model",
+  "use": "flor usada como papoula (recolorida)",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/flower_ursinia",
+  "authors": [
+   "Jenelle van Heerden",
+   "Rico Cilliers"
+  ],
+  "size_mm": [
+   2193.754494190216,
+   343.3113098144531,
+   171.80400155484676
+  ],
+  "files": [
+   {
+    "file": "flower_ursinia_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/flower_ursinia/flower_ursinia_1k.gltf",
+    "md5": "53045f0f07450a5d5b5bb55d6805fbe1"
+   },
+   {
+    "file": "flower_ursinia.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/flower_ursinia/flower_ursinia.bin",
+    "md5": "db8f07f731be5c9084be4120a375074f"
+   },
+   {
+    "file": "textures/flower_ursinia_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_ursinia/flower_ursinia_arm_1k.jpg",
+    "md5": "1292f289ff45384e6ab09a52b9027bf3"
+   },
+   {
+    "file": "textures/flower_ursinia_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_ursinia/flower_ursinia_nor_gl_1k.jpg",
+    "md5": "40d9c85274d738ce9a54f361dd08af0d"
+   },
+   {
+    "file": "textures/flower_ursinia_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/flower_ursinia/flower_ursinia_diff_1k.jpg",
+    "md5": "4317f9c3b79a7fa55450f1af82330ec9"
+   },
+   {
+    "file": "alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/flower_ursinia/flower_ursinia_alpha_1k.png",
+    "md5": "0d18365ea414162ef9320d3b0e62abb7"
+   }
+  ]
+ },
+ {
+  "id": "grass_bermuda_01",
+  "kind": "model",
+  "use": "grama rasteira",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/grass_bermuda_01",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "size_mm": [
+   3135.906159877777,
+   1073.481559753418,
+   1059.9278211593628
+  ],
+  "files": [
+   {
+    "file": "grass_bermuda_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_bermuda_01/grass_bermuda_01_1k.gltf",
+    "md5": "a1bdd74118d2387a42dba4f605226f87"
+   },
+   {
+    "file": "textures/grass_bermuda_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_nor_gl_1k.jpg",
+    "md5": "73a585e0963ff6bf3cefa845cbee0645"
+   },
+   {
+    "file": "textures/grass_bermuda_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_diff_1k.jpg",
+    "md5": "234be9f52cfcd3380c7f782baaa841c3"
+   },
+   {
+    "file": "textures/grass_bermuda_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_bermuda_01/grass_bermuda_01_arm_1k.jpg",
+    "md5": "87c58d5d3345d579eab570f7eb446313"
+   },
+   {
+    "file": "grass_bermuda_01.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/grass_bermuda_01/grass_bermuda_01.bin",
+    "md5": "2940aa3405004b62983fd70bede8e47f"
+   },
+   {
+    "file": "alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/grass_bermuda_01/grass_bermuda_01_alpha_1k.png",
+    "md5": "274285abb11b3b7a0fd277b9923d1074"
+   }
+  ]
+ },
+ {
+  "id": "grass_medium_01",
+  "kind": "model",
+  "use": "capim verde",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/grass_medium_01",
+  "authors": [
+   "Rico Cilliers",
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   7266.327619552612,
+   1259.2098712921143,
+   1177.0583391189575
+  ],
+  "files": [
+   {
+    "file": "grass_medium_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_medium_01/grass_medium_01_1k.gltf",
+    "md5": "28dd8247f3faa749bf87a0b84be01e7e"
+   },
+   {
+    "file": "textures/grass_medium_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_nor_gl_1k.jpg",
+    "md5": "fcf43dd1253f56e4c361079f34155c37"
+   },
+   {
+    "file": "textures/grass_medium_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_diff_1k.jpg",
+    "md5": "6b18ed50d776fd20c1304d9994bd764e"
+   },
+   {
+    "file": "textures/grass_medium_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_01/grass_medium_01_arm_1k.jpg",
+    "md5": "37ed2730a507b681af2e9f9f7ef3ae5e"
+   },
+   {
+    "file": "grass_medium_01.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/grass_medium_01/grass_medium_01.bin",
+    "md5": "e0527a0561c2dae5b7b5c1b478d8c6bf"
+   },
+   {
+    "file": "alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/grass_medium_01/grass_medium_01_alpha_1k.png",
+    "md5": "6b5b251ef1ca9a69ab9f49def66d758a"
+   },
+   {
+    "file": "dry_diff.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/grass_medium_01/grass_medium_01_dry_diff_1k.png",
+    "md5": "6f5ae8d4f152542de30aad6b6a3ea327"
+   }
+  ]
+ },
+ {
+  "id": "grass_medium_02",
+  "kind": "model",
+  "use": "capim seco",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/grass_medium_02",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "size_mm": [
+   3579.970385879278,
+   1406.527042388916,
+   1448.2848644256592
+  ],
+  "files": [
+   {
+    "file": "grass_medium_02_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/grass_medium_02/grass_medium_02_1k.gltf",
+    "md5": "dd8f166a6399238553bc3b2931677b68"
+   },
+   {
+    "file": "textures/grass_medium_02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_nor_gl_1k.jpg",
+    "md5": "90b4c27b0c0ff058bd37b88bb70784c1"
+   },
+   {
+    "file": "textures/grass_medium_02_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_diff_1k.jpg",
+    "md5": "4bb5230e09358d60dd767331685b2d36"
+   },
+   {
+    "file": "textures/grass_medium_02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_arm_1k.jpg",
+    "md5": "2b7a7e6f8b71fd2da62cf172d4784bbb"
+   },
+   {
+    "file": "grass_medium_02.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/grass_medium_02/grass_medium_02.bin",
+    "md5": "145041ae03fe02783a0adbd1cdcb4988"
+   },
+   {
+    "file": "alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/grass_medium_02/grass_medium_02_alpha_1k.png",
+    "md5": "b231cd6a1b5eb7ae21e7c2e626f8318c"
+   },
+   {
+    "file": "dry_diff.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/grass_medium_02/grass_medium_02_dry_diff_1k.png",
+    "md5": "4710aead1b58c89749e6d199363f0f6c"
+   }
+  ]
+ },
+ {
+  "id": "island_tree_01",
+  "kind": "model",
+  "use": "oliveira velha (tronco, copa e folhas)",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/island_tree_01",
+  "authors": [
+   "Rico Cilliers",
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   12464.419603347778,
+   4818.506717681885,
+   5027.44660153985
+  ],
+  "files": [
+   {
+    "file": "island_tree_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_01/island_tree_01_1k.gltf",
+    "md5": "fbc0c570ebd71ea88cedc1f9d5edb835"
+   },
+   {
+    "file": "textures/island_tree_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_nor_gl_1k.jpg",
+    "md5": "3871f67863453a16b866950202fa2b7f"
+   },
+   {
+    "file": "textures/island_tree_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_diff_1k.jpg",
+    "md5": "8a67489846657df6b859d97e0b80fcf4"
+   },
+   {
+    "file": "textures/island_tree_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_arm_1k.jpg",
+    "md5": "8077da7d1a001867c0da0cde6bc807f2"
+   },
+   {
+    "file": "textures/island_tree_01_leaves_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_nor_gl_1k.jpg",
+    "md5": "a08ffb98b5ffb7dfa682e05a1639c642"
+   },
+   {
+    "file": "textures/island_tree_01_leaves_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_diff_1k.jpg",
+    "md5": "1356cbb5a5dd1318f9f2a01eddbf03e1"
+   },
+   {
+    "file": "textures/island_tree_01_leaves_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_leaves_arm_1k.jpg",
+    "md5": "27b06c4a53ff115ed7d51ee94e417257"
+   },
+   {
+    "file": "textures/island_tree_01_branches_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_nor_gl_1k.jpg",
+    "md5": "789084affb01f4a22290a848558f5e12"
+   },
+   {
+    "file": "textures/island_tree_01_branches_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_diff_1k.jpg",
+    "md5": "7792907fe2b2b748c129a2384192a579"
+   },
+   {
+    "file": "textures/island_tree_01_branches_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_01/island_tree_01_branches_arm_1k.jpg",
+    "md5": "5b6f5b3838f4a8f60fea14fa3a3fef9f"
+   },
+   {
+    "file": "island_tree_01.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/island_tree_01/island_tree_01.bin",
+    "md5": "8271f2d12c2727bd647ce0c242acdcec"
+   },
+   {
+    "file": "leaves_alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/island_tree_01/island_tree_01_leaves_alpha_1k.png",
+    "md5": "5ad9fb9a06e70c069bd3d3ba23577375"
+   }
+  ]
+ },
+ {
+  "id": "island_tree_02",
+  "kind": "model",
+  "use": "oliveira velha (tronco, copa e folhas)",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/island_tree_02",
+  "authors": [
+   "Rico Cilliers",
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   8485.51321029663,
+   4078.6155462265015,
+   3408.9039135724306
+  ],
+  "files": [
+   {
+    "file": "island_tree_02_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/island_tree_02/island_tree_02_1k.gltf",
+    "md5": "825057164e987894cbfc6c462977fa71"
+   },
+   {
+    "file": "textures/island_tree_02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_nor_gl_1k.jpg",
+    "md5": "d8b8bc86de9934a743fc9b0a5470e695"
+   },
+   {
+    "file": "textures/island_tree_02_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_diff_1k.jpg",
+    "md5": "b7435527d9628527ce47d89fc1468e9a"
+   },
+   {
+    "file": "textures/island_tree_02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_arm_1k.jpg",
+    "md5": "e487f91bcb37a2a1109ef6234f1db27e"
+   },
+   {
+    "file": "textures/island_tree_02_leaves_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_nor_gl_1k.jpg",
+    "md5": "a08ffb98b5ffb7dfa682e05a1639c642"
+   },
+   {
+    "file": "textures/island_tree_02_leaves_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_diff_1k.jpg",
+    "md5": "1356cbb5a5dd1318f9f2a01eddbf03e1"
+   },
+   {
+    "file": "textures/island_tree_02_leaves_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_arm_1k.jpg",
+    "md5": "27b06c4a53ff115ed7d51ee94e417257"
+   },
+   {
+    "file": "textures/island_tree_02_branches_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_nor_gl_1k.jpg",
+    "md5": "789084affb01f4a22290a848558f5e12"
+   },
+   {
+    "file": "textures/island_tree_02_branches_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_diff_1k.jpg",
+    "md5": "7792907fe2b2b748c129a2384192a579"
+   },
+   {
+    "file": "textures/island_tree_02_branches_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_branches_arm_1k.jpg",
+    "md5": "5b6f5b3838f4a8f60fea14fa3a3fef9f"
+   },
+   {
+    "file": "island_tree_02.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/island_tree_02/island_tree_02.bin",
+    "md5": "7fa9d6ee752b670cabb65053a5c6395b"
+   },
+   {
+    "file": "leaves_alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/island_tree_02/island_tree_02_leaves_alpha_1k.png",
+    "md5": "5ad9fb9a06e70c069bd3d3ba23577375"
+   }
+  ]
+ },
+ {
+  "id": "othonna_cerarioides",
+  "kind": "model",
+  "use": "arbusto cinzento",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/othonna_cerarioides",
+  "authors": [
+   "James Ray Cock",
+   "Jenelle van Heerden"
+  ],
+  "size_mm": [
+   3970.029592514038,
+   1798.905849456787,
+   1969.5868343114853
+  ],
+  "files": [
+   {
+    "file": "othonna_cerarioides_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/othonna_cerarioides/othonna_cerarioides_1k.gltf",
+    "md5": "868c491cb934ca1a1524d905a9866a68"
+   },
+   {
+    "file": "textures/othonna_cerarioides_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/othonna_cerarioides/othonna_cerarioides_diff_1k.jpg",
+    "md5": "b9b55a58caea647bbddb44627c93a366"
+   },
+   {
+    "file": "textures/othonna_cerarioides_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/othonna_cerarioides/othonna_cerarioides_nor_gl_1k.jpg",
+    "md5": "7110e3749dcab4e90ee311ef95574b1a"
+   },
+   {
+    "file": "othonna_cerarioides.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/othonna_cerarioides/othonna_cerarioides.bin",
+    "md5": "be60ab52933bf10ac179481ae7d30c62"
+   },
+   {
+    "file": "textures/othonna_cerarioides_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/othonna_cerarioides/othonna_cerarioides_arm_1k.jpg",
+    "md5": "4f99818ba4420799278bdaf9edb29e2f"
+   },
+   {
+    "file": "alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/othonna_cerarioides/othonna_cerarioides_alpha_1k.png",
+    "md5": "6c4c1ffb3f72a0d95038ddeeffbd050d"
+   }
+  ]
+ },
+ {
+  "id": "searsia_burchellii",
+  "kind": "model",
+  "use": "arbusto escuro de encosta",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/searsia_burchellii",
+  "authors": [
+   "James Ray Cock",
+   "Jenelle van Heerden"
+  ],
+  "size_mm": [
+   8356.36568069458,
+   5062.767505645752,
+   3246.9784803688526
+  ],
+  "files": [
+   {
+    "file": "searsia_burchellii_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/searsia_burchellii/searsia_burchellii_1k.gltf",
+    "md5": "10c7bacdd3b744f84946e33882ef572e"
+   },
+   {
+    "file": "textures/searsia_burchellii_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_burchellii/searsia_burchellii_diff_1k.jpg",
+    "md5": "2e19b9347887ed13773ab2b9faaea7a5"
+   },
+   {
+    "file": "searsia_burchellii.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/searsia_burchellii/searsia_burchellii.bin",
+    "md5": "a415e710a2b077d2b1b33401a13f8b9a"
+   },
+   {
+    "file": "textures/searsia_burchellii_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_burchellii/searsia_burchellii_nor_gl_1k.jpg",
+    "md5": "eea5d67def985748b6522e5691790c59"
+   },
+   {
+    "file": "textures/searsia_burchellii_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_burchellii/searsia_burchellii_arm_1k.jpg",
+    "md5": "adf18720b0c170d51564d6b2d918165b"
+   },
+   {
+    "file": "alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/searsia_burchellii/searsia_burchellii_alpha_1k.png",
+    "md5": "c299fc239e0fd28615c2366d910dc6e9"
+   }
+  ]
+ },
+ {
+  "id": "searsia_lucida",
+  "kind": "model",
+  "use": "arbusto verde de folha miúda",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/searsia_lucida",
+  "authors": [
+   "James Ray Cock",
+   "Jenelle van Heerden"
+  ],
+  "size_mm": [
+   4782.970905303955,
+   2844.3095684051514,
+   2339.1980212181807
+  ],
+  "files": [
+   {
+    "file": "searsia_lucida_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/searsia_lucida/searsia_lucida_1k.gltf",
+    "md5": "befd961f4f139131eda7dfca952e8d78"
+   },
+   {
+    "file": "searsia_lucida.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/searsia_lucida/searsia_lucida.bin",
+    "md5": "aa4c42ee903a3ac22d53386d82480e6d"
+   },
+   {
+    "file": "textures/searsia_lucida_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_lucida/searsia_lucida_nor_gl_1k.jpg",
+    "md5": "a1e95f7d4cb702b8c6ddfedaafbadcc5"
+   },
+   {
+    "file": "textures/searsia_lucida_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_lucida/searsia_lucida_diff_1k.jpg",
+    "md5": "d41a7089a41122ddc4edc96288105ecd"
+   },
+   {
+    "file": "textures/searsia_lucida_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/searsia_lucida/searsia_lucida_arm_1k.jpg",
+    "md5": "979fb34427cc5b5580ce89feaff65ef9"
+   },
+   {
+    "file": "alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/searsia_lucida/searsia_lucida_alpha_1k.png",
+    "md5": "dd64ebe2b0c5cabf6b8eb2e11df1c4a0"
+   }
+  ]
+ },
+ {
+  "id": "tree_small_02",
+  "kind": "model",
+  "use": "carvalho/terebinto (tronco, copa e folhas)",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/tree_small_02",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "size_mm": [
+   2921.434998512268,
+   4292.873501777649,
+   4649.933725595474
+  ],
+  "files": [
+   {
+    "file": "tree_small_02_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tree_small_02/tree_small_02_1k.gltf",
+    "md5": "63f42b19687332f7b3a5c8b531734d8e"
+   },
+   {
+    "file": "textures/tree_small_02_branch_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_nor_gl_1k.jpg",
+    "md5": "00a3eed0d4d28e7e890d9ec6ac0619af"
+   },
+   {
+    "file": "textures/tree_small_02_branch_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_diff_1k.jpg",
+    "md5": "88b531469f5dba2fc44ca85df3776e7c"
+   },
+   {
+    "file": "textures/tree_small_02_branch_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_branch_arm_1k.jpg",
+    "md5": "9ec3d8428295d87ae363bf0d1e0a8288"
+   },
+   {
+    "file": "textures/tree_small_02_leaves_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_nor_gl_1k.jpg",
+    "md5": "b06c87e73f54d9654f66d67e9de7aa85"
+   },
+   {
+    "file": "textures/tree_small_02_leaves_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg",
+    "md5": "315cbc2cebfb399e649ccd39112c109a"
+   },
+   {
+    "file": "textures/tree_small_02_leaves_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_arm_1k.jpg",
+    "md5": "3dad5bafc732f7692db32a262530bbab"
+   },
+   {
+    "file": "textures/tree_small_02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_nor_gl_1k.jpg",
+    "md5": "115a20da8621cd3e034e9b1bbe574746"
+   },
+   {
+    "file": "textures/tree_small_02_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_diff_1k.jpg",
+    "md5": "a7287a3f4e7f0d4577cb949b245f5b14"
+   },
+   {
+    "file": "textures/tree_small_02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_arm_1k.jpg",
+    "md5": "44b6ed4bf32d7cd67cb3e9d5faeacc38"
+   },
+   {
+    "file": "tree_small_02.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tree_small_02/tree_small_02.bin",
+    "md5": "7a7019a87e6fe0d7475c0fa2e08d8962"
+   },
+   {
+    "file": "leaves_alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_leaves_alpha_1k.png",
+    "md5": "63199ba87a9e8928424bd8c3b8017bd0"
+   }
+  ]
+ },
+ {
+  "id": "wild_rooibos_bush",
+  "kind": "model",
+  "use": "moita seca",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/wild_rooibos_bush",
+  "authors": [
+   "James Ray Cock",
+   "Jenelle van Heerden"
+  ],
+  "size_mm": [
+   2285.276174545288,
+   854.104071855545,
+   543.936595087871
+  ],
+  "files": [
+   {
+    "file": "wild_rooibos_bush_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wild_rooibos_bush/wild_rooibos_bush_1k.gltf",
+    "md5": "589911681acc2ebac68ff12ded20460d"
+   },
+   {
+    "file": "textures/wild_rooibos_bush_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_nor_gl_1k.jpg",
+    "md5": "78a6bd59ce4a2e21fb01cadf382a1338"
+   },
+   {
+    "file": "textures/wild_rooibos_bush_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_diff_1k.jpg",
+    "md5": "47ee13b7a87d2aff07c0ec708a33f6ab"
+   },
+   {
+    "file": "textures/wild_rooibos_bush_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wild_rooibos_bush/wild_rooibos_bush_arm_1k.jpg",
+    "md5": "bd65f1b013b7df7d75ef87d9a66b669c"
+   },
+   {
+    "file": "wild_rooibos_bush.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wild_rooibos_bush/wild_rooibos_bush.bin",
+    "md5": "0d6c39ac444bac0381ecdff32a191a9c"
+   },
+   {
+    "file": "alpha.png",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/wild_rooibos_bush/wild_rooibos_bush_alpha_1k.png",
+    "md5": "f58e9c4d8874751b2a02dcc65c11c655"
+   }
+  ]
+ },
+ {
+  "id": "aerial_rocks_01",
+  "kind": "texture",
+  "use": "encosta pedregosa vista de longe",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/aerial_rocks_01",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   80000,
+   80000.20599365234
+  ],
+  "files": [
+   {
+    "file": "aerial_rocks_01_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_01/aerial_rocks_01_diff_1k.jpg",
+    "md5": "d2af482b0081e216212849b87b88a96f"
+   },
+   {
+    "file": "aerial_rocks_01_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_01/aerial_rocks_01_nor_gl_1k.jpg",
+    "md5": "4382a74e50d0df411135fc87c8da449a"
+   },
+   {
+    "file": "aerial_rocks_01_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_01/aerial_rocks_01_rough_1k.jpg",
+    "md5": "350ec69a9dd9f16755b8b98049e855f1"
+   },
+   {
+    "file": "aerial_rocks_01_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_01/aerial_rocks_01_disp_1k.jpg",
+    "md5": "1e931e0e3f6d190d539f275debe5e77b"
+   }
+  ]
+ },
+ {
+  "id": "clay_plaster",
+  "kind": "texture",
+  "use": "reboco de barro das casas e do forno",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/clay_plaster",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "size_mm": [
+   1999.9996423721313,
+   1999.9996423721313
+  ],
+  "files": [
+   {
+    "file": "clay_plaster_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_diff_1k.jpg",
+    "md5": "aab6ac83dcf134a370279825de143c26"
+   },
+   {
+    "file": "clay_plaster_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_nor_gl_1k.jpg",
+    "md5": "82e9cc526a00b3b8fddf7e43c40bdb38"
+   },
+   {
+    "file": "clay_plaster_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_rough_1k.jpg",
+    "md5": "d46fdc82c0538d0905281a761c63d9cf"
+   },
+   {
+    "file": "clay_plaster_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_disp_1k.jpg",
+    "md5": "8456f3161594b47eda0828f0deefa191"
+   }
+  ]
+ },
+ {
+  "id": "curly_teddy_natural",
+  "kind": "texture",
+  "use": "lã das ovelhas",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/curly_teddy_natural",
+  "authors": [
+   "Rico Cilliers",
+   "colormass"
+  ],
+  "size_mm": [
+   335.804452696631,
+   330.90004324913025
+  ],
+  "files": [
+   {
+    "file": "curly_teddy_natural_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/curly_teddy_natural/curly_teddy_natural_diff_1k.jpg",
+    "md5": "82060ba3b45dfdbfab202b616a251b94"
+   },
+   {
+    "file": "curly_teddy_natural_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/curly_teddy_natural/curly_teddy_natural_nor_gl_1k.jpg",
+    "md5": "6496bc0ee48ee2ec2cac68ef82c9fe67"
+   },
+   {
+    "file": "curly_teddy_natural_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/curly_teddy_natural/curly_teddy_natural_rough_1k.jpg",
+    "md5": "ea8d25d0290626e294b8d2242333d790"
+   },
+   {
+    "file": "curly_teddy_natural_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/curly_teddy_natural/curly_teddy_natural_disp_1k.jpg",
+    "md5": "93657fa1b11fee8abe1b9df0d376de20"
+   }
+  ]
+ },
+ {
+  "id": "dirt_floor",
+  "kind": "texture",
+  "use": "caminhos de terra",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/dirt_floor",
+  "authors": [
+   "eye-candy.xyz"
+  ],
+  "size_mm": [
+   2069.9996948242188,
+   2069.9996948242188
+  ],
+  "files": [
+   {
+    "file": "dirt_floor_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_floor/dirt_floor_diff_1k.jpg",
+    "md5": "8cc8bfdfb74fd7761c6d518d13dc4e45"
+   },
+   {
+    "file": "dirt_floor_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_floor/dirt_floor_nor_gl_1k.jpg",
+    "md5": "c0af23552b3c47498bec6ee9ff9fe194"
+   },
+   {
+    "file": "dirt_floor_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_floor/dirt_floor_rough_1k.jpg",
+    "md5": "b227b1c9150be1e4303d6a45f757a990"
+   },
+   {
+    "file": "dirt_floor_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_floor/dirt_floor_disp_1k.jpg",
+    "md5": "cc646f3471aa92ece121706527aae342"
+   }
+  ]
+ },
+ {
+  "id": "dry_ground_rocks",
+  "kind": "texture",
+  "use": "solo pedregoso",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/dry_ground_rocks",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   4000,
+   4000
+  ],
+  "files": [
+   {
+    "file": "dry_ground_rocks_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_diff_1k.jpg",
+    "md5": "7cc10e3eb12ce7bb8235d3e3c3041ded"
+   },
+   {
+    "file": "dry_ground_rocks_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_nor_gl_1k.jpg",
+    "md5": "7f2d336686d4b5e380ba76c5e3ddd4bb"
+   },
+   {
+    "file": "dry_ground_rocks_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_rough_1k.jpg",
+    "md5": "0f5d1be1483fc6ccd5971a724b178129"
+   },
+   {
+    "file": "dry_ground_rocks_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dry_ground_rocks/dry_ground_rocks_disp_1k.jpg",
+    "md5": "1259830e86af3896a2222579df1df9a6"
+   }
+  ]
+ },
+ {
+  "id": "grass_path_2",
+  "kind": "texture",
+  "use": "terra batida com capim ralo",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/grass_path_2",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   1000,
+   1000
+  ],
+  "files": [
+   {
+    "file": "grass_path_2_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_diff_1k.jpg",
+    "md5": "48cebe95af233211c9469a9bfe2f42f2"
+   },
+   {
+    "file": "grass_path_2_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_nor_gl_1k.jpg",
+    "md5": "aa04d930b6af2bd7e3252e31776822bd"
+   },
+   {
+    "file": "grass_path_2_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_rough_1k.jpg",
+    "md5": "a3f245c716d0f2bbdece65a38b1bcd4a"
+   },
+   {
+    "file": "grass_path_2_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_disp_1k.jpg",
+    "md5": "e4aaef38ba619cd0432cc5f0d00308e2"
+   }
+  ]
+ },
+ {
+  "id": "hessian_380",
+  "kind": "texture",
+  "use": "pelo de cabra e sacaria",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/hessian_380",
+  "authors": [
+   "Rico Cilliers",
+   "colormass"
+  ],
+  "size_mm": [
+   273.86577004511844,
+   273.79998564720154
+  ],
+  "files": [
+   {
+    "file": "hessian_380_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_380/hessian_380_diff_1k.jpg",
+    "md5": "46f362631d102c66cac0979ecc3bb2a7"
+   },
+   {
+    "file": "hessian_380_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_380/hessian_380_nor_gl_1k.jpg",
+    "md5": "b37d7a02e8c58ee005eb95f5af81d7e7"
+   },
+   {
+    "file": "hessian_380_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_380/hessian_380_rough_1k.jpg",
+    "md5": "463d8d9b48fe04a8004b30451948ecc3"
+   },
+   {
+    "file": "hessian_380_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_380/hessian_380_disp_1k.jpg",
+    "md5": "cb84e7af74b9bf5caf204d48196ffd5a"
+   }
+  ]
+ },
+ {
+  "id": "leafy_grass",
+  "kind": "texture",
+  "use": "campo verde",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/leafy_grass",
+  "authors": [
+   "Charlotte Baglioni"
+  ],
+  "size_mm": [
+   2000,
+   2000
+  ],
+  "files": [
+   {
+    "file": "leafy_grass_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+    "md5": "0dbc071e91d6905edfcfbe8eb785a1ab"
+   },
+   {
+    "file": "leafy_grass_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+    "md5": "8279e096e204ea326d57a318869f99df"
+   },
+   {
+    "file": "leafy_grass_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_rough_1k.jpg",
+    "md5": "05f6bb1383e12b327727d313c5899cf2"
+   },
+   {
+    "file": "leafy_grass_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_disp_1k.jpg",
+    "md5": "df6cb89fb7072d00f2de804bf9e4584d"
+   }
+  ]
+ },
+ {
+  "id": "reed_roof_03",
+  "kind": "texture",
+  "use": "cobertura de junco e palha",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/reed_roof_03",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   2500,
+   2500
+  ],
+  "files": [
+   {
+    "file": "reed_roof_03_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/reed_roof_03/reed_roof_03_diff_1k.jpg",
+    "md5": "04a976b9cce671035a35f74d5c24bdf4"
+   },
+   {
+    "file": "reed_roof_03_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/reed_roof_03/reed_roof_03_nor_gl_1k.jpg",
+    "md5": "c4f6ee322ab281225ff365de455151dc"
+   },
+   {
+    "file": "reed_roof_03_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/reed_roof_03/reed_roof_03_rough_1k.jpg",
+    "md5": "e64b02674b736c74ed54a3ac68e69f82"
+   },
+   {
+    "file": "reed_roof_03_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/reed_roof_03/reed_roof_03_disp_1k.jpg",
+    "md5": "a5bb037619173c58b9af86549c629184"
+   }
+  ]
+ },
+ {
+  "id": "rock_pitted_mossy",
+  "kind": "texture",
+  "use": "calcário claro das encostas",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/rock_pitted_mossy",
+  "authors": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "size_mm": [
+   1000,
+   1000
+  ],
+  "files": [
+   {
+    "file": "rock_pitted_mossy_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_pitted_mossy/rock_pitted_mossy_diff_1k.jpg",
+    "md5": "03b18a8408cda2cd99c08da2b567c6ce"
+   },
+   {
+    "file": "rock_pitted_mossy_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_pitted_mossy/rock_pitted_mossy_nor_gl_1k.jpg",
+    "md5": "b59f8349d301c3c3e886acfba561352b"
+   },
+   {
+    "file": "rock_pitted_mossy_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_pitted_mossy/rock_pitted_mossy_rough_1k.jpg",
+    "md5": "2ea5c41d5f89e77ff8b295922610e53f"
+   },
+   {
+    "file": "rock_pitted_mossy_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_pitted_mossy/rock_pitted_mossy_disp_1k.jpg",
+    "md5": "62dfef49f098bdd148a022bf8f524060"
+   }
+  ]
+ },
+ {
+  "id": "rocks_ground_06",
+  "kind": "texture",
+  "use": "calcário aflorado no chão",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/rocks_ground_06",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   3000,
+   3000
+  ],
+  "files": [
+   {
+    "file": "rocks_ground_06_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocks_ground_06/rocks_ground_06_diff_1k.jpg",
+    "md5": "b89544671704574021cb106b4f1901d5"
+   },
+   {
+    "file": "rocks_ground_06_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocks_ground_06/rocks_ground_06_nor_gl_1k.jpg",
+    "md5": "d42a0bab7cd7f3caa185cb75ad3aff65"
+   },
+   {
+    "file": "rocks_ground_06_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocks_ground_06/rocks_ground_06_rough_1k.jpg",
+    "md5": "7eccddbe782fc653e758074b0ccf99bf"
+   },
+   {
+    "file": "rocks_ground_06_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocks_ground_06/rocks_ground_06_disp_1k.jpg",
+    "md5": "1b0623c48ecfbe1cbfcb8f5637f316a6"
+   }
+  ]
+ },
+ {
+  "id": "rocky_trail",
+  "kind": "texture",
+  "use": "cascalho e pedregulho dos caminhos",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/rocky_trail",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "size_mm": [
+   2000,
+   2000
+  ],
+  "files": [
+   {
+    "file": "rocky_trail_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_trail/rocky_trail_diff_1k.jpg",
+    "md5": "f515d1f026fe4a022d5c182f191d60dc"
+   },
+   {
+    "file": "rocky_trail_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_trail/rocky_trail_nor_gl_1k.jpg",
+    "md5": "72db2dba30e2c1685c2c203508528a29"
+   },
+   {
+    "file": "rocky_trail_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_trail/rocky_trail_rough_1k.jpg",
+    "md5": "72de4f16dd3941cf74862f230cc9b2a3"
+   },
+   {
+    "file": "rocky_trail_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_trail/rocky_trail_disp_1k.jpg",
+    "md5": "9eda48b670ca4997d9c8694010929b96"
+   }
+  ]
+ },
+ {
+  "id": "rough_linen",
+  "kind": "texture",
+  "use": "linho (roupas, toldos)",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/rough_linen",
+  "authors": [
+   "Rico Cilliers",
+   "colormass"
+  ],
+  "size_mm": [
+   270.7081392676629,
+   271.29998803138733
+  ],
+  "files": [
+   {
+    "file": "rough_linen_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_diff_1k.jpg",
+    "md5": "663db789fb075462b685c1f740e58930"
+   },
+   {
+    "file": "rough_linen_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_nor_gl_1k.jpg",
+    "md5": "3350269a2e9c472aa406bd3cc1eaf2c8"
+   },
+   {
+    "file": "rough_linen_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_rough_1k.jpg",
+    "md5": "a380b24cc43cff88c39510305ebf0020"
+   },
+   {
+    "file": "rough_linen_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_linen/rough_linen_disp_1k.jpg",
+    "md5": "ae9235beae232e1f8e28aa2120bba199"
+   }
+  ]
+ },
+ {
+  "id": "rough_wood",
+  "kind": "texture",
+  "use": "vigas, postes e cercas",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/rough_wood",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   500,
+   500
+  ],
+  "files": [
+   {
+    "file": "rough_wood_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_diff_1k.jpg",
+    "md5": "92d4b3dd46bab95248f5a7680b7882e7"
+   },
+   {
+    "file": "rough_wood_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_nor_gl_1k.jpg",
+    "md5": "1c9829c9023f74c74eaeba28e56e5144"
+   },
+   {
+    "file": "rough_wood_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_rough_1k.jpg",
+    "md5": "ef62954e4ea0e9cd78757ce79e6eeb58"
+   },
+   {
+    "file": "rough_wood_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_disp_1k.jpg",
+    "md5": "761ebb34418e43b3a91ede31461c1ffc"
+   }
+  ]
+ },
+ {
+  "id": "rustic_stone_wall_02",
+  "kind": "texture",
+  "use": "pedra empilhada (poço, embasamento)",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/rustic_stone_wall_02",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "size_mm": [
+   1500,
+   1500
+  ],
+  "files": [
+   {
+    "file": "rustic_stone_wall_02_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rustic_stone_wall_02/rustic_stone_wall_02_diff_1k.jpg",
+    "md5": "9ca81a5ea589ea55a547bccc43c9df85"
+   },
+   {
+    "file": "rustic_stone_wall_02_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rustic_stone_wall_02/rustic_stone_wall_02_nor_gl_1k.jpg",
+    "md5": "9612e01f923facfdd420fd7b811269b0"
+   },
+   {
+    "file": "rustic_stone_wall_02_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rustic_stone_wall_02/rustic_stone_wall_02_rough_1k.jpg",
+    "md5": "d5fad1c25c7bc87dd697d8491e43f9fc"
+   },
+   {
+    "file": "rustic_stone_wall_02_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rustic_stone_wall_02/rustic_stone_wall_02_disp_1k.jpg",
+    "md5": "bce106708b717cceb89a9c7652e2b5ed"
+   }
+  ]
+ },
+ {
+  "id": "sandy_gravel_02",
+  "kind": "texture",
+  "use": "areia e pó acumulados",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/sandy_gravel_02",
+  "authors": [
+   "Dario Barresi"
+  ],
+  "size_mm": [
+   2529.9999713897705,
+   2529.9999713897705
+  ],
+  "files": [
+   {
+    "file": "sandy_gravel_02_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandy_gravel_02/sandy_gravel_02_diff_1k.jpg",
+    "md5": "e8f0496f1e0e923514470171de033bf9"
+   },
+   {
+    "file": "sandy_gravel_02_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandy_gravel_02/sandy_gravel_02_nor_gl_1k.jpg",
+    "md5": "a0174cc069d02b825b546d8547b4a49a"
+   },
+   {
+    "file": "sandy_gravel_02_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandy_gravel_02/sandy_gravel_02_rough_1k.jpg",
+    "md5": "bbd5bd1358d0a3f7dbdee52707c126c1"
+   },
+   {
+    "file": "sandy_gravel_02_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandy_gravel_02/sandy_gravel_02_disp_1k.jpg",
+    "md5": "fd62d54065e010038a9c47864c314cca"
+   }
+  ]
+ },
+ {
+  "id": "stone_pathway",
+  "kind": "texture",
+  "use": "calçamento da praça",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/stone_pathway",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "size_mm": [
+   2000,
+   2000
+  ],
+  "files": [
+   {
+    "file": "stone_pathway_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_pathway/stone_pathway_diff_1k.jpg",
+    "md5": "9191791a4fbcccbba548ca6d8f470cd1"
+   },
+   {
+    "file": "stone_pathway_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_pathway/stone_pathway_nor_gl_1k.jpg",
+    "md5": "a5b3c3b9da63bd68de9dfd0988456519"
+   },
+   {
+    "file": "stone_pathway_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_pathway/stone_pathway_rough_1k.jpg",
+    "md5": "2b465b4e70fec297ae23f4922886d792"
+   },
+   {
+    "file": "stone_pathway_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_pathway/stone_pathway_disp_1k.jpg",
+    "md5": "f06b89edf6a82670e5c42f7d0c057ad3"
+   }
+  ]
+ },
+ {
+  "id": "stone_wall",
+  "kind": "texture",
+  "use": "pedra bruta sob o reboco",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/stone_wall",
+  "authors": [
+   "Charlotte Baglioni",
+   "Dario Barresi"
+  ],
+  "size_mm": [
+   2000,
+   2000
+  ],
+  "files": [
+   {
+    "file": "stone_wall_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall/stone_wall_diff_1k.jpg",
+    "md5": "451e4c5e2309af341fcdc1f1d637b1d6"
+   },
+   {
+    "file": "stone_wall_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall/stone_wall_nor_gl_1k.jpg",
+    "md5": "5c686c6c907ae2a1bb5c438ad96da055"
+   },
+   {
+    "file": "stone_wall_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall/stone_wall_rough_1k.jpg",
+    "md5": "ddc708ee3b0730ec9c5e79c52990aff1"
+   },
+   {
+    "file": "stone_wall_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_wall/stone_wall_disp_1k.jpg",
+    "md5": "b2204c6b5285819dd37532e667ddca9f"
+   }
+  ]
+ },
+ {
+  "id": "tree_bark_03",
+  "kind": "texture",
+  "use": "casca das árvores",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/tree_bark_03",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "size_mm": [
+   1000,
+   1000
+  ],
+  "files": [
+   {
+    "file": "tree_bark_03_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/tree_bark_03/tree_bark_03_diff_1k.jpg",
+    "md5": "7f09750a7529c52977f79dae90f1d713"
+   },
+   {
+    "file": "tree_bark_03_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/tree_bark_03/tree_bark_03_nor_gl_1k.jpg",
+    "md5": "1cd06150599a6202807f71f34ce8fe41"
+   },
+   {
+    "file": "tree_bark_03_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/tree_bark_03/tree_bark_03_rough_1k.jpg",
+    "md5": "47a0470b02a4aa3f73b9a88dd75e77f0"
+   },
+   {
+    "file": "tree_bark_03_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/tree_bark_03/tree_bark_03_disp_1k.jpg",
+    "md5": "79ee79c012bd010c8a3faad0bbc2a63f"
+   }
+  ]
+ },
+ {
+  "id": "weathered_brown_planks",
+  "kind": "texture",
+  "use": "tábuas (portas, bancas)",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/weathered_brown_planks",
+  "authors": [
+   "Dimitrios Savva",
+   "Rico Cilliers"
+  ],
+  "size_mm": [
+   1799.9999523162842,
+   1799.9999523162842
+  ],
+  "files": [
+   {
+    "file": "weathered_brown_planks_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_diff_1k.jpg",
+    "md5": "e2fbdf7ed402e272e33e3f7ba707cf69"
+   },
+   {
+    "file": "weathered_brown_planks_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_nor_gl_1k.jpg",
+    "md5": "1180a2ce3566529b25128252e02bd049"
+   },
+   {
+    "file": "weathered_brown_planks_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_rough_1k.jpg",
+    "md5": "4893f3ee360a4e1e30b96a157e65e50a"
+   },
+   {
+    "file": "weathered_brown_planks_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_disp_1k.jpg",
+    "md5": "63aa40e247c2a0098ad43ed81904261f"
+   }
+  ]
+ },
+ {
+  "id": "withered_grass",
+  "kind": "texture",
+  "use": "campo seco",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/withered_grass",
+  "authors": [
+   "Charlotte Baglioni"
+  ],
+  "size_mm": [
+   1999.9996423721313,
+   1999.9996423721313
+  ],
+  "files": [
+   {
+    "file": "withered_grass_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/withered_grass/withered_grass_diff_1k.jpg",
+    "md5": "a6e00946839a9ab1975457ae4a39823b"
+   },
+   {
+    "file": "withered_grass_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/withered_grass/withered_grass_nor_gl_1k.jpg",
+    "md5": "1d86c19a4dd4826eeb6db9653f8736bb"
+   },
+   {
+    "file": "withered_grass_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/withered_grass/withered_grass_rough_1k.jpg",
+    "md5": "bd4219a20ed41f88098166497cdbc05d"
+   },
+   {
+    "file": "withered_grass_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/withered_grass/withered_grass_disp_1k.jpg",
+    "md5": "b4c6322d6b25054cdca2083f386c5d11"
+   }
+  ]
+ },
+ {
+  "id": "worn_cracked_plaster",
+  "kind": "texture",
+  "use": "trincas do reboco",
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/a/worn_cracked_plaster",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "size_mm": [
+   1799.9999523162842,
+   1799.9999523162842
+  ],
+  "files": [
+   {
+    "file": "worn_cracked_plaster_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_cracked_plaster/worn_cracked_plaster_diff_1k.jpg",
+    "md5": "a6e8eb24757a7a86ee9ca00bba2f4502"
+   },
+   {
+    "file": "worn_cracked_plaster_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_cracked_plaster/worn_cracked_plaster_nor_gl_1k.jpg",
+    "md5": "3e569aba490661a7f7fc12e7d1412e01"
+   },
+   {
+    "file": "worn_cracked_plaster_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_cracked_plaster/worn_cracked_plaster_rough_1k.jpg",
+    "md5": "6ca8fbd687683ddfa47d8f402fb6c56e"
+   },
+   {
+    "file": "worn_cracked_plaster_Displacement.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_cracked_plaster/worn_cracked_plaster_disp_1k.jpg",
+    "md5": "98b85edb99435701fc36b291cf597500"
+   }
+  ]
+ }
+]

@@ -109,6 +109,7 @@ Conferido contra o código em 2026-10-14 (assinaturas abaixo copiadas dos script
 - **Capturas:** `tools/screenshot/capture.tscn` (precisa de GPU) → `docs/images/`.
 - **Build:** `tools/build_windows.ps1`, `criar_exe_atualizado.bat`, `tools/build_all.ps1`, `tools/install_export_templates.ps1`; autoteste do exe em `scripts/build/export_self_test.gd`.
 - **Testes em paralelo:** `tools/run_tests.ps1`.
+- **Versão 3D:** `scripts/view3d/` (apresentação), `assets/3d/` (gerado), `tools/art3d/` (geradores), `tools/view3d/` (medição e fotos), `tools/sync_2d.py`; detalhes em [docs/3d/ARCHITECTURE_3D.md](../3d/ARCHITECTURE_3D.md).
 - **Wiki:** `tools/check_wiki.ps1`.
 
 ### Testes

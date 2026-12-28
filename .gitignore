@@ -46,3 +46,8 @@ export_credentials.cfg
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# versão 3D: ferramentas e fontes baixadas (ver docs/3d/)
+tools/blender/
+tools/art3d/cache/
+__pycache__/

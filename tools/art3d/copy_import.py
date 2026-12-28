@@ -1,0 +1,30 @@
+"""Dá a uma região nova os mesmos ajustes de importação da aldeia (compressão, mipmaps).
+
+  python tools/art3d/copy_import.py road      # depois do primeiro --import; rode --import de novo em seguida
+"""
+import os
+import sys
+
+BASE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "3d"))
+
+
+def main(folder):
+    n = 0
+    for f in sorted(os.listdir(os.path.join(BASE, "village"))):
+        if not f.endswith(".import"):
+            continue
+        to = os.path.join(BASE, folder, f.replace("village", folder))
+        if not os.path.exists(to):
+            print("falta importar:", to)
+            continue
+        a = open(os.path.join(BASE, "village", f), encoding="utf8").read()
+        b = open(to, encoding="utf8").read()
+        new = b[:b.index("[params]")] + a[a.index("[params]"):]
+        if new != b:
+            open(to, "w", encoding="utf8", newline="\n").write(new)
+            n += 1
+    print(folder + ":", n, "ajustados")
+
+
+for name in sys.argv[1:]:
+    main(name)

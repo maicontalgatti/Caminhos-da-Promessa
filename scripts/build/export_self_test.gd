@@ -100,6 +100,8 @@ func _run() -> void:
 		map.queue_free()
 		await tree.process_frame
 
+	_check_3d(tree)
+
 	var user_dir := OS.get_user_data_dir()
 	var exe_dir := OS.get_executable_path().get_base_dir()
 	print("  info user:// = ", user_dir)
@@ -123,6 +125,18 @@ func _run() -> void:
 	for i in 3:
 		await tree.process_frame
 	tree.quit(0 if _failed == 0 else 1)
+
+
+## Cenário 3D empacotado: malhas, texturas e os JSON de assets/3d.
+func _check_3d(tree: SceneTree) -> void:
+	for region: String in View3D.REGIONS:
+		check(View3D.available(region), "cenário 3D de %s dentro do pacote" % region)
+		var scene := RegionScene3D.new()
+		tree.root.add_child(scene)
+		check(scene.build(View3D.REGIONS[region]), "cenário 3D de %s montado" % region)
+		scene.free()
+	for shader in ["surface", "terrain", "foliage", "grass", "actor"]:
+		check(ResourceLoader.exists("res://scripts/view3d/shaders/%s_fast.gdshader" % shader), "shader leve %s" % shader)
 
 
 ## Efeitos sonoros empacotados: manifesto, buses e cada arquivo carregável.

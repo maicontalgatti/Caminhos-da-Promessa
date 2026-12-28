@@ -42,3 +42,11 @@ A versão 3D é feita em outro worktree e lê esta pasta: não mover arquivos de
 
 ## Próxima ação
 O criador já confirmou o vulto no barco (ADR-036) e os ecos entre épocas (ADR-033). Falta jogar um trecho em cada modo e conferir o que resta em KI-28; depois, commit e pull request quando ele pedir.
+
+## Versão 3D (branch `feature/3d-migration`)
+Frente paralela, com passagem própria em [docs/3d/TASKS_3D.md](../3d/TASKS_3D.md): **comece por lá** para continuar em outro computador.
+- **Última tarefa (2026-12-28):** cinco apontamentos do criador ao jogar em 3D; Caminho das Caravanas e Dotã em 3D.
+- **Testes nesta branch:** `tools/run_tests.ps1` 2957/2957 em 14 seções, fluxo 31/31, validação, fábrica e sons sem erros.
+- **Não feito:** executável com as regiões novas; teste nas máquinas-alvo (HD 4400 e UHD 630).
+- **Git:** commitado e enviado nesta branch, a pedido do criador, junto com o retrato da v0.7 do 2D que ela contém. A seção "Git" acima fala da pasta do 2D, que continua sem commit.
+- **Próxima ação:** trilha da serra (`hill_path`) em 3D.

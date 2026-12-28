@@ -17,7 +17,7 @@ $root = Split-Path -Parent $PSScriptRoot
 if ($Godot -eq "") { $Godot = Join-Path $root "tools\godot\Godot_v4.7.2-stable_win64_console.exe" }
 if (-not (Test-Path $Godot)) { Write-Host "Godot não encontrado: $Godot" -ForegroundColor Red; exit 1 }
 
-$sections = "core", "world", "journeys", "quests", "systems", "routines", "scenes", "playtest", "content", "audio", "music", "gameplay", "menu"
+$sections = "core", "world", "journeys", "quests", "systems", "routines", "scenes", "playtest", "content", "audio", "music", "gameplay", "menu", "view3d"
 $tools = @{
     flow     = "--script res://tests/flow_smoke.gd"
     validate = "--script res://tools/validate_content.gd"
@@ -30,6 +30,15 @@ if ($Only.Count -gt 0) {
     $bad = @($Only | Where-Object { $_ -notin $names })
     if ($bad.Count -gt 0) { Write-Host "Desconhecido: $($bad -join ', '). Opções: $($names -join ', ')" -ForegroundColor Red; exit 1 }
     $names = $Only
+}
+
+# O processo pode ter acabado e o Windows ainda segurar o arquivo de saída por um
+# instante: tenta de novo por até 5 s antes de desistir.
+function Read-Output([string]$path) {
+    for ($i = 0; ; $i++) {
+        try { return [IO.File]::ReadAllLines($path) }
+        catch [IO.IOException] { if ($i -ge 25) { throw }; Start-Sleep -Milliseconds 200 }
+    }
 }
 
 $work = Join-Path $env:TEMP ("cdp-tests-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
@@ -60,7 +69,7 @@ try {
             $late = (-not $r.Proc.HasExited) -and $secs -gt $TimeoutSec
             if ($late) { $r.Proc.Kill(); $r.Proc.WaitForExit() }
             if (-not $r.Proc.HasExited) { $still += $r; continue }
-            $text = [IO.File]::ReadAllLines((Join-Path $r.Dir "out.txt")) + [IO.File]::ReadAllLines((Join-Path $r.Dir "err.txt"))
+            $text = @(Read-Output (Join-Path $r.Dir "out.txt")) + @(Read-Output (Join-Path $r.Dir "err.txt"))
             $sum = @($text | Where-Object { $_ -match "^====" }) | Select-Object -Last 1
             $bad = @($text | Where-Object { $_ -match "^\s+FAIL |SCRIPT ERROR|Parse Error" })
             $ok = $r.Proc.ExitCode -eq 0 -and $bad.Count -eq 0 -and -not $late

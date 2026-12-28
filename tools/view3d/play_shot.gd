@@ -1,0 +1,327 @@
+extends Node
+## Abre a partida de verdade em 3D e fotografa momentos do jogo.
+##   godot --path . res://tools/view3d/play_shot.tscn -- <pasta> [momentos] [preset] [LxA] [região]
+## Um momento também pode ser um ponto: "x:z:giro:inclinação:distância" (metros e graus).
+## Rode com APPDATA apontando para uma pasta descartável: a ferramenta cria uma partida.
+var game: Node
+var out := "user://"
+var view: View3D
+var player: Player
+
+const SHOTS := ["inicio", "andando", "correndo", "conversa", "poco", "noite", "fogueira", "chuva", "manha", "tarde", "perto", "curral", "casas", "poeira", "nevoa", "primeira", "primeira_curral", "primeira_conversa", "graficos", "cocho", "escolha", "controles", "telas"]
+
+
+func _ready() -> void:
+	# erro no meio do caminho não pode deixar a janela aberta
+	get_tree().create_timer(75.0).timeout.connect(func(): get_tree().quit(2))
+	var a := OS.get_cmdline_user_args()
+	out = a[0] if a.size() > 0 else out
+	var wanted: Array = Array(a[1].split(",")) if a.size() > 1 and a[1] != "" else SHOTS
+	CameraRig3D.allow_capture = false
+	get_window().unfocusable = true
+	Graphics3D.path = "user://graphics3d_shot.cfg"
+	Graphics3D.load_config()
+	Graphics3D.set_preset(a[2] if a.size() > 2 else "high")
+	Graphics3D.fps_limit = 60
+	var size := a[3].split("x") if a.size() > 3 else PackedStringArray(["1280", "720"])
+	get_window().size = Vector2i(int(size[0]), int(size[1]))
+	GameState.new_game()
+	GameState.set_flag("prologue_seen", true)
+	GameState.current_map = "res://scenes/maps/%s.tscn" % (a[4] if a.size() > 4 else "canaan_village")
+	game = load("res://scenes/core/game.tscn").instantiate()
+	add_child(game)
+	await wait(0.6)
+	view = View3D.current
+	player = get_tree().get_first_node_in_group("player")
+	if not view.active:
+		push_error("play_shot: a versão 3D não ligou")
+		get_tree().quit(1)
+		return
+	view.force_weather = "clear"
+	view.force_progress = 0.35
+	game.hud.location.visible = false
+	await wait(0.4)
+	for s: String in wanted:
+		if has_method("_shot_" + s):
+			await call("_shot_" + s)
+		elif ":" in s:
+			var p := s.split_floats(":")
+			view.force_progress = p[5] if p.size() > 5 else 0.35
+			await put(p[0], p[1], deg_to_rad(p[2]), p[3], p[4])
+			await snap(s.replace(":", "_").replace("-", "m"))
+	get_tree().quit()
+
+
+func wait(t: float) -> void:
+	await get_tree().create_timer(t).timeout
+
+
+func put(x: float, z: float, yaw := 0.0, pitch := 27.0, dist := 7.2) -> void:
+	player.global_position = Vector2(x, z) * 16.0
+	view.traveler.snap()
+	view.rig.set_orbit(yaw, pitch, dist)
+	view.rig.snap_to(view.traveler.position)
+	await wait(0.5)
+
+
+func hold(action: String, on := true) -> void:
+	if on:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
+
+
+func snap(label: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("%s/p_%s.jpg" % [out, label], 0.9)
+	var vp := get_viewport().get_viewport_rid()
+	var n := 0
+	var t := 0
+	for k in [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]:
+		n += RenderingServer.viewport_get_render_info(vp, k, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		t += RenderingServer.viewport_get_render_info(vp, k, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+	print("%s: %d fps, %d desenhos, %d triângulos, %d personagens" % [label, Engine.get_frames_per_second(), n, t, view.actors.size()])
+
+
+func _shot_inicio() -> void:
+	await put(30, 26.2)
+	await snap("inicio")
+
+
+func _shot_andando() -> void:
+	await put(24, 20.0, 0.6)
+	hold("move_up")
+	await wait(0.9)
+	await snap("andando")
+	hold("move_up", false)
+
+
+func _shot_correndo() -> void:
+	await put(34, 20.0, -0.9, 18.0, 4.2)
+	hold("move_up")
+	hold("run")
+	await wait(0.75)
+	await snap("correndo")
+	hold("run", false)
+	hold("move_up", false)
+	await wait(0.3)
+
+
+func _shot_conversa() -> void:
+	var npc: NPC = null
+	for n in get_tree().get_nodes_in_group("npc"):
+		if (n as NPC).character_id == "adina":
+			npc = n
+	await put(npc.global_position.x / 16.0 + 0.2, npc.global_position.y / 16.0 + 1.1)
+	npc.interactable.interact(player)
+	await wait(1.6)
+	await snap("primeira_conversa" if Graphics3D.first_person else "conversa")
+	DialogueManager.call("end") if DialogueManager.has_method("end") else null
+	for i in 12:
+		if not DialogueManager.is_active():
+			break
+		var e := InputEventAction.new()
+		e.action = "interact"
+		e.pressed = true
+		Input.parse_input_event(e)
+		await wait(0.2)
+
+
+func _shot_poco() -> void:
+	await put(30.9, 22.4, 0.5, 22.0, 5.0)
+	await wait(0.4)
+	await snap("poco")
+
+
+func _shot_noite() -> void:
+	view.force_progress = 0.88
+	await put(16.4, 27.0, 0.35, 16.0, 6.4)
+	await snap("noite")
+	view.force_progress = 0.35
+
+
+func _shot_fogueira() -> void:
+	view.force_progress = 0.88
+	await put(16.0, 25.8, 0.9, 12.0, 3.6)
+	await snap("fogueira")
+	view.force_progress = 0.35
+
+
+func _shot_chuva() -> void:
+	view.force_weather = "rain"
+	await put(33, 27.0, -0.5, 18.0, 6.2)
+	await wait(4.0)
+	await snap("chuva")
+	view.force_weather = "clear"
+	await wait(3.0)
+
+
+func _shot_poeira() -> void:
+	view.force_weather = "dust"
+	await put(30, 18.0, 0.8, 14.0, 6.2)
+	await wait(4.0)
+	await snap("poeira")
+	view.force_weather = "clear"
+	await wait(3.0)
+
+
+func _shot_nevoa() -> void:
+	view.force_weather = "mist"
+	view.force_progress = 0.05
+	await put(20, 22.0, 0.4, 12.0, 6.2)
+	await wait(4.0)
+	await snap("nevoa")
+	view.force_weather = "clear"
+	view.force_progress = 0.35
+	await wait(3.0)
+
+
+func _shot_manha() -> void:
+	view.force_progress = 0.05
+	await put(37.5, 12.4, -0.5, 14.0, 6.2)
+	await snap("manha")
+	view.force_progress = 0.35
+
+
+func _shot_tarde() -> void:
+	view.force_progress = 0.65
+	await put(30, 29.0, 0.2, 12.0, 6.6)
+	await snap("tarde")
+	view.force_progress = 0.35
+
+
+func _shot_perto() -> void:
+	await put(29.0, 26.0, PI - 0.5, 6.0, 2.6)
+	await snap("perto")
+
+
+func _shot_primeira() -> void:
+	await put(30.0, 27.5, 0.12)
+	Graphics3D.first_person = true
+	await wait(0.6)
+	hold("move_up")
+	await wait(0.5)
+	await snap("primeira")
+	hold("move_up", false)
+	Graphics3D.first_person = false
+
+
+func _shot_primeira_curral() -> void:
+	await put(30.0, 30.2, PI - 0.25)
+	Graphics3D.first_person = true
+	view.rig.look_by(Vector2(0, 60))
+	await wait(0.6)
+	await snap("primeira_curral")
+	Graphics3D.first_person = false
+
+
+func _shot_primeira_conversa() -> void:
+	Graphics3D.first_person = true
+	await _shot_conversa()
+	Graphics3D.first_person = false
+
+
+func _shot_graficos() -> void:
+	await put(30, 26.2)
+	for n in game.get_children():
+		if n is PerfOverlay:
+			n.toggle()
+	await wait(0.8)
+	game.pause_menu.open()
+	game.pause_menu._open_graphics()
+	for i in 6:
+		await get_tree().process_frame
+	await snap("graficos")
+	game.pause_menu._close_graphics()
+	game.pause_menu.close()
+
+
+func _key(action: String) -> void:
+	for on in [true, false]:
+		var e := InputEventAction.new()
+		e.action = action
+		e.pressed = on
+		Input.parse_input_event(e)
+		await wait(0.05)
+
+
+func _finish_talk() -> void:
+	for i in 30:
+		if not DialogueManager.is_active():
+			return
+		await _key("interact")
+		await wait(0.12)
+
+
+## Três cântaros no bebedouro: a mesma conversa e os mesmos itens da missão.
+func _shot_cocho() -> void:
+	QuestManager.start_quest("canaan_wells", true)
+	for n in 3:
+		await put(27.7, 33.1, [0.55, 0.55, 1.75][n], [30.0, 30.0, 14.0][n], [3.2, 3.2, 2.6][n])
+		Inventory.add("clay_jar_full", 1)
+		if n == 0:
+			await snap("cocho_seco")
+		view.map.find_object("examinable", "canaan_trough").get_node("Interactable").interact(player)
+		if n > 0:
+			for t in 4:
+				await wait([0.75, 0.55, 0.5, 0.7][t])
+				await snap("cocho_%d_%d" % [n + 1, t])
+		else:
+			await wait(3.2)
+		await _finish_talk()
+		await wait(0.8)
+		await snap("cocho_%d_fim" % (n + 1))
+
+
+## Conversa com opções: o pior caso para o tamanho da caixa.
+func _shot_escolha() -> void:
+	await put(24, 20.0, 0.6)
+	var most := 0
+	for n in get_tree().get_nodes_in_group("npc"):
+		if (n as NPC).character_id == "ezer":
+			await put(n.global_position.x / 16.0 + 0.2, n.global_position.y / 16.0 + 1.1)
+			(n as NPC).interactable.interact(player)
+	var box := game.find_child("DialogueBox", true, false).choices_box as Control
+	for i in 14:
+		await wait(0.35)
+		if box.visible:
+			most = box.get_child_count()
+			break
+		await _key("interact")
+	await wait(0.4)
+	print("opções na tela: %d" % most)
+	await snap("escolha")
+	await _finish_talk()
+
+
+func _shot_controles() -> void:
+	await put(30, 26.2)
+	game.pause_menu.open()
+	await wait(0.2)
+	await snap("pausa")
+	game.pause_menu._open_controls()
+	await wait(0.2)
+	await snap("controles")
+	game.pause_menu._close_controls()
+	game.pause_menu.close()
+
+
+func _shot_telas() -> void:
+	await put(30, 26.2)
+	for s in [["diario", "journal"], ["bolsa", "inventory_screen"], ["mapa", "scripture_map"]]:
+		var screen: Node = game.get(s[1])
+		screen.open()
+		await wait(0.7)
+		await snap(s[0])
+		screen.close()
+		await wait(0.2)
+
+
+func _shot_curral() -> void:
+	await put(30.5, 33.5, 0.7, 24.0, 7.2)
+	await snap("curral")
+
+
+func _shot_casas() -> void:
+	await put(38, 11.0, 0.15, 14.0, 6.0)
+	await snap("casas")

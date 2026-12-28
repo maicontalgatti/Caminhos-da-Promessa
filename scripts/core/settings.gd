@@ -148,6 +148,7 @@ func apply() -> void:
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
+	Graphics3D.apply_video()
 	apply_audio()
 	InputBindings.apply(keybinds)
 

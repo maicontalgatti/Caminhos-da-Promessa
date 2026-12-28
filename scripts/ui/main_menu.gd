@@ -102,6 +102,11 @@ func _setup_settings_panel() -> void:
 	audio_settings = AudioSettingsPanel.new()
 	audio_settings.name = "Audio"
 	body.add_child(audio_settings)
+	var graphics_title := UiStyle.label("Gráficos", 9, UiStyle.BROWN)
+	body.add_child(graphics_title)
+	var graphics := GraphicsSettingsPanel.new()
+	graphics.name = "Graphics"
+	body.add_child(graphics)
 	var controls := ControlsSettingsPanel.new()
 	controls.name = "Controls"
 	body.add_child(controls)

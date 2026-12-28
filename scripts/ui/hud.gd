@@ -80,6 +80,12 @@ func _ready() -> void:
 	refresh_tracker()
 
 
+## Na versão 3D a ajuda de teclas ganha as da câmera.
+func set_view_hint(on: bool) -> void:
+	var extra := "   V: 1ª/3ª pessoa   Botão direito: girar"
+	controls.text = controls.text.replace(extra, "") + (extra if on else "")
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	_process_queue()

@@ -1,5 +1,51 @@
 # Histórico de implementação
 
+## 2026-12-28 — Versão 3D: apontamentos do criador, estrada e Dotã (Claude, branch `feature/3d-migration`)
+
+### Pedido
+Jogando a versão 3D, o criador apontou: joelhos sem dobrar e braços para trás na corrida; sensibilidade do mouse; caixas de texto grandes demais; bebedouro que não enchia; o jogo cair para 2D ao sair da aldeia. Depois pediu para salvar tudo no Git e seguir em outro computador.
+
+### Entregue
+- `tools/art3d/bl_people.py`: passo com joelho e cotovelo no sentido certo, mãos relaxadas, gesto de despejar; cinco pessoas novas.
+- `scripts/view3d/trough3d.gd`, `mouse_speed_row.gd`; caixa de conversa compacta e tamanho da interface (`graphics3d.gd`, `dialogue_box.gd`).
+- Gerador de cenário por região (`tools/art3d/regions.py`, `bl_region.py`, `bl_loose.py`, `copy_import.py`); `assets/3d/road/` e `assets/3d/dothan/`.
+- `tree_open()` nos shaders: árvore que tapa o viajante abre inteira, copa e galhos.
+- Autoteste do executável passa a montar todas as regiões 3D.
+
+### Problemas encontrados e corrigidos
+- Legenda das falas soltas virava um painel da altura da tela (largura calculada tarde demais).
+- Sacos e marco de pedras no mesmo ponto em Dotã (KI-29): separados só no 3D.
+
+### Testes
+- `tools/run_tests.ps1`: suíte 2957/2957 em 14 seções (`view3d` 118), fluxo 31/31, validação, fábrica e sons sem erros, 58 s.
+- Aldeia refeita à parte com o gerador novo: chão, relevo, sombras e árvores idênticos. Arbustos e capim saem em quantidade quase igual (menos de 1% de diferença fora os arbustos do mapa, 48 e 49), mas em outros pontos, porque o sorteio mudou de sequência. O jogo usa a versão original.
+- Desempenho medido na Intel UHD, uma rodada por região.
+
+### Não verificado
+- Executável com as três regiões: não exportado. Intel HD 4400 e UHD 630 reais; Linux; estrada e Dotã em 3D jogadas por uma pessoa.
+
+## 2026-12-28 — Versão 3D: fatia vertical e reforma visual (Claude, branch `feature/3d-migration`)
+
+### Pedido
+Criar uma versão 3D em paralelo ao 2D, com aparência realista e leve o bastante para GPU integrada; câmera em primeira pessoa; depois, uma reforma visual completa do ambiente, com comparação e medição antes e depois.
+
+### Entregue
+- Camada `scripts/view3d/`, geradores em `tools/art3d/`, medição em `tools/view3d/`, recursos em `assets/3d/`, `tools/sync_2d.py`, `tests/view3d_tests.gd`.
+- Aldeia de Canaã completa, cinco níveis gráficos, tela de opções com medição, primeira pessoa.
+- Documentos em `docs/3d/` e licenças das fontes.
+
+### Problemas encontrados e corrigidos
+- Imagem lavada e amarelada: o renderer Compatibility faz a conta de luz em espaço de tela e converte só a passada do sol com sombra. A conta passou a ser linear, nos shaders do projeto.
+- Alto e Médio ficaram mais lentos logo após a reforma (até 22% no Alto): faixa de sombra a menos, sem passada de contraste, plantas numa passada. Voltaram ao tempo de antes.
+- Etiqueta de interação cobria o viajante; texto do HUD serrilhado no 3D.
+
+### Testes
+- `tools/run_tests.ps1`: suíte 2894/2894, fluxo 31/31, validação, fábrica e sons sem erros. Uma falha intermitente do 2D no pastoreio (KI-17).
+- Exportação Windows de teste: autoteste OK, com o cenário 3D incluído; a janela abriu.
+
+### Não verificado
+- Intel HD 4400 e UHD 630 reais; Linux; partida jogada por uma pessoa.
+
 ## 2026-12-28 — v0.7.0: mundo vivo, modos, ofícios e quatro histórias (Claude)
 
 ### Pedido

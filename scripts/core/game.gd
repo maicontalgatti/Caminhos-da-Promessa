@@ -18,11 +18,14 @@ var market_screen: MarketScreen
 var craft_screen: CraftScreen
 var scripture_map: ScriptureMap
 var scene_director: SceneDirector
+var view3d: View3D
 var _replaying_prologue := false
 var _traveling := false
 
 
 func _ready() -> void:
+	view3d = View3D.new()
+	add_child(view3d)
 	_load_map(GameState.current_map)
 	GameState.in_game = true
 	if OS.is_debug_build() and ResourceLoader.exists(DEBUG_PANEL):
@@ -30,6 +33,8 @@ func _ready() -> void:
 		panel.set_script(load(DEBUG_PANEL))
 		panel.name = "DebugPanel"
 		add_child(panel)
+
+	add_child(PerfOverlay.new())
 
 	inventory_screen = InventoryScreen.new()
 	inventory_screen.name = "Inventory"
@@ -46,7 +51,9 @@ func _ready() -> void:
 	scene_director = SceneDirector.new()
 	scene_director.name = "SceneDirector"
 	add_child(scene_director)
-	scene_director.scene_started.connect(func(_id): hud.visible = false)
+	scene_director.scene_started.connect(func(_id):
+		hud.visible = false
+		view3d.suspend(true))
 	scene_director.scene_finished.connect(_on_scene_finished)
 	hud.inventory_requested.connect(func(): inventory_screen.open())
 	hud.scripture_map_requested.connect(func(): scripture_map.open())
@@ -95,6 +102,7 @@ func _load_map(path: String) -> void:
 	var guide := ObjectiveGuide.new()
 	guide.name = "ObjectiveGuide"
 	map.add_child(guide)
+	view3d.attach(map)
 
 
 func is_traveling() -> bool:
@@ -113,6 +121,7 @@ func _on_travel_requested(_region_id: String, _entry_id: String) -> void:
 	AudioManager.play("travel")
 	await SceneRouter.fade_out()
 	var old := map
+	view3d.detach()
 	map_container.remove_child(old)
 	old.queue_free()
 	_load_map(GameState.current_map)
@@ -178,6 +187,7 @@ func play_scene(id: String) -> bool:
 
 
 func _on_scene_finished(_id: String, _skipped: bool) -> void:
+	view3d.suspend(false)
 	hud.visible = true
 	if map != null and is_instance_valid(map):
 		map.refresh_world()

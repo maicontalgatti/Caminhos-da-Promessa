@@ -3,6 +3,21 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-28 — Versão 3D: estrada, Dotã e ajustes de quem jogou (branch `feature/3d-migration`)
+- **Caminho das Caravanas e pastos de Dotã em 3D**, com Malik, Ozi, Rafi, Talia e Oren: da aldeia até Dotã sem cair para o 2D. Lugar sem 3D agora avisa na tela.
+- **Personagens:** joelhos e cotovelos dobram para o lado certo ao andar e correr; mãos relaxadas.
+- **Bebedouro:** o viajante despeja o cântaro e o nível da água sobe a cada um.
+- **Interface:** sensibilidade do mouse, tamanho dos textos e painéis, caixa de conversa compacta no 3D.
+- **Câmera:** a árvore entre a câmera e o viajante abre, em vez de tapar a tela.
+- Suíte 2957/2957, fluxo 31/31. Medição das regiões novas em [OPTIMIZATION_REPORT](../3d/OPTIMIZATION_REPORT.md).
+
+## 2026-12-28 — Versão 3D, fatia vertical (branch `feature/3d-migration`, sem versão nova)
+- **Aldeia de Canaã em 3D** sobre a mesma simulação, missões e save do 2D; as demais regiões seguem em 2D. Troca em Gráficos → Visual.
+- Terceira e primeira pessoa (V), cinco níveis gráficos, medição automática e painel de desempenho (F4).
+- Reforma visual com luz linear, serras com erosão, caminhos com sulcos, plantas de fontes CC0, casas e tecidos gastos.
+- Medido na Intel UHD: Baixo 131 FPS em 720p e 66 FPS de média em 1080p. Máquinas-alvo reais ainda não testadas.
+- Documentação em [docs/3d/](../3d/MIGRATION_3D.md). Suíte 2894/2894, fluxo 31/31.
+
 ## 2026-12-28 — v0.7.0: mundo vivo, modos, ofícios e quatro histórias novas
 - **Mundo vivo:** luz gradual, chuva, vento, areia e neblina por região; moradores com rotina que andam até o poço, o trabalho e o fogo; cerca de 60 conversas soltas; interiores mobiliados; descansar junto ao fogo.
 - **Laços e legado:** 22 moradores lembram do que você fez (diário); ecos fictícios entre épocas.

@@ -298,3 +298,6 @@ Fontes: [docs/implementation_log.md](../implementation_log.md), [docs/art_bible.
 - **Data:** 2026-12-28 (v0.7.0) · **Status:** Adotada. Amplia ADR-030 e ADR-031.
 - **Decisão:** `Craft` aceita `timing`, `grind`, `bake` e `pattern`, com custo e rendimento em itens; objetivo de missão `practice_craft`. Rebanhos (`herds` na região) fogem devagar de quem chega e entram no cercado. O maná **não** é item, comida nem recompensa.
 - **Regra afrouxada de propósito:** o validador exigia que toda coleta renovável fosse vendável; agora também aceita a categoria `material` (galhos, linho, espinhos), que serve aos ofícios e não à feira.
+
+## Decisões da versão 3D
+Numeradas à parte (3D-01 a 3D-05), em [docs/3d/MIGRATION_3D.md](../3d/MIGRATION_3D.md#decisões), para não colidir com os ADRs criados em paralelo no 2D. Nenhuma altera um ADR daqui: a 3D-02 mantém a ADR-002.
