@@ -3,6 +3,13 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-28 — Versão 3D: todos os mapas e gestos das mãos (branch `feature/3d-migration`)
+- **Os 15 mapas em 3D:** Belém (colinas, campos de Boaz, noite dos pastores), margem da Galileia, acampamento do mar, deserto de Sim, casa egípcia, celeiros e os três interiores.
+- **Gestos das mãos** em terceira e primeira pessoa: puxar a corda do poço, encher o cocho, beber, colher, entregar e receber, moer, amassar, ceifar.
+- **Novo no cenário:** água larga com marola, barcos e píer, lavoura, multidão, cão, gato, gansos e gado; noite e entardecer seguem a história da região.
+- **Câmera:** sobe para olhar por cima de muro alto.
+- Suíte 3140/3140, fluxo 31/31. Todas as regiões abaixo de 150 desenhos em 720p. Ainda não jogado por uma pessoa.
+
 ## 2026-12-28 — Versão 3D: trilha da serra (branch `feature/3d-migration`)
 - **Trilha da serra em 3D:** subida de verdade até o alto, de onde se veem os vales; nascente com água, pouso dos pastores, abrigo de pedra, muros de terraço. Da aldeia a Dotã, nenhum dos dois caminhos cai mais para o 2D.
 - **Naama, Lavi e Keren** com corpo 3D; a ovelha perdida aparece e foge em 3D.

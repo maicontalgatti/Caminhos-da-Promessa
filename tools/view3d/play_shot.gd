@@ -2,7 +2,7 @@ extends Node
 ## Abre a partida de verdade em 3D e fotografa momentos do jogo.
 ##   godot --path . res://tools/view3d/play_shot.tscn -- <pasta> [momentos] [preset] [LxA] [região]
 ## Um momento também pode ser um ponto: "x:z:giro:inclinação:distância" (metros e graus).
-## Também vale "fala=<personagem>" (conversa) e "flag=<nome>" (liga uma marca da história).
+## "olhos=x:z:giro" fotografa em primeira pessoa. Também vale "fala=<personagem>" (conversa) e "flag=<nome>" (liga uma marca da história).
 ## Rode com APPDATA apontando para uma pasta descartável: a ferramenta cria uma partida.
 var game: Node
 var out := "user://"
@@ -52,6 +52,14 @@ func _ready() -> void:
 		elif s.begins_with("flag="):
 			GameState.set_flag(s.trim_prefix("flag="), true)
 			await wait(0.6)
+		elif s.begins_with("olhos="):
+			# "olhos=x:z:giro[:hora]": o ponto visto em primeira pessoa
+			var e := s.trim_prefix("olhos=").split_floats(":")
+			view.force_progress = e[3] if e.size() > 3 else 0.35
+			view.rig.set_first_person(true)
+			await put(e[0], e[1], deg_to_rad(e[2]))
+			await snap(s.replace("=", "_").replace(":", "_").replace("-", "m"))
+			view.rig.set_first_person(false)
 		elif ":" in s:
 			var p := s.split_floats(":")
 			view.force_progress = p[5] if p.size() > 5 else 0.35
@@ -154,6 +162,9 @@ func hold(action: String, on := true) -> void:
 
 
 func snap(label: String) -> void:
+	while game.hud._card_open:
+		game.hud._close_card()
+		await wait(0.4)
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg("%s/p_%s.jpg" % [out, label], 0.9)
 	var vp := get_viewport().get_viewport_rid()

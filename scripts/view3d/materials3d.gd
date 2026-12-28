@@ -41,6 +41,8 @@ static func set_quality(level: int, normal_maps: bool, one_pass := false, plants
 	light_grass = light_plants or grass_one_pass
 	_normals = normal_maps and not one_pass
 	for k: String in _cache:
+		if k == "water":
+			continue
 		_cache[k].shader = _pick(_cache[k].get_meta("shader"))
 		if k in ["surface", "wood", "static", "terrain"]:
 			_bind(_cache[k])
@@ -131,6 +133,17 @@ static func terrain() -> ShaderMaterial:
 	return _cache.terrain
 
 
+## Água aberta (ribeiro, lago, mar, canal): malha "water" do terreno, com a profundidade na cor.
+static func water() -> ShaderMaterial:
+	if not _cache.has("water"):
+		var m := ShaderMaterial.new()
+		m.shader = shader("open_water")
+		m.set_meta("shader", "")
+		m.resource_name = "water"
+		_cache["water"] = m
+	return _cache.water
+
+
 static func foliage() -> ShaderMaterial:
 	if not _cache.has("foliage"):
 		_make("foliage", "foliage").set_shader_parameter("atlas", _atlas())
@@ -166,6 +179,7 @@ static func apply(mesh: Mesh, baked := false, plant := false) -> void:
 		match src.resource_name if src else "":
 			"foliage": mesh.surface_set_material(i, foliage())
 			"terrain": mesh.surface_set_material(i, terrain())
+			"water": mesh.surface_set_material(i, water())
 			_: mesh.surface_set_material(i, scenery() if baked else (wood() if plant else surface()))
 
 

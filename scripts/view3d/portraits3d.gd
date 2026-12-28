@@ -11,18 +11,18 @@ static var _cache: Dictionary = {}
 ## Retrato 3D já pronto, ou o do 2D enquanto o novo é feito (`into` recebe a troca).
 static func get_for(id: String, fallback: Texture2D, into: TextureRect) -> Texture2D:
 	var model := Actor3D.model_for(id)
-	if View3D.current == null or not View3D.current.active or model == "" or model in ["sheep", "goat", "donkey"]:
+	if View3D.current == null or not View3D.current.active or model == "" or model in Actor3D.BEASTS:
 		into.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
 		return fallback
 	into.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	if not _cache.has(model):
-		_cache[model] = _shoot(model)
-	return _cache[model]
+	if not _cache.has(id):
+		_cache[id] = _shoot(model, id)
+	return _cache[id]
 
 
-static func _shoot(model: String) -> Texture2D:
+static func _shoot(model: String, id: String) -> Texture2D:
 	var vp := SubViewport.new()
-	vp.name = "Portrait_" + model
+	vp.name = "Portrait_" + id
 	vp.size = SIZE
 	vp.own_world_3d = true
 	vp.transparent_bg = true
@@ -33,7 +33,7 @@ static func _shoot(model: String) -> Texture2D:
 	vp.add_child(stand)
 	vp.add_child(body)
 	View3D.current.add_child(vp)
-	body.setup(model, stand, null)
+	body.setup(model, stand, null, id)
 	body.rotation.y = 0.30
 	body._anim.play("idle")
 	body._anim.seek(0.4, true)

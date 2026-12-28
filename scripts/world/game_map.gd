@@ -188,6 +188,14 @@ func lighting_tint() -> Color:
 	return WorldClock.tint()
 
 
+## Id da regra de "lighting" que vale agora ("" = nenhuma): o céu 3D segue a mesma.
+func lighting_rule() -> String:
+	for rule in get_region().get("lighting", []):
+		if rule is Dictionary and Conditions.check(rule.get("if")):
+			return String(rule.get("id", ""))
+	return ""
+
+
 func ensure_lighting() -> CanvasModulate:
 	if lighting != null and is_instance_valid(lighting):
 		return lighting

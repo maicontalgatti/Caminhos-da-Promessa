@@ -29,6 +29,16 @@ KINDS = {
     "donkey": dict(coat="hair", face="hair", bumps=.006, body=[(.66, .92, .06, .09), (.60, .92, .15, .18), (.42, .90, .205, .235), (.12, .87, .225, .255), (-.18, .88, .210, .245), (-.42, .91, .170, .215), (-.55, .95, .125, .17), (-.63, .97, .07, .11)],
                    neck=[(-.50, .99, .100, .165), (-.64, 1.10, .080, .130), (-.76, 1.21, .068, .100)], head=[(-.735, 1.27, .070, .088), (-.81, 1.29, .080, .098), (-.92, 1.23, .066, .080), (-1.05, 1.14, .050, .060), (-1.13, 1.085, .046, .050), (-1.165, 1.065, .006, .006)],
                    legs=(.135, -.42, .47, .86, .050, .028), ear=(.24, .046, 1.25), tail="long", horns=False),
+    # cão de pastor, boi de chifres longos e gato
+    "dog": dict(coat="hair", face="hair", bumps=.006, body=[(.33, .47, .04, .06), (.30, .47, .085, .11), (.18, .46, .105, .125), (.02, .45, .120, .150), (-.13, .46, .120, .160), (-.24, .49, .095, .135), (-.30, .52, .07, .10), (-.34, .54, .04, .06)],
+                neck=[(-.26, .54, .065, .085), (-.33, .62, .054, .066), (-.38, .69, .048, .054)], head=[(-.36, .725, .050, .054), (-.41, .735, .060, .060), (-.47, .715, .044, .044), (-.525, .698, .031, .031), (-.555, .692, .024, .024), (-.562, .690, .004, .004)],
+                legs=(.075, -.18, .24, .44, .026, .015), ear=(.095, .034, .95), tail="curl", horns=False),
+    "cattle": dict(coat="hair", face="hair", bumps=.006, body=[(.98, 1.08, .08, .12), (.92, 1.08, .20, .24), (.66, 1.04, .27, .32), (.24, .98, .31, .36), (-.18, .98, .30, .35), (-.50, 1.02, .25, .32), (-.68, 1.08, .18, .25), (-.78, 1.10, .10, .16)],
+                   neck=[(-.60, 1.10, .140, .230), (-.78, 1.16, .110, .180), (-.92, 1.22, .095, .130)], head=[(-.90, 1.27, .095, .105), (-.99, 1.28, .110, .120), (-1.10, 1.20, .088, .100), (-1.24, 1.08, .068, .078), (-1.32, 1.01, .068, .066), (-1.355, .985, .008, .008)],
+                   legs=(.185, -.56, .72, .96, .066, .038), ear=(.17, .050, .05), tail="long", horns="lyre"),
+    "cat": dict(coat="hair", face="hair", bumps=.003, body=[(.19, .235, .02, .03), (.17, .235, .045, .058), (.10, .23, .055, .068), (.01, .225, .056, .068), (-.08, .23, .052, .066), (-.14, .24, .042, .055), (-.17, .25, .03, .04), (-.19, .255, .015, .02)],
+                neck=[(-.14, .265, .036, .046), (-.18, .295, .034, .038), (-.215, .325, .034, .036)], head=[(-.195, .335, .030, .032), (-.225, .342, .040, .040), (-.26, .335, .034, .034), (-.285, .325, .021, .021), (-.297, .322, .014, .013), (-.30, .320, .003, .003)],
+                legs=(.036, -.11, .13, .215, .015, .010), ear=(.050, .022, 1.15), tail="cat", horns=False),
 }
 
 
@@ -134,13 +144,16 @@ def build(kind):
         rings(m, [((s * (ex - er * .4), ey, ez), (0, 1, 0), Zu, er * 1.1, er), ((s * (ex + er * .25), ey, ez), (0, 1, 0), Zu, er * .7, er * .62), ((s * (ex + er * .45), ey, ez), (0, 1, 0), Zu, .001, .001)], 8, "skin", "eye", lambda p: {"head": 1.0}, caps=False)
         ln, wd, ang = c["ear"]
         b = np.array([s * H[1][2] * .72, H[0][0] - .015, H[0][1] + H[0][3] * .55])
-        d = np.array([s * math.cos(ang), .10 if kind != "donkey" else .16, math.sin(ang)])
+        d = np.array([s * math.cos(ang), .10 if kind not in ("donkey", "dog", "cat") else (.16 if kind == "donkey" else -.05), math.sin(ang)])
         d /= np.linalg.norm(d)
         side = np.array([0, 1, 0]) - d * d[1]
         side /= np.linalg.norm(side)
         up = np.cross(d, side)
         rings(m, [(b + d * ln * t + up * .02 * math.sin(t * 3), side, up, wd * w, wd * .28 * w) for t, w in ((0, .45), (.25, .85), (.55, 1.0), (.82, .62), (1.0, .08))], 8, c["face"], "face", lambda p: {"head": 1.0})
-        if c["horns"]:
+        if c["horns"] == "lyre":
+            hb = np.array([s * .055, H[0][0] - .02, H[0][1] + H[0][3] * .75])
+            rings(m, [(hb + [s * (.30 * math.sin(t * 2.5) + .02 * t), -.05 * t, .62 * t ** 1.15], X, (0, 1, .1), .036 * (1 - .82 * t), .036 * (1 - .82 * t)) for t in np.linspace(0, 1, 9)], 8, "hair", "hoof", lambda p: {"head": 1.0})
+        elif c["horns"]:
             hb = np.array([s * .022, H[0][0] - .005, H[0][1] + H[0][3] * .8])
             rings(m, [(hb + [s * .045 * t ** 1.5, .17 * t ** 1.4, .15 * math.sin(t * 2.1)], X, (0, .5, .8), .016 * (1 - .8 * t), .020 * (1 - .8 * t)) for t in np.linspace(0, 1, 6)], 6, "hair", "hoof", lambda p: {"head": 1.0})
     # cauda
@@ -149,15 +162,20 @@ def build(kind):
         rings(m, [((0, by - .03, bz + .10), X, (0, .4, .9), .085, .05), ((0, by + .035, bz + .02), X, (0, 1, .3), .125, .050), ((0, by + .045, bz - .10), X, (0, 1, 0), .120, .048), ((0, by + .035, bz - .19), X, (0, 1, 0), .070, .035), ((0, by + .03, bz - .25), X, (0, 1, 0), .022, .016)], 10, "wool", "coat", lambda p: mix(("body", .5), ("tail", .5)), .022, 9)
     elif c["tail"] == "up":
         rings(m, [((0, by - .02, bz + .05), X, Zu, .03, .025), ((0, by + .05, bz + .11), X, (0, -.6, .8), .035, .018), ((0, by + .07, bz + .18), X, (0, -1, 0), .008, .006)], 7, c["coat"], "coat", lambda p: {"tail": 1.0})
+    elif c["tail"] == "curl":
+        rings(m, [((0, by + .13 * math.sin(t * 1.9) - .02, bz + .02 + .24 * t - .05 * t * t), X, (0, .7, -.7), r, r) for t, r in ((0, .020), (.3, .024), (.6, .030), (.85, .022), (1, .004))], 7, "hair", "coat", lambda p: {"tail": 1.0})
+    elif c["tail"] == "cat":
+        rings(m, [((0, by + .15 * t - .02 - .05 * t ** 4, bz - .02 + .19 * t * t), X, (0, -.7, .7), r, r) for t, r in ((0, .010), (.25, .009), (.45, .0085), (.65, .008), (.82, .0075), (.94, .007), (1, .002))], 6, "hair", "mane", lambda p: {"tail": 1.0})
     else:
         rings(m, [((0, by - .02, bz + .06), X, Zu, .030, .028), ((0, by + .05, bz - .02), X, (0, 1, .2), .022, .022), ((0, by + .055, bz - .28), X, (0, 1, 0), .017, .017), ((0, by + .05, bz - .36), X, (0, 1, 0), .034, .034), ((0, by + .04, bz - .54), X, (0, 1, 0), .012, .012)], 7, "hair", "mane", lambda p: mix(("tail", 1.0)))
         # crina curta e em pé
         g = []
-        for i in range(7):
+        for i in range(7 if kind == "donkey" else 0):
             t = i / 6
             p = neck0 * (1 - t) + neck1 * t + [0, .06 * (1 - t) + .045, .10 * (1 - t) + .055]
             g.append((p, X, (0, .55, .83), .016, .040 * (1 - .3 * t)))
-        rings(m, g, 6, "hair", "mane", wneck)
+        if g:
+            rings(m, g, 6, "hair", "mane", wneck)
     # patas: coxa/braço dentro do corpo, jarrete, canela e casco
     lx, fy, by2, top, r0, r1 = c["legs"]
     leg = {}
@@ -319,7 +337,7 @@ def animate(arm, leg, n0, n1, H, top, kind):
     action("idle", 150, idle)
     # pastar: abaixa pescoço e cabeça até o focinho encostar no capim
     vec = n1 - n0
-    drop = {"sheep": (78, 26), "goat": (82, 28), "donkey": (82, 22)}[kind]
+    drop = {"sheep": (78, 26), "goat": (82, 28), "donkey": (82, 22), "dog": (58, 10), "cattle": (76, 24), "cat": (40, 4)}[kind]
 
     def graze(t):
         w = 2 * math.pi * t
@@ -353,7 +371,7 @@ def preview(kind, path):
     sc.collection.objects.link(cam)
     sc.camera = cam
     cam.data.type = "ORTHO"
-    k = 1 if kind != "donkey" else 1.6
+    k = {"donkey": 1.6, "cattle": 2.0, "cat": .5}.get(kind, 1)
     cam.data.ortho_scale = 1.9 * k
     ob, arm = bpy.data.objects[kind], bpy.data.objects["rig"]
     a = np.empty(len(ob.data.loops) * 4, np.float32)
@@ -375,7 +393,98 @@ def preview(kind, path):
         bpy.ops.render.render(write_still=True)
 
 
-for k in [a for a in args() if a in KINDS] or list(KINDS):
-    build(k)
-    if "--preview" in args():
+def goose():
+    """Ganso: corpo em gota, pescoço em S, bico e pés; duas pernas que alternam o passo."""
+    reset()
+    m = M()
+    X, Zu = (1, 0, 0), (0, 0, 1)
+    body = lambda p: mix(("body", 1 - smooth(-.12, -.20, p[1])), ("neck", smooth(-.12, -.20, p[1])))
+    rings(m, [((0, y, z), X, Zu, a, b) for y, z, a, b in ((.36, .42, .012, .008), (.30, .40, .045, .028), (.20, .36, .100, .085), (.06, .32, .135, .125), (-.08, .32, .125, .125), (-.18, .36, .085, .095), (-.23, .41, .055, .060))], 14, "hair", "coat", body)
+    rings(m, [((0, y, z), X, (0, .8, .6), a, a) for y, z, a in ((-.19, .39, .060), (-.25, .47, .040), (-.255, .56, .030), (-.235, .65, .027), (-.25, .71, .030))], 9, "hair", "coat", lambda p: mix(("neck", 1 - smooth(.62, .72, p[2])), ("head", smooth(.62, .72, p[2]))), caps=False)
+    rings(m, [((0, y, z), X, Zu, a, b) for y, z, a, b in ((-.215, .725, .016, .018), (-.24, .735, .034, .036), (-.28, .732, .032, .033), (-.31, .722, .020, .022))], 9, "hair", "coat", lambda p: {"head": 1.0})
+    rings(m, [((0, y, z), X, Zu, a, b) for y, z, a, b in ((-.300, .722, .020, .021), (-.345, .712, .018, .012), (-.385, .704, .013, .006), (-.392, .702, .002, .002))], 8, "skin", "nose", lambda p: {"head": 1.0}, caps=False)
+    for s in (1, -1):
+        rings(m, [((s * .030, -.268, .745), (0, 1, 0), Zu, .007, .007), ((s * .035, -.268, .745), (0, 1, 0), Zu, .001, .001)], 6, "skin", "eye", lambda p: {"head": 1.0}, caps=False)
+        # asa dobrada sobre o corpo
+        rings(m, [((s * x, y, z), (0, .2, 1), (1, 0, 0), a, b) for x, y, z, a, b in ((.10, -.13, .36, .03, .012), (.128, -.05, .355, .085, .022), (.130, .08, .36, .080, .022), (.085, .22, .385, .045, .016), (.03, .33, .405, .010, .006))], 8, "hair", "mane", lambda p: {"body": 1.0})
+        S = ".L" if s > 0 else ".R"
+        rings(m, [((s * .06, .02, .24), X, (0, 1, 0), .034, .040), ((s * .06, .03, .16), X, (0, 1, 0), .014, .015), ((s * .06, .03, .03), X, (0, 1, 0), .010, .011), ((s * .06, .03, .012), X, (0, 1, 0), .012, .013)], 6, "skin", "face", lambda p, S=S: mix(("body", smooth(.18, .24, p[2])), ("upF" + S, 1 - smooth(.18, .24, p[2]))))
+        rings(m, [((s * .06, .045, .010), X, Zu, .012, .008), ((s * .06, -.01, .010), X, Zu, .035, .007), ((s * .06, -.055, .007), X, Zu, .046, .004)], 6, "skin", "face", lambda p, S=S: {"upF" + S: 1.0})
+    return finish_goose(m)
+
+
+def finish_goose(m):
+    me = bpy.data.meshes.new("goose")
+    me.from_pydata(np.array(m.v).tolist(), [], m.f)
+    n = [len(f) for f in m.f]
+    me.uv_layers.new(name="UVMap").data.foreach_set("uv", np.array([(a, 1 - b) for a, b in m.uv], np.float32).ravel())
+    lay, part = np.repeat(m.lay, n), np.repeat(m.part, n)
+    me.uv_layers.new(name="UV2").data.foreach_set("uv", np.stack([lay, 1.0 - lay], 1).astype(np.float32).ravel())
+    k = len(part)
+    me.color_attributes.new("Color", "BYTE_COLOR", "CORNER").data.foreach_set("color", np.stack([np.ones(k), np.zeros(k), (part + .35) / 255.0, np.zeros(k)], 1).astype(np.float32).ravel())
+    me.polygons.foreach_set("use_smooth", [True] * len(m.f))
+    me.normals_split_custom_set_from_vertices(np.array(m.n).tolist())
+    ob = bpy.data.objects.new("goose", me)
+    bpy.context.scene.collection.objects.link(ob)
+    bake_vertex_ao([ob], .25, 32, floor=.25)
+    me.materials.append(material("actor"))
+    for i, w in enumerate(m.w):
+        for b, x in w.items():
+            (ob.vertex_groups.get(b) or ob.vertex_groups.new(name=b)).add([i], float(x), "REPLACE")
+    arm = bpy.data.objects.new("rig", bpy.data.armatures.new("rig"))
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name, h, t, par in (("body", (0, .2, .33), (0, -.15, .33), None), ("neck", (0, -.18, .40), (0, -.24, .66), "body"), ("head", (0, -.24, .69), (0, -.36, .70), "neck"), ("upF.L", (.06, .02, .22), (.06, .03, .02), "body"), ("upF.R", (-.06, .02, .22), (-.06, .03, .02), "body")):
+        e = arm.data.edit_bones.new(name)
+        e.head, e.tail = h, t
+        if par:
+            e.parent = arm.data.edit_bones[par]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    ob.parent = arm
+    ob.modifiers.new("rig", "ARMATURE").object = arm
+    AX, AY, AZ = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+    rest = {b.name: b.matrix_local.to_3x3() for b in arm.data.bones}
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+    arm.animation_data_create()
+
+    def action(name, frames, fn):
+        a = bpy.data.actions.new(name)
+        arm.animation_data.action = a
+        for f in range(frames + 1):
+            rot = fn(2 * math.pi * f / frames)
+            for pb in arm.pose.bones:
+                q = Quaternion()
+                for ax, deg in rot.get(pb.name, []):
+                    q = Quaternion(ax, math.radians(deg)) @ q
+                r = rest[pb.name]
+                pb.rotation_quaternion = (r.inverted() @ q.to_matrix() @ r).to_quaternion()
+                pb.keyframe_insert("rotation_quaternion", frame=f + 1)
+        a.use_fake_user = True
+    walk = lambda k: lambda w: {"upF.L": [(AX, k * math.sin(w))], "upF.R": [(AX, -k * math.sin(w))], "body": [(AY, 5 * math.sin(w))], "neck": [(AX, 5 * math.sin(2 * w))], "head": [(AX, -5 * math.sin(2 * w))]}
+    action("walk", 20, walk(24))
+    action("run", 12, walk(34))
+    action("idle", 130, lambda w: {"neck": [(AZ, 16 * math.sin(w)), (AX, 4 * math.sin(2 * w))], "head": [(AZ, 22 * math.sin(w + .8))]})
+    action("graze", 110, lambda w: {"neck": [(AX, 96 - 14 * max(0, math.sin(w))), (AZ, 8 * math.sin(w))], "head": [(AX, -22 + 7 * math.sin(w * 7))], "body": [(AX, 9)]} | {k: [(AX, -9)] for k in ("upF.L", "upF.R")})
+    arm.animation_data.action = None
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion, pb.location = (1, 0, 0, 0), (0, 0, 0)
+    for a in bpy.data.actions:
+        t = arm.animation_data.nla_tracks.new()
+        t.name = a.name
+        st = t.strips.new(a.name, 1, a)
+        if not st.action_slot and a.slots:
+            st.action_slot = a.slots[0]
+        t.mute = True
+    print("goose tris", sum(len(f) - 2 for f in m.f))
+    export([arm], os.path.join(OUT, "people", "goose.glb"), materials=False, export_animations=True, export_animation_mode="ACTIONS", export_force_sampling=True, export_optimize_animation_size=True, export_skins=True)
+
+
+for k in [a for a in args() if a in KINDS or a == "goose"] or list(KINDS) + ["goose"]:
+    if k == "goose":
+        goose()
+    else:
+        build(k)
+    if "--preview" in args() and (k in KINDS or k == "goose"):
         preview(k, args()[args().index("--preview") + 1])

@@ -27,10 +27,11 @@ View3D ── RegionScene3D (terreno, cenário, plantas, capim)
 | `scripts/view3d/perf_overlay.gd` | Painel de desempenho (F4, só em desenvolvimento) |
 | `scripts/view3d/portraits3d.gd` | Retratos dos diálogos |
 | `scripts/view3d/trough3d.gd` | Bebedouro do curral: nível da água por cântaro e o gesto de despejar |
+| `scripts/view3d/hands3d.gd` | Gestos das mãos, em terceira e primeira pessoa: puxar a corda, beber, colher, entregar, moer, amassar, ceifar |
 | `scripts/view3d/spring3d.gd` | Água da nascente da serra (poça e fio que cai) |
 | `scripts/view3d/mouse_speed_row.gd` | Controle deslizante da sensibilidade do mouse (Controles e Gráficos) |
 
-Região sem pasta em `assets/3d/` fica em 2D, com um aviso na tela na primeira visita. Cena dirigida suspende o 3D e o devolve no fim.
+Os 15 mapas têm cenário 3D. Se um mapa novo não tiver pasta em `assets/3d/`, ele abre em 2D, com um aviso na tela na primeira visita. Cena dirigida suspende o 3D e o devolve no fim.
 
 ## Interface no 3D
 - O 2D usa tela de referência de 480×270. No 3D ela é maior (`UI_BASE` em `graphics3d.gd`: 768×432, 640×360 ou 480×270), então painéis e textos ocupam menos espaço. `View3D._take_over()` guarda e devolve os valores do 2D.
@@ -83,6 +84,14 @@ geradas com erosão por `tools/art3d/make_hills.py`.
 - Capim em `MultiMesh` por célula de terreno, distribuído por umidade, secura e distância dos caminhos.
 - Vento, e o capim que se deita sob os pés, são contas por vértice.
 
+## Regiões abertas, água e interiores
+- **Regiões abertas** (`Open` em `tools/art3d/regions.py`): Belém, Galileia, mar, deserto e Egito. O chão sai das camadas do 2D (água, praia, areia, lavoura, restolho, eira, vila) e cada classe diz o clima (`arid`, `moist`), as plantas e o relevo.
+- **Água larga** (`open_water.gdshader`): a malha `water` vem no `terrain.glb`, com a profundidade em `COLOR.r` (÷ 3 m) e, em `COLOR.g`, 1 onde a água é larga (marola) e 0 em ribeiro.
+- **Interiores** (`tools/art3d/bl_room.py`): paredes e teto só têm a face de dentro. De fora a câmera vê o cômodo aberto; em primeira pessoa ele é fechado. O JSON traz `"interior": true`; `SkyLight3D` apaga o sol e o céu, e a claridade da porta e das janelas está assada nos vértices.
+- **Luz por estado da região:** a regra de `lighting` que vale no 2D (`GameMap.lighting_rule()`) escolhe a hora do céu 3D (`LIGHT_AT` em `view3d.gd`).
+- **Multidão:** `crowd_group_a` e `crowd_group_b` viram quatro ou cinco pessoas (`CROWDS`).
+- **Muro mais alto que uma pessoa:** a câmera sobe para olhar por cima (`CameraRig3D.low_walls`).
+
 ## Refazer a arte
 Só é preciso se a disposição de um mapa 3D mudar no 2D ou para melhorar a arte. O exemplo é da aldeia; troque o nome da região para refazer outra. Blender portátil em `tools/blender/` (fora do Git).
 
@@ -93,7 +102,8 @@ python tools/art3d/make_textures.py
 & $g --headless --path . --script res://tools/art3d/export_layout.gd -- canaan_village  # lê o mapa 2D
 python tools/art3d/make_hills.py canaan_village
 & $b -b --factory-startup --python tools/art3d/bl_region.py -- canaan_village           # cerca de 3 min
-& $b -b --factory-startup --python tools/art3d/bl_loose.py                              # objetos soltos (jarro, marco, cocho...)
+& $b -b --factory-startup --python tools/art3d/bl_loose.py                              # objetos soltos (jarro, marco, cocho...); bl_loose2.py: os das outras regiões
+& $b -b --factory-startup --python tools/art3d/bl_room.py                               # os três interiores
 & $g --headless --path . --import
 python tools/art3d/make_manifest.py
 ```
@@ -102,7 +112,7 @@ Espere o Blender terminar antes de importar: importar no meio mistura chão anti
 ## Uma região nova
 1. Exportar a disposição: `export_layout.gd -- <região>`.
 2. Descrever em `tools/art3d/regions.py` o que o mapa 2D não diz: o traçado da estrada (pontos; os cantos são arredondados), as saídas, onde o chão sobe (`swell`), os patamares (`shelves`), as clareiras planas e o jeito dos morros. Com `ground_layers = True`, as camadas `Rock`, `Camp` e `Green` do 2D viram lajedo, chão pisado e verde úmido.
-3. Rodar `make_hills.py <região>`, `bl_region.py -- <região>`, `--import`, `copy_import.py <pasta>` (compressão e mipmaps iguais aos da aldeia) e `--import` de novo. Prop sem peça 3D precisa de uma função em `tools/art3d/bl_props.py`.
+3. Rodar `make_hills.py <região>`, `bl_region.py -- <região>`, `--import`, `copy_import.py <pasta>` (compressão e mipmaps iguais aos da aldeia) e `--import` de novo. Prop sem peça 3D precisa de uma função, com o mesmo nome do objeto 2D, em `tools/art3d/bl_props2.py` (fixo no cenário) e o nome em `bl_loose2.py` e `SAME_NAME` (se aparece ou some durante o jogo). Interior usa `bl_room.py -- <mapa>` no lugar de `make_hills.py` e `bl_region.py`.
 4. Registrar a pasta em `REGIONS` (`scripts/view3d/view3d.gd`) e, se houver gente nova, o corpo em `bl_people.py` e as cores em `actor3d.gd`.
 5. Acrescentar pontos de medição em `tools/view3d/bench.gd`. Os testes `view3d` e o autoteste do executável cobrem toda região registrada.
 

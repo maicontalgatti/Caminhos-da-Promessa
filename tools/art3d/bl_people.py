@@ -38,6 +38,9 @@ PEOPLE = {
     "naama": dict(sex="female", hem=.27, sleeve=.72, head="veil", beard=0, mantle=False, hair=True, seed=11),
     "lavi": dict(sex="male", hem=.30, sleeve=.70, head="keffiyeh", beard=1, mantle=False, hair=True, bag=True, seed=12, girth=1.08),
     "keren": dict(sex="female", hem=.23, sleeve=.84, head="veil", beard=0, mantle=False, hair=True, old=True, seed=13, girth=1.04),
+    # corpos sem pano na cabeça: egípcio de rosto raspado e pastor jovem (as roupas de cada um estão em Actor3D.CAST)
+    "hapu": dict(sex="male", hem=.34, sleeve=.48, head="none", beard=0, mantle=False, hair=True, seed=14),
+    "shai": dict(sex="male", hem=.40, sleeve=.66, head="none", beard=1, mantle=True, hair=True, seed=15),
 }
 
 

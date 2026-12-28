@@ -33,7 +33,7 @@ Valores medidos (média de seis pontos da aldeia; 720p, Ultra em 1080p). Na estr
 | RAM do jogo | ≤ 1,5 GB | 527 a 658 MB (pico de 766 MB) |
 | Memória de vídeo | — | 206 a 298 MB |
 | Entrada numa região 3D | — | 2,1 a 3,8 s |
-| Executável Windows | — | 220 MB só com a aldeia (o 2D tem 114,5 MB); com quatro regiões ainda não exportado |
+| Executável Windows | — | 220 MB só com a aldeia (o 2D tem 114,5 MB); com os 15 mapas ainda não exportado; `assets/3d/` tem 470 MB |
 
 ## Níveis
 | Opção | Mínimo | Baixo | Médio | Alto | Ultra |

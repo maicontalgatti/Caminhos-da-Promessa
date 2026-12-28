@@ -20,6 +20,7 @@ import bpy
 import numpy as np
 
 import bl_props as P
+import bl_props2 as P2
 import regions
 from bl_common import ART, OUT as ASSETS, Geo, bake_vertex_ao, bake_vertex_sun, block, cloth, cycles, export, fbm, lathe, reset, smooth, stone, tube, vnoise
 import bl_plants
@@ -29,6 +30,7 @@ OUT = os.environ.get("ART3D_OUT") or ASSETS
 LAYOUT = R.layout
 W, H = R.W, R.H
 VILLAGE = R.folder == "village"
+OPEN = R.generic
 # área coberta pelo mapa de controle e pelo mapa de alturas (m)
 X0, Z0, X1, Z1 = R.rect
 PX = 20
@@ -37,10 +39,15 @@ CELL = 12.0
 HILLS = np.load(os.path.join(ART, "cache", "hills_%s.npz" % R.folder))
 
 props = LAYOUT["props"]
-houses = [p for p in props if p["id"].startswith("house")]
+# largura (meia) e fundo do que é casa: o capim e as pedrinhas não nascem dentro
+FOOT = {"house_small": (2.6, 4.4), "house_wide": (3.4, 4.6), "house_pillar": (2.5, 3.5), "house_courtyard": (2.7, 3.3), "basalt_house": (2.4, 3.5), "mudbrick_house": (2.5, 3.7),
+        "prison_house": (2.9, 4.7), "house_portico": (6.0, 6.3), "house_on_rock": (3.6, 3.8), "granary_silos": (2.5, 2.4)}
+houses = [p for p in props if p["id"] in FOOT]
 
 
 def tiles(name):
+    if name not in LAYOUT["layers"]:
+        return np.zeros((H, W))
     return np.array([[c != "." for c in r] for r in LAYOUT["layers"][name]], float)
 
 
@@ -75,7 +82,14 @@ def height(x, z):
     h *= keep
     road = smooth(1.1, 2.6, np.abs(R.road_h(x, z)))
     h = h * (.35 + .65 * road) - (1 - road) * .06 + R.swell(x, z)
-    return (h + hills("h", x, z)).reshape(sh)
+    h = h + hills("h", x, z)
+    if OPEN and R.level is not None:
+        # a praia desce até a linha d'água e o fundo segue descendo
+        d = R.shore(x, z)
+        near = smooth(-R.beach, -.4, d)
+        h = h * (1 - near) + (R.level + .10) * near
+        h = np.where(d > -.4, R.level + .10 - (R.deep + .10) * smooth(-.4, R.run, d), h)
+    return h.reshape(sh)
 
 
 def hills(key, x, z):
@@ -145,7 +159,7 @@ def control():
     plaza = field(tiles("Plaza"), .55) if "Plaza" in LAYOUT["layers"] else np.zeros_like(gx)
     lat = R.road_c(gx, gz)
     trail = np.zeros_like(gx)
-    if not VILLAGE:
+    if not VILLAGE and not OPEN:
         # aqui a estrada curva de verdade; os blocos do 2D só alargam os cantos
         paths = np.maximum(paths * .45, smooth(*R.wide, np.abs(lat) + n3 * .35))
         trail = smooth(.80, .22, R.trail.dist(gx, gz) + n1 * .22 + n2 * .10)
@@ -172,6 +186,25 @@ def control():
             damp = np.maximum(damp, smooth(2.1, .7, d + n1 * .8 + n2 * .25))
         if i.startswith("tree"):
             near = np.maximum(near, smooth(2.6, .3, np.hypot(gx - q["x"], gz - q["y"]) + n1 * .6))
+    layer = {}
+    if OPEN:
+        for q in props:
+            i, r = q["id"], TROD.get(q["id"])
+            if i in FOOT:
+                r, dz = FOOT[i][0] + 1.1, FOOT[i][1] / 2
+            else:
+                dz = .4
+            if r:
+                trod = np.maximum(trod, smooth(r * 1.10, r * .50, np.hypot(gx - q["x"], gz - q["y"] + dz) + n1 * .95 + n2 * .25))
+            if i in ("hearth", "bread_stone_fire", "oven_plain", "egypt_oven"):
+                soot = np.maximum(soot, smooth(1.3, .15, np.hypot(gx - q["x"], gz - q["y"] + .2) + n1 * .5 + n2 * .2))
+        for k, soft, warp in (("Village", 1.1, .9), ("Soil", .9, .7), ("Barley", .35, .35), ("Stubble", .5, .5), ("Threshing", .7, .5), ("Fold", .5, .3), ("Floors", .4, .25)):
+            layer[k] = np.clip(field(tiles(k), soft, warp), 0, 1) if k in LAYOUT["layers"] else np.zeros_like(gx)
+        yard = np.clip(np.maximum(layer["Floors"], layer["Threshing"]), 0, 1)
+        trod = np.maximum(trod, smooth(.35, .7, yard + n1 * .12))
+        trod = np.maximum(trod, layer["Village"] * (.62 + .5 * n1))
+        trod = np.maximum(trod, smooth(.25, .7, layer["Soil"] + n1 * .2) * .97)
+        trod = np.maximum(trod, layer["Barley"] * .74 + layer["Stubble"] * (.50 + .4 * n1))
     # curral pisoteado, com um corredor até o bebedouro
     pen = np.zeros_like(gx)
     if VILLAGE or R.folder == "dothan":
@@ -179,6 +212,8 @@ def control():
         fx = np.maximum(np.abs(gx - px) - pw, 0)
         fz = np.maximum(np.abs(gz - pz) - ph, 0)
         pen = smooth(1.6, .0, np.hypot(fx, fz) + n1 * 1.1 + n2 * .3)
+    if OPEN:
+        pen = smooth(.3, .8, layer["Fold"] + n1 * .15)
     trod = np.maximum(trod, .95 * pen * (.66 + .55 * n1))
     crag = np.zeros_like(gx)
     if R.ground_layers:
@@ -186,15 +221,28 @@ def control():
         trod = np.maximum(trod, .95 * smooth(.25, .75, field(tiles("Camp"), 1.1) + n1 * .3))
         crag = smooth(.30, .80, field(tiles("Rock"), 1.3, 1.1) + n1 * .35 + n2 * .15)
         trod = np.maximum(trod, crag * (.46 + .5 * n2))
-        near = np.maximum(near, .9 * field(tiles("Green"), 1.8, 1.2))
+        near = np.maximum(near, .9 * field(tiles("Green"), 1.8 if not OPEN else 1.0, 1.2 if not OPEN else .7, "edge"))
+    sand = np.zeros_like(gx)
+    if OPEN:
+        sand = np.clip(R.sand(gx, gz), 0, 1)
+        trod = np.maximum(trod, sand * (1 - near))
+        if R.level is not None:
+            d = R.shore(gx, gz) + n1 * .25 + n2 * .08
+            damp = np.maximum(damp, smooth(-1.5, -.2, d))
+            trod = np.maximum(trod, smooth(-1.1, -.1, d))
+        if R.folder in ("egypt", "granaries"):
+            trod *= 1 - near * .92
     if R.spring:
         damp = np.maximum(damp, smooth(2.3, .9, np.hypot(gx - R.spring[0], (gz - R.spring[1]) * 1.25) + n1 * .6 + n2 * .2))
+    arid = sand
     # clareiras de terra nua pelo campo e o pisado rente às cercas e muros
     bare = smooth(.20, .46, n3 * .8 + n1 * .30 + n2 * .10) * .72
     dirt = np.clip(np.maximum(np.maximum(dirt, trod * .97), bare * (1 - near)), 0, 1)
+    if OPEN and R.folder in ("egypt", "granaries"):
+        dirt *= 1 - near * .85 * (1 - smooth(-.9, -.2, R.shore(gx, gz)))
     pave = np.clip(smooth(.40, .68, plaza + n2 * .18 + n4 * .05), 0, 1)
     # umidade: junto ao poço, à sombra das árvores e nas baixadas o capim é verde
-    wet = np.clip(.34 + n3 * .85 + n1 * .35 + near * .42 + damp * .8 + (smooth(6, 0, np.abs(gz - 24.5) + np.abs(gx - 20) * .4) * .12 if VILLAGE else 0) - dry * .85, 0, 1)
+    wet = np.clip(.34 + n3 * .85 + n1 * .35 + near * .42 + damp * .8 + (smooth(6, 0, np.abs(gz - 24.5) + np.abs(gx - 20) * .4) * .12 if VILLAGE else 0) - dry * .85 + (R.moist * 1.4 * (1 - arid) if OPEN else 0), 0, 1)
     dryness = np.clip(.90 - wet * 1.20 + n2 * .16 + (dirt * (1 - dirt)) * .9, 0, 1)
     dirt = np.clip(dirt * (1 - pave), 0, 1)
 
@@ -258,6 +306,14 @@ def control():
     dye(pen * smooth(-.1, .5, n1 + n2 * .4), (.78, .72, .64))            # esterco e palha pisada
     dye(near * .7, (.84, .83, .78))                # folhas caídas
     dye(edge * .5, (.93, .92, .88))
+    if OPEN:
+        dye(arid * (.86 + n1 * .3), (1.52, 1.30, 1.06))        # areia
+        dye(layer["Soil"] * (1 - layer["Floors"]) * (.8 + n1 * .4), (.80, .74, .68))   # terra preta do Nilo
+        dye(layer["Floors"], (1.34, 1.22, 1.02))         # terreiro varrido
+        dye(layer["Threshing"], (1.42, 1.28, .98))       # palha moída na eira
+        dye(np.maximum(layer["Barley"], layer["Stubble"] * .8), (1.24, 1.10, .78))
+        if R.level is not None:
+            dye(smooth(.2, 2.5, R.shore(gx, gz)), (.62, .68, .66))
     # terra trazida para cima das lajes da praça, pelas beiras
     dye(pave * smooth(.95, .45, plaza) * .8 + pave * smooth(.1, .5, n1 + n2 * .3) * .6, (.90, .84, .76))
     d = np.gradient(micro, 1 / PX)
@@ -283,6 +339,8 @@ def build_static(ground, gravel):
     for p in props:
         i, x, z = p["id"], p["x"], p["y"]
         k = n[i] = n.get(i, 0) + 1
+        if OPEN and place_open(v, i, x, z, k):
+            continue
         s = int(x * 7 + z * 13)
         if i == "house_small":
             first = k == 1
@@ -324,9 +382,132 @@ def build_static(ground, gravel):
         dothan_fold(v)
     if R.ground_layers:
         outcrops(v)
-    walls(v)
+    if OPEN:
+        long_walls(v)
+        extras(v)
+    else:
+        walls(v)
     pebbles(v, ground, gravel)
     return v
+
+
+# pisado em volta de cada peça (raio em m)
+TROD = {"tent_worn": 3.1, "cloth_shelter": 2.2, "bread_stone_fire": 1.6, "firepit": 1.7, "skins_tripod": 1.0, "threshing_sledge": 1.5, "stone_bench": 1.2, "oven_plain": 1.5, "net_rack": 1.7, "fish_basket": .8,
+        "storage_jars": 1.2, "saddle_quern": 1.1, "crowd_group_a": 2.2, "crowd_group_b": 2.0, "scribe_table": 1.4, "cave_mouth": 2.6}
+# quem fica na altura da água
+AFLOAT = ("boat_moored", "boat_far")
+# peças que variam de um lugar para outro: giro e escala
+LOOSE_YAW = {"sheaf": 1.7, "pithos": 1.3, "boundary_stone_plain": 2.1, "net_heap": 1.1, "fish_basket": 2.3, "reeds": 1.9, "papyrus_reeds": 1.4, "date_palm": 2.4, "mooring_stone": .6}
+
+
+def place_open(v, i, x, z, k):
+    """Peças de bl_props2.py, achadas pelo nome do objeto no 2D. Devolve se cuidou da peça."""
+    if i.startswith("crowd_group"):
+        return True   # gente de verdade: view3d.gd
+    if i in ("dune", "tamarisk", "bush", "rock_big", "rock_small") or "_wall" in i or "fence" in i or (i.startswith("tree") and i != "tree_date_palm"):
+        return i != "terrace_wall"
+    name = {"tree_date_palm": "date_palm", "tent_worn": "tent_worn"}.get(i, i)
+    fn = getattr(P2, name, None)
+    if fn is None or name in ("jar", "basket", "sacks", "rock_shelter", "firepit"):
+        return False
+    y = R.level if i in AFLOAT else None
+    if i in ("reeds", "papyrus_reeds") and R.level is not None:
+        y = max(h1(x, z), R.level - .55)
+    v.put(fn(k), x, z, k * LOOSE_YAW[name] if name in LOOSE_YAW else 0.0, 1.0, y)
+    return True
+
+
+def long_walls(v):
+    """Muros do 2D, um bloco por metro, unidos em trechos contínuos."""
+    kinds = {}
+    for p in props:
+        for end in ("_h", "_v"):
+            if p["id"].endswith(end) and ("wall" in p["id"] or "fence" in p["id"]):
+                kinds.setdefault((p["id"][:-2], end), []).append((p["x"], p["y"]))
+    seed = 0
+    for (kind, end), pts in sorted(kinds.items()):
+        a = 0 if end == "_h" else 1
+        pts.sort(key=lambda q: (round(q[1 - a], 2), q[a]))
+        run = [pts[0]]
+        for q in pts[1:] + [(1e9, 1e9)]:
+            if abs(q[1 - a] - run[-1][1 - a]) < .1 and q[a] - run[-1][a] < 1.2:
+                run.append(q)
+                continue
+            seed += 1
+            if end == "_h":
+                p0, p1 = (run[0][0] - .5, run[0][1] - .25), (run[-1][0] + .5, run[0][1] - .25)
+            else:
+                p0, p1 = (run[0][0], run[0][1] - 1.0), (run[0][0], run[-1][1])
+            wall(v, kind, p0, p1, seed)
+            run = [q]
+
+
+def wall(v, kind, a, b, seed):
+    L_ = math.hypot(b[0] - a[0], b[1] - a[1])
+    if kind in ("stone_wall", "fold_wall", "basalt_wall"):
+        k = max(2, int(L_ / .75) + 1)
+        pts = [(a[0] + (b[0] - a[0]) * t + .05 * math.sin(t * 9 + seed), a[1] + (b[1] - a[1]) * t + .05 * math.sin(t * 11 + seed * 2)) for t in np.linspace(0, 1, k)]
+        g = P.drystone(pts, {"stone_wall": 1.15, "fold_wall": 1.0, "basalt_wall": .95}[kind], 90 + seed, h1)
+        if kind == "basalt_wall":
+            from bl_common import PAL
+            dark = (PAL["ash"] + .35) / 255
+            g.col = [(c[0], c[1], dark, c[3]) for c in g.col]
+        split(v, g)
+        if kind == "fold_wall":   # galhos de espinho por cima, contra as feras
+            for t in np.arange(.6, L_ - .3, 1.25):
+                x, z = a[0] + (b[0] - a[0]) * t / L_, a[1] + (b[1] - a[1]) * t / L_
+                v.put(P.thorn_bush(int(t * 3) + seed), x, z, t * 2.1, .72, h1(x, z) + .92)
+        return
+    fn = P2.mudbrick_wall if "mudbrick" in kind else P2.reed_fence
+    parts = max(1, round(L_ / 6))
+    yaw = math.atan2(-(b[1] - a[1]), b[0] - a[0])
+    for i in range(parts):
+        t = (i + .5) / parts
+        x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        v.put(fn(L_ / parts + .02, seed=seed * 7 + i), x, z, yaw)
+
+
+def extras(v):
+    """O que cada paisagem pede e o 2D só desenha no chão."""
+    t = tiles("Jetty")
+    if t.any():
+        zs, xs = np.nonzero(t)
+        x0, x1, z0, z1 = xs.min() + .05, xs.max() + .95, zs.min(), zs.max() + 1
+        for i, z in enumerate(np.arange(z0 + .12, z1, .245)):
+            y = float(R.deck(np.array([x0 + 1]), np.array([z]))[0]) - .045
+            g = Geo()
+            block(g, (0, 0, 0), (x1 - x0 + .12 * math.sin(i * 2.3), .075, .225), "planks", 0, seed=i, rough=.05, dirt=.15, tilt=(0, .006 * math.sin(i * 1.7)))
+            v.put(g, (x0 + x1) / 2, z, 0, 1, y)
+        for z in np.arange(z0 + 1.2, z1, 1.6):
+            for x in (x0 + .08, x1 - .08):
+                g = Geo()
+                tube(g, [(0, -2.6, 0), (.01, .1, 0), (0, .62, 0)], [.10, .095, .085], "wood", 7, wobble=.12, seed=int(z * 3 + x), dirt=.3, cap_pal="wood_light")
+                v.put(g, x, z, 0, 1, R.level + .42)
+    if R.folder == "hills":
+        # passagem de lajes sobre o ribeiro
+        for i in range(9):
+            x = float(np.interp(21.5, R.zc, R.xc)) - 2.0 + i % 5 * 1.0
+            g = Geo()
+            stone(g, (0, 0, 0), .62, "limestone", seed=820 + i, squash=(1.0, .13, .8), sub=2, rough=.12, dirt=.2)
+            z = 21.0 + (i // 5) * 1.05 + .15 * math.sin(i * 2)
+            v.put(g, x, z, i * .8, 1, h1(x, z) - .015)
+        r = np.random.default_rng(14)
+        for i in range(120):   # seixos nas duas margens
+            z = r.uniform(-8, H + 8)
+            x = float(np.interp(z, R.zc, R.xc)) + r.choice([-1, 1]) * r.uniform(.8, 1.7)
+            g = Geo()
+            stone(g, (0, 0, 0), float(np.clip(r.gamma(4, .045), .07, .42)), "limestone", seed=840 + i, sub=1, dirt=.3)
+            v.put(g, x, z, r.uniform(0, 6), 1, h1(x, z))
+        for i in range(7):
+            z = (2, 7, 12.5, 26, 31, 37, 42)[i]
+            x = float(np.interp(z, R.zc, R.xc)) + (-1) ** i * 1.2
+            v.put(P2.reeds(i + 2, h=1.05), x, z, i, 1)
+    r = np.random.default_rng(23)
+    for x0, z0, x1, z1, n in R.palms:
+        for i in range(n):
+            x, z = r.uniform(x0, x1), r.uniform(z0, z1)
+            if not drowned(x, z):
+                v.put(P2.date_palm(i, far=True), x, z, r.uniform(0, 6), float(r.uniform(.85, 1.25)), hm(x, z))
 
 
 def fold(v):
@@ -377,7 +558,7 @@ def outcrops(v):
     while n < 210 and tries < 6000:
         tries += 1
         x, z = r.uniform(.5, W - .5), r.uniform(.5, H - .5)
-        if not t[int(z), int(x)] or R.trail.dist(x, z) < 1.7 or min(math.hypot(x - p["x"], z - p["y"]) for p in props) < 1.0:
+        if not t[int(z), int(x)] or R.trail.dist(x, z) < 1.7 or min(math.hypot(x - p["x"], z - p["y"]) for p in props) < 1.0 or drowned(x, z) or any(abs(x - p["x"]) < FOOT[p["id"]][0] and -FOOT[p["id"]][1] < z - p["y"] < .1 for p in houses):
             continue
         s = float(np.clip(r.gamma(5, .085), .16, .85))
         g = Geo()
@@ -421,7 +602,7 @@ def pebbles(v, ctrl, gravel):
         x, z = r.uniform(X0 + 2, X1 - 2), r.uniform(Z0 + 2, Z1 - 2)
         i, j = int((x - X0) * PX), int((z - Z0) * PX)
         k = ctrl[j, i, 0]
-        if ctrl[j, i, 1] > .2 or r.random() > .10 + 1.4 * k * (1 - k) * 2 + gravel[j, i] * .5 or any(abs(x - p["x"]) < 3.4 and -4.6 < z - p["y"] < .1 for p in houses):
+        if drowned(x, z) or OPEN and tiles("Floors").any() and r.random() < .7 or ctrl[j, i, 1] > .2 or r.random() > .10 + 1.4 * k * (1 - k) * 2 + gravel[j, i] * .5 or any(abs(x - p["x"]) < FOOT[p["id"]][0] + .2 and -FOOT[p["id"]][1] < z - p["y"] < .1 for p in houses):
             continue
         g = Geo()
         for _ in range(int(r.integers(1, 5))):
@@ -480,6 +661,35 @@ def debris(seed):
 
 # ---------------------------------------------------------------- terreno
 
+def water_object():
+    """Superfície da água, só onde há água. COR.r = profundidade / 3 m."""
+    ex, ez = (np.unique(np.concatenate(a)) for a in grid_lines())
+    st = .5 if R.fine else 1.0
+    if R.fine:   # ribeiro: só dentro da área detalhada
+        ex, ez = np.array([]), np.array([])
+    ex = np.unique(np.concatenate([ex, np.arange(X0, X1 + st, st)]))
+    ez = np.unique(np.concatenate([ez, np.arange(Z0, Z1 + st, st)]))
+    gx, gz = np.meshgrid(ex, ez)
+    d = R.shore(gx, gz)
+    deep = np.clip((R.level - height(gx, gz)) / 3, 0, 1)
+    k = len(ex)
+    hot = np.maximum.reduce([d[:-1, :-1], d[1:, :-1], d[:-1, 1:], d[1:, 1:]]) > -.9
+    ids, v, f, c = {}, [], [], []
+    def at(j, i):
+        if (j, i) not in ids:
+            ids[(j, i)] = len(v)
+            v.append((gx[j, i], R.level, gz[j, i]))
+            c.append(deep[j, i])
+        return ids[(j, i)]
+    for j, i in zip(*np.nonzero(hot)):
+        f.append((at(j, i), at(j + 1, i), at(j + 1, i + 1), at(j, i + 1)))
+    g = Geo()
+    g.add(v, f, 0, uv=[(p[0], p[2]) for p in v])
+    g.col = [(c[i], 0 if R.fine else 1, 0, 1) for q in g.f for i in q]
+    print("água:", len(f), "quadros")
+    return g.to_object("water", sharp=180)
+
+
 def terrain_objects():
     """Malha em blocos. COR.b = 1 nas serras do fundo (só silhueta e neblina)."""
     obs = []
@@ -501,12 +711,19 @@ def terrain_objects():
         ob.data.normals_split_custom_set_from_vertices(np.stack([nrm[:, 0], -nrm[:, 2], nrm[:, 1]], 1).tolist())
         obs.append(ob)
 
-    def grid(xs, zs, name):
+    def grid(xs, zs, name, half=False):
         gx, gz = np.meshgrid(xs, zs)
-        surface(gx, height(gx, gz), gz, name)
+        y = height(gx, gz)
+        if half:   # na beira do bloco a malha é a do vizinho, de metro em metro
+            for e in (y[0], y[-1], y[:, 0], y[:, -1]):
+                e[1:-1:2] = (e[:-2:2] + e[2::2]) / 2
+        surface(gx, y, gz, name)
     for j in range(3):
         for i in range(4):
-            grid(np.arange(X0 + i * BW, X0 + (i + 1) * BW + 1, 1.0), np.arange(Z0 + j * BH, Z0 + (j + 1) * BH + 1, 1.0), f"in_{i}_{j}")
+            bx, bz = X0 + i * BW, Z0 + j * BH
+            half = OPEN and R.fine and (R.shore(*np.meshgrid(np.arange(bx, bx + BW + 1), np.arange(bz, bz + BH + 1))) > -.5).any()
+            st = .5 if half else 1.0
+            grid(np.arange(bx, bx + BW + st, st), np.arange(bz, bz + BH + st, st), f"in_{i}_{j}", half)
     ex, ez = grid_lines()
     cut = lambda a: [a[:len(a) // 2 + 1], a[len(a) // 2:]]
     xs, zs = cut(ex[0]) + [ex[1]] + cut(ex[2]), cut(ez[0]) + [ez[1]] + cut(ez[2])
@@ -515,6 +732,8 @@ def terrain_objects():
             if i == 2 and j == 2:
                 continue
             grid(xs[i], zs[j], f"out_{i}_{j}")
+    if OPEN and R.level is not None:
+        obs.append(water_object())
     # duas fileiras de serras, cada vez mais azuis: dão a profundidade do vale
     for k, (r0, r1, top, seed) in enumerate(((285, 430, 78, 5), (440, 590, 150, 9))):
         a = np.linspace(0, 2 * math.pi, 133)
@@ -540,7 +759,8 @@ SUN = {"morning": (.90, .44, 22), "day": (-.42, .91, 48), "evening": (-.93, .36,
 
 def bake_ground(ctrl, leaf_objs):
     """Oclusão e sombra do sol no chão, assadas em imagem: devolve (oclusão, sombra das 4 fases)."""
-    xs, zs = np.arange(X0, X1 + .1, 1.0), np.arange(Z0, Z1 + .1, 1.0)
+    st = .5 if OPEN and R.fine else 1.0
+    xs, zs = np.arange(X0, X1 + .1, st), np.arange(Z0, Z1 + .1, st)
     gx, gz = np.meshgrid(xs, zs)
     v = np.stack([gx, height(gx, gz), gz], -1).reshape(-1, 3)
     k = len(xs)
@@ -614,6 +834,37 @@ def on_trail(x, z, wide):
     return R.trail_x is not None and z < 1 and abs(x - float(R.far_trail(z))) < wide
 
 
+def drowned(x, z):
+    """Dentro da água ou na beira dela."""
+    return OPEN and R.level is not None and float(R.shore(np.array([x]), np.array([z]))[0]) > -1.2
+
+
+def dry_at(x, z):
+    return float(R.sand(np.array([x]), np.array([z]))[0]) if OPEN else 0.0
+
+
+def crops(ctrl, r):
+    """Lavoura em pé, restolho e o verde das hortas, em fileiras."""
+    out = {}
+    shore = lambda x, z: R.level is not None and float(R.shore(np.array([x]), np.array([z]))[0]) > -.5
+    for name, kind, gap, along, size in (("Barley", "barley", .42, .34, 1.75), ("Stubble", "stubble", .55, .42, .50), ("Green", "crop", .50, .42, 1.05)):
+        if name == "Green" and R.folder not in ("egypt", "granaries"):
+            continue
+        t = tiles(name)
+        rows = []
+        for z in np.arange(gap / 2, H, gap):
+            for x in np.arange(.1, W, along):
+                x_, z_ = x + r.normal(0, .06), z + r.normal(0, .035) + .06 * math.sin(x * .7)
+                if not (0 <= x_ < W and 0 <= z_ < H) or not t[int(z_), int(x_)]:
+                    continue
+                if r.random() < .06 or shore(x_, z_) or min((math.hypot(x_ - p["x"], z_ - p["y"] + .1) for p in props), default=9) < .45:
+                    continue
+                rows.append((x_, z_, r.uniform(-.35, .35) + (3.14159 if r.random() < .5 else 0), size * r.uniform(.82, 1.14)))
+        if rows:
+            out[kind] = rows
+    return out
+
+
 def vegetation(ctrl, wet):
     r = np.random.default_rng(77)
     trees, bushes, rocks, shrubs = [], [], [], []
@@ -621,21 +872,25 @@ def vegetation(ctrl, wet):
     for p in props:
         i, x, z = p["id"], p["x"], p["y"]
         yaw = round(float(r.uniform(0, 6.283)), 3)
-        if i.startswith("tree"):
+        if i == "tree_date_palm":
+            continue   # malha do cenário (bl_props2.date_palm)
+        if i == "tamarisk":
+            bushes.append([f"bush_{'ab'[int(r.integers(2))]}", x, z, yaw, round(float(r.uniform(2.0, 2.6)), 3)])
+        elif i.startswith("tree"):
             sp = ["olive_a", "olive_b"] if "olive" in i else ["oak_a", "oak_b", "oak_b"]
-            trees.append([sp[int(r.integers(len(sp)))], x, z, yaw, round(age(), 3)])
+            trees.append([sp[int(r.integers(len(sp)))], x, z, yaw, round(age() * {"tree_sycamore": 1.35, "tree_acacia": .82}.get(i, 1), 3)])
         elif i == "bush":
             bushes.append([f"bush_{'abcd'[int(r.integers(4))]}", x, z, yaw, round(float(r.uniform(.85, 1.35)), 3)])
         elif i in ("rock_big", "rock_small"):
             rocks.append([f"{i}_{int(r.integers(3))}", x, z, yaw, round(float(r.uniform(.85, 1.1)), 3)])
     # nas colinas: bosque nas ravinas e encostas frescas, olival plantado nos terraços baixos
     n = tries = 0
-    while n < 640 and tries < 60000:
+    while n < (R.trees if OPEN else 640) and tries < 60000:
         tries += 1
         x, z = r.uniform(CX - 180, CX + 180), r.uniform(CZ - 190, CZ + 180)
         d = float(outside(np.array([x]), np.array([z]))[0])
         road = float(R.far_road(x))
-        if d < 3 or abs(z - road) < 4.5 + d * .02 or on_trail(x, z, 2.2):
+        if d < 3 or abs(z - road) < 4.5 + d * .02 or on_trail(x, z, 2.2) or drowned(x, z):
             continue
         gully, slope = float(hills("gully", x, z)), float(hills("slope", x, z))
         if slope > .85:
@@ -654,32 +909,33 @@ def vegetation(ctrl, wet):
         n += 1
     # moitas: algumas de verdade perto da borda, o resto como fotos ao longe
     n = tries = 0
-    while n < 900 and tries < 40000:
+    while n < (R.shrubs if OPEN else 900) and tries < 40000:
         tries += 1
         x, z = CX + r.normal(0, 62), CZ + r.normal(0, 55)
         d = float(outside(np.array([x]), np.array([z]))[0])
-        if d < 1.0 or d > 125 or abs(z - float(R.far_road(x))) < 3.2 + d * .03 or on_trail(x, z, 1.4):
+        if d < 1.0 or d > 125 or abs(z - float(R.far_road(x))) < 3.2 + d * .03 or on_trail(x, z, 1.4) or drowned(x, z):
             continue
         gully, cl = float(hills("gully", x, z)), float(fbm([[x, 0, z]], .09, 99, 3)[0])
-        if r.random() > .16 + .5 * gully + 1.3 * max(0, cl):
+        if r.random() > (.16 + .5 * gully + 1.3 * max(0, cl)) * (1 - .55 * dry_at(x, z)):
             continue
         row = [f"bush_{'aabbbccdd'[int(r.integers(9))]}", round(x, 2), round(z, 2), round(float(r.uniform(0, 6.283)), 3), round(float(np.clip(r.gamma(6, .19), .5, 2.1)), 3)]
         (bushes if d < 5.5 else shrubs).append(row)
         n += 1
-    for _ in range(46):
+    for _ in range(R.loose_rocks if OPEN else 46):
         x, z = r.uniform(X0 + 1, X1 - 1), r.uniform(Z0 + 1, Z1 - 1)
         d = float(outside(np.array([x]), np.array([z]))[0])
-        if d > 1.2 and abs(z - float(R.far_road(x))) > 2.6 and not on_trail(x, z, 1.4):
+        if d > 1.2 and abs(z - float(R.far_road(x))) > 2.6 and not on_trail(x, z, 1.4) and not drowned(x, z):
             s_ = float(r.uniform(.7, 1.5))
             rocks.append([f"rock_{'big' if s_ > 1.05 else 'small'}_{int(r.integers(3))}", round(x, 2), round(z, 2), round(float(r.uniform(0, 6.283)), 3), round(s_, 3)])
     # capim: verde onde há umidade, palha no seco, ralo na terra batida; junta-se nas beiras,
     # ao pé de pedras, muros e cercas, e nunca nasce no calçamento
-    solid = [(p["x"] - w, p["x"] + w, p["y"] - d, p["y"] + .1) for p in houses for w, d in [((2.6, 4.4) if p["id"] == "house_small" else (3.4, 4.6))]]
+    solid = [(p["x"] - w, p["x"] + w, p["y"] - d, p["y"] + .1) for p in houses for w, d in [FOOT[p["id"]]]]
     solid += [(p["x"] - 2.5, p["x"] + 2.5, p["y"] - 2.8, p["y"] + .2) for p in props if p["id"].startswith("tent")] if not VILLAGE else [(10.0, 15.0, 22.2, 25.2)]
     if R.ground_layers:
         half = {"rock_shelter": (2.2, 2.9), "camp_mats": (1.0, 1.6), "rock_crest": (1.3, 1.3)}
         solid += [(p["x"] - half[p["id"]][0], p["x"] + half[p["id"]][0], p["y"] - half[p["id"]][1], p["y"] + .1) for p in props if p["id"] in half]
-        solid.append((R.spring[0] - 1.2, R.spring[0] + 1.2, R.spring[1] - .8, R.spring[1] + .6))
+        if R.spring:
+            solid.append((R.spring[0] - 1.2, R.spring[0] + 1.2, R.spring[1] - .8, R.spring[1] + .6))
     shelter = [(q[1], q[2], .9) for q in rocks + bushes]
     if VILLAGE:
         shelter += [(25.5, 30.8 + i, .5) for i in range(8)] + [(35.5, 30.8 + i, .5) for i in range(8)] + [(25.5 + i, 37.8, .5) for i in range(11)]
@@ -706,6 +962,12 @@ def vegetation(ctrl, wet):
             k = "grass" if kind[i] < smooth(.70, .36, c[2]) * .92 + .06 else "grass_dry"
         size = .40 + .62 * np.clip(.35 + clump[i] * 1.2 + near * .3, 0, 1) * r.uniform(.6, 1.25)
         grass[k].append((x, z, r.uniform(0, 6.283), size * (1 - .35 * c[0])))
+    if OPEN:
+        lay = [tiles(k) for k in ("Barley", "Stubble", "Threshing", "Floors", "Jetty")]
+        keep = lambda q: not (0 <= q[0] < W and 0 <= q[1] < H and any(t[int(q[1]), int(q[0])] for t in lay))
+        for k in grass:
+            grass[k] = [q for q in grass[k] if keep(q) and (R.level is None or float(R.shore(np.array([q[0]]), np.array([q[1]]))[0]) < -.6)]
+        grass.update(crops(ctrl, r))
     return trees, bushes, rocks, grass, shrubs
 
 
@@ -774,7 +1036,7 @@ def main():
     from bl_common import material
     for o in ground:
         o.data.materials.clear()
-        o.data.materials.append(material("terrain"))
+        o.data.materials.append(material("water" if o.name.startswith("water") else "terrain"))
     export(ground, os.path.join(out, "terrain.glb"))
     # mapas do chão: Blender grava de baixo para cima
     for name, px in (("control", np.concatenate([ctrl[::-1], ao[..., None]], -1)), ("ground", tint[::-1]), ("relief", np.dstack([relief, np.ones(relief.shape[:2])])[::-1]), ("sun_mask", sun)):
@@ -787,9 +1049,12 @@ def main():
         img.save()
     hx, hz = np.meshgrid(np.arange(X0, X1 + .01, .5), np.arange(Z0, Z1 + .01, .5))
     hh = height(hx, hz)
+    if OPEN:
+        hh = np.maximum(hh, R.deck(hx, hz))
     lo, hi = float(hh.min()), float(hh.max())
     place = lambda rows: [[t[0], t[1], round(hm(t[1], t[2]), 2), *t[2:]] for t in rows]
-    data = {"layout_hash": LAYOUT["hash"], "unit": UNIT, "rect": [X0, Z0, X1, Z1], "hills": [float(HILLS["x0"]), float(HILLS["z0"]), float(HILLS["cell"]) * HILLS["h"].shape[0]],
+    extra = {"water": R.level} if OPEN and R.level is not None else {}
+    data = {**extra, "layout_hash": LAYOUT["hash"], "unit": UNIT, "rect": [X0, Z0, X1, Z1], "hills": [float(HILLS["x0"]), float(HILLS["z0"]), float(HILLS["cell"]) * HILLS["h"].shape[0]],
             "height": {"step": .5, "w": hx.shape[1], "h": hx.shape[0], "min": lo, "max": hi, "data": base64.b64encode(((hh - lo) / (hi - lo) * 65535).astype("<u2").tobytes()).decode()},
             "trees": place(trees), "bushes": place(bushes), "shrubs": place(shrubs),
             "grass": {k: pack(x) for k, x in grass.items() if x}}

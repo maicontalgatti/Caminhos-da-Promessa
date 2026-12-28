@@ -4,8 +4,8 @@ Versão 3D de Caminhos da Promessa, desenvolvida **em paralelo** à 2D. Não é 
 mostrar o mesmo. Missões, diálogos, conteúdo bíblico, diário e save são os do 2D, sem cópia nem conversão.
 
 - **Onde:** worktree próprio, branch `feature/3d-migration`, criada de `e785c2c` (v0.7 do 2D sincronizada em 2026-12-28).
-- **Situação:** a **aldeia de Canaã**, o **Caminho das Caravanas** e os **pastos de Dotã** estão em 3D, com passagem direta entre
-  eles. As demais regiões, os interiores e as cenas dirigidas continuam em 2D dentro do mesmo jogo, com aviso na tela.
+- **Situação:** os **15 mapas** do jogo estão em 3D, inclusive os três interiores. As cenas dirigidas continuam em 2D dentro do
+  mesmo jogo: o 3D sai de cena e volta no fim.
 - Documentos: [ARCHITECTURE_3D](ARCHITECTURE_3D.md) · [PERFORMANCE_BUDGET](PERFORMANCE_BUDGET.md) ·
   [OPTIMIZATION_REPORT](OPTIMIZATION_REPORT.md) · [ASSET_MANIFEST](ASSET_MANIFEST.md) · [TASKS_3D](TASKS_3D.md)
 
@@ -30,7 +30,7 @@ Quem preferir o 2D escolhe **Gráficos → Visual → 2D**, no menu ou na pausa,
 | 4 | Opções gráficas, medição automática, painel de desempenho | Feita |
 | 5 | Câmera em primeira pessoa (tecla V) | Feita |
 | 6 | Reforma visual: luz, terreno, serras, plantas, construções, tecidos | Feita |
-| 7 | Demais regiões e interiores | Em andamento: estrada e Dotã feitas ([TASKS_3D](TASKS_3D.md)) |
+| 7 | Demais regiões e interiores | Feita ([TASKS_3D](TASKS_3D.md)) |
 | 8 | Teste nas máquinas-alvo reais | Pendente |
 
 ## Sincronizar com o 2D

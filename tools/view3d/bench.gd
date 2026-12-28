@@ -20,6 +20,52 @@ const SPOTS := {"canaan_village": [
 	["entrada", 5.0, 31.5, -1.2, 22.0, 7.2, false], ["nascente", 19.5, 22.0, 0.2, 24.0, 7.2, false],
 	["pouso", 24.0, 30.0, 0.2, 24.0, 7.2, false], ["alto", 41.0, 11.0, 3.0, 14.0, 7.2, false],
 	["bosque_sul", 17.0, 36.0, 0.3, 22.0, 7.2, false], ["alto_1a_pessoa", 41.0, 11.0, 3.0, 27.0, 7.2, true],
+], "bethlehem_hills": [
+	["aldeia", 3.0, 22.0, 4.7, 22.0, 7.2, false],
+	["aprisco", 40.0, 33.0, 0.0, 22.0, 7.2, false],
+	["ribeiro", 48.0, 14.0, 5.8, 22.0, 7.2, false],
+	["olival", 29.0, 28.0, 0.3, 22.0, 7.2, false],
+	["caminho_1a", 41.0, 22.0, 4.7, 22.0, 7.2, true],
+], "bethlehem_fields": [
+	["portao", 32.0, 12.0, 0.0, 22.0, 7.2, false],
+	["cevada", 24.0, 30.0, 5.8, 22.0, 7.2, false],
+	["eira", 50.0, 28.0, 0.3, 22.0, 7.2, false],
+	["olival", 57.0, 15.0, 0.0, 22.0, 7.2, false],
+	["campo_1a", 24.0, 26.0, 1.6, 22.0, 7.2, true],
+], "bethlehem_night": [
+	["fogo", 30.0, 24.0, 0.0, 22.0, 7.2, false],
+	["aprisco", 20.0, 20.0, 0.4, 22.0, 7.2, false],
+	["casas", 45.0, 16.0, 5.8, 22.0, 7.2, false],
+	["campo_1a", 30.0, 26.0, 3.1, 22.0, 7.2, true],
+], "galilee_shore": [
+	["casas", 22.0, 9.0, 0.0, 22.0, 7.2, false],
+	["praia", 14.0, 20.0, 0.3, 22.0, 7.2, false],
+	["pier", 32.0, 27.0, 3.1, 14.0, 7.2, false],
+	["lago_1a", 20.0, 22.0, 3.5, 22.0, 7.2, true],
+], "sea_camp": [
+	["acampamento", 20.0, 54.0, 0.0, 20.0, 9.0, false],
+	["fogueira", 33.0, 55.0, 0.5, 22.0, 9.0, false],
+	["rebanho", 46.0, 55.0, 5.2, 18.0, 9.0, false],
+	["mar_1a", 30.0, 44.0, 0.0, 22.0, 7.2, true],
+], "sin_desert": [
+	["tendas", 8.0, 27.0, 4.7, 22.0, 7.2, false],
+	["centro", 24.0, 28.0, 0.0, 25.0, 10.0, false],
+	["sul", 30.0, 33.0, 3.1, 22.0, 7.2, false],
+	["centro_1a", 20.0, 26.0, 5.2, 22.0, 7.2, true],
+], "egypt_house": [
+	["patio", 22.0, 20.0, 0.0, 22.0, 7.2, false],
+	["portao", 22.0, 29.0, 0.0, 20.0, 12.0, false],
+	["celeiro", 51.0, 21.0, 0.0, 22.0, 7.2, false],
+	["rio", 30.0, 32.0, 3.1, 14.0, 7.2, false],
+	["patio_1a", 22.0, 24.0, 0.0, 22.0, 7.2, true],
+], "egypt_granaries": [
+	["silos", 22.0, 20.0, 0.0, 22.0, 7.2, false],
+	["patio", 32.0, 24.0, 0.0, 22.0, 7.2, false],
+	["rio", 30.0, 32.0, 3.1, 14.0, 7.2, false],
+	["patio_1a", 32.0, 24.0, 0.0, 22.0, 7.2, true],
+], "canaan_ezer_house": [
+	["sala", 10.0, 8.0, 0.0, 22.0, 7.2, false],
+	["sala_1a", 10.0, 11.0, 0.0, 22.0, 7.2, true],
 ]}
 var view: View3D
 var player: Player

@@ -8,16 +8,29 @@ signal changed(on: bool)
 
 const PX := 16.0
 ## Região -> pasta em assets/3d.
-const REGIONS := {"canaan_village": "village", "caravan_road": "road", "dothan": "dothan", "hill_path": "ridge"}
+const REGIONS := {"canaan_village": "village", "caravan_road": "road", "dothan": "dothan", "hill_path": "ridge",
+	"canaan_tent": "tent_in", "canaan_ezer_house": "ezer_in", "canaan_adina_house": "adina_in",
+	"bethlehem_hills": "hills", "bethlehem_fields": "fields", "bethlehem_night": "night", "galilee_shore": "shore",
+	"sea_camp": "sea", "sin_desert": "desert", "egypt_house": "egypt", "egypt_granaries": "granaries"}
 const FLAT_NOTICE := "Este lugar ainda não tem versão 3D: aqui o jogo segue em 2D."
 ## Passo humano (m/s x 16): no 2D os valores são de RPG visto de cima.
 const WALK := 34.0
 const RUN := 84.0
-const PROPS := "res://assets/3d/props/props.glb"
+const PROPS := ["res://assets/3d/props/props.glb", "res://assets/3d/props/props2.glb"]
+## Luz por estado da região ("lighting") -> hora do dia que ela pede ao céu 3D.
+const LIGHT_AT := {"night": 0.88, "dusk": 0.66, "dawn": 0.05, "afternoon": 0.44}
 ## Objeto do mapa -> malha solta de props.glb.
 const PROP_MESH := {"water_trough": "trough", "water_trough_full": "trough", "boundary_stone": "boundary_stone", "firepit": "ashes", "sacks": "sacks", "jar": "jar", "cairn": "cairn", "cistern": "cistern", "rock_big": "rock",
-	"rock_small": "rock_small", "spring_rocks": "spring", "lookout_rock": "lookout"}
-const ITEM_MESH := {"clay_jar": "jar", "wool_tuft": "wool", "almonds": "almonds", "plant_fiber": "fiber", "dry_wood": "wood", "flint_stone": "flint", "wild_herbs": "herbs"}
+	"rock_small": "rock_small", "spring_rocks": "spring", "lookout_rock": "lookout",
+	"potter_wheel": "potter_table"}
+## Objetos de props2.glb que têm no 3D o mesmo nome do 2D.
+const SAME_NAME := ["beast_tracks", "brush_gap", "sling_stones", "clay_shard", "sheaf", "sickle", "pithos", "grain_heap", "village_gate", "cloak_bed",
+	"oil_lamp_niche", "kneading_bundle", "cloth_shelter", "reeds", "manna_patch", "omer_vessels", "egypt_oven", "flax_bundles", "floor_loom", "garden_pool",
+	"granary_silos", "scribe_table", "shaduf", "storage_jars", "empty_baskets", "sack_pile", "stand_loom", "saddle_quern", "thorn_bush",
+	"firepit_out", "branch_shelter", "journal"]
+const ITEM_MESH := {"clay_jar": "jar", "wool_tuft": "wool", "almonds": "almonds", "plant_fiber": "fiber", "dry_wood": "wood", "flint_stone": "flint", "wild_herbs": "herbs",
+	"thorn_bundle": "thorn_bundle", "brushwood": "thorn_bundle", "barley_sheaf": "barley_sheaf", "corner_sheaf": "barley_sheaf", "dried_fish": "dried_fish", "linen_thread": "linen_thread",
+	"sea_shell": "sea_shell", "dates": "dates", "rope": "rope", "papyrus_stalks": "papyrus_stalks", "barley_sack": "sack"}
 ## Meia largura, profundidade e altura do que tapa a câmera e, nas casas, do que
 ## também precisa de colisão atrás (no 2D o telhado era só desenho).
 const SOLID := {
@@ -30,8 +43,31 @@ const SOLID := {
 	"branch_shelter": {"half": 1.4, "depth": 1.7, "height": 2.2},
 	"rock_shelter": {"half": 2.5, "depth": 3.3, "height": 3.2},
 	"rock_crest": {"half": 1.5, "depth": 1.3, "height": 1.3, "wall": 1.3},
+	"house_pillar": {"half": 2.3, "depth": 3.2, "height": 2.9, "wall": 1.6},
+	"house_courtyard": {"half": 2.4, "depth": 3.0, "height": 2.9, "wall": 1.6},
+	"basalt_house": {"half": 2.2, "depth": 3.2, "height": 2.6, "wall": 1.6},
+	"mudbrick_house": {"half": 2.35, "depth": 3.4, "height": 3.2, "wall": 1.6},
+	"prison_house": {"half": 2.65, "depth": 4.4, "height": 3.7, "wall": 1.6},
+	"house_portico": {"half": 5.7, "depth": 6.0, "height": 4.0, "wall": 1.6},
+	"house_on_rock": {"half": 3.6, "depth": 3.6, "height": 3.9, "wall": 1.6},
+	"granary_silos": {"half": 2.3, "depth": 2.2, "height": 3.1, "wall": 1.6},
+	"tent_worn": {"half": 2.6, "depth": 2.9, "height": 2.2},
+	"cloth_shelter": {"half": 1.6, "depth": 2.0, "height": 1.7},
+	"cave_mouth": {"half": 2.5, "depth": 3.3, "height": 3.2, "wall": 2.4},
+	"village_gate": {"half": 1.7, "depth": 0.6, "height": 2.7},
 }
 const SYNC_EVERY := 0.3
+## Grupo que representa a multidão: (x, z, giro em graus, quem) de cada pessoa.
+const CROWDS := {
+	"crowd_group_a": [[-1.2, -0.1, 40, 0], [-0.35, -0.75, 10, 1], [0.45, 0.0, -50, 3], [1.25, -0.5, -80, 1], [0.05, 0.35, 170, 2]],
+	"crowd_group_b": [[-0.95, -0.2, 70, 3], [0.0, -0.7, 0, 0], [0.9, -0.1, -70, 1], [0.35, 0.45, -150, 2]],
+}
+
+
+## Quem está no cenário só como figurante: o corpo 3D precisa de um lugar no mapa.
+class Extra extends Node2D:
+	var _facing := Vector2.DOWN
+
 
 static var current: View3D
 
@@ -60,6 +96,7 @@ var _bodies: Array[Node] = []
 var _suspended := false
 var _wired := {}
 var _said: Label
+var _extras: Array[Extra] = []
 
 
 static func available(region_id: String) -> bool:
@@ -100,6 +137,8 @@ func attach(m: GameMap) -> bool:
 		scene = null
 		return false
 	sky = SkyLight3D.new()
+	sky.interior = scene.interior
+	sky.tent = scene.tent
 	add_child(sky)
 	rig = CameraRig3D.new()
 	rig.scene = scene
@@ -170,6 +209,7 @@ func detach() -> void:
 		c.queue_free()
 	actors.clear()
 	_props.clear()
+	_extras.clear()
 	trough = null
 	hands = null
 	_wired.clear()
@@ -290,28 +330,33 @@ func sees(p: Vector2) -> bool:
 # --- Estado do mapa -> cena -------------------------------------------------------
 
 func _progress() -> float:
-	return force_progress if force_progress >= 0.0 else WorldClock.day_progress()
+	if force_progress >= 0.0:
+		return force_progress
+	var rule := map.lighting_rule()
+	return float(LIGHT_AT[rule]) if LIGHT_AT.has(rule) else WorldClock.day_progress()
 
 
 func _weather() -> String:
 	if force_weather != "":
 		return force_weather
-	return Weather.CLEAR if map.lighting_locked else Weather.current()
+	return Weather.CLEAR if map.lighting_locked or scene.interior else Weather.current()
 
 
 func _load_props() -> void:
 	if not _prop_meshes.is_empty():
 		return
-	var root: Node = (load(PROPS) as PackedScene).instantiate()
-	for n in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh := (n as MeshInstance3D).mesh
-		Materials3D.apply(mesh)
-		_prop_meshes[String(n.name)] = mesh
-	root.free()
+	for path: String in PROPS:
+		var root: Node = (load(path) as PackedScene).instantiate()
+		for n in root.find_children("*", "MeshInstance3D", true, false):
+			var mesh := (n as MeshInstance3D).mesh
+			Materials3D.apply(mesh)
+			_prop_meshes[String(n.name)] = mesh
+		root.free()
 
 
 func _read_solids() -> void:
 	rig.blockers.clear()
+	rig.low_walls.clear()
 	var world := map.get_node_or_null("World")
 	if world == null:
 		return
@@ -320,16 +365,45 @@ func _read_solids() -> void:
 			continue
 		var id: String = n.scene_file_path.get_file().get_basename()
 		var p := to_3d((n as Node2D).global_position, scene)
-		if id in ["firepit", "firepit_out"]:
-			fx.add_fire(p)
-		elif id == "oven":
+		if id in ["firepit", "firepit_out", "bread_stone_fire", "hearth"]:
+			fx.add_fire(p, scene.interior)
+		elif id in ["oven", "oven_plain"]:
 			fx.add_oven(p + Vector3(0, 0, -0.45))
+		elif CROWDS.has(id):
+			_add_crowd(id, n as Node2D, n)
+		if id.begins_with("mudbrick_wall"):
+			_low_wall(p, id.ends_with("_h"))
 		if not SOLID.has(id):
 			continue
 		var s: Dictionary = SOLID[id]
 		rig.blockers.append(AABB(Vector3(p.x - s.half, p.y - 0.5, p.z - s.depth), Vector3(s.half * 2.0, s.height + 0.5, s.depth)))
 		if s.has("wall"):
 			_add_wall(n as Node2D, s)
+
+
+## O 2D tem um muro por metro: trechos vizinhos viram uma caixa só para a câmera.
+func _low_wall(p: Vector3, along_x: bool) -> void:
+	var box := AABB(Vector3(p.x - 0.55, p.y - 0.5, p.z - 0.55), Vector3(1.1, 3.05, 0.6)) if along_x else AABB(Vector3(p.x - 0.3, p.y - 0.5, p.z - 1.05), Vector3(0.6, 3.05, 1.1))
+	for i in rig.low_walls.size():
+		var b := rig.low_walls[i]
+		var same := absf(b.position.z - box.position.z) < 0.05 and is_equal_approx(b.size.z, box.size.z) if along_x else absf(b.position.x - box.position.x) < 0.05 and is_equal_approx(b.size.x, box.size.x)
+		if same and b.intersects(box):
+			rig.low_walls[i] = b.merge(box)
+			return
+	rig.low_walls.append(box)
+
+
+## Multidão: cada figurante é um corpo 3D parado, preso ao grupo do mapa 2D.
+func _add_crowd(id: String, at: Node2D, owner_node: Node) -> void:
+	for c: Array in CROWDS[id]:
+		var e := Extra.new()
+		e.position = Vector2(c[0], c[1]) * PX
+		e._facing = Vector2.DOWN.rotated(-deg_to_rad(float(c[2])))
+		e.set_meta("who", "crowd_%d" % c[3])
+		owner_node.add_child(e)
+		if owner_node != at:
+			e.global_position = at.global_position + e.position
+		_extras.append(e)
 
 
 ## Fundo e lados das casas: no 2D só a faixa da frente tinha colisão.
@@ -365,6 +439,9 @@ func _sync() -> void:
 	for c in get_tree().get_nodes_in_group("gear_companion"):
 		if map.is_ancestor_of(c):
 			seen[c] = "donkey"
+	_extras = _extras.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Node).is_queued_for_deletion())
+	for e in _extras:
+		seen[e] = Actor3D.model_for(String(e.get_meta("who")))
 	for i in range(actors.size() - 1, 0, -1):
 		if not is_instance_valid(actors[i].source) or not seen.has(actors[i].source):
 			actors[i].queue_free()
@@ -377,9 +454,16 @@ func _sync() -> void:
 			continue
 		var a := Actor3D.new()
 		add_child(a)
-		a.setup(seen[node], node, scene)
+		a.setup(seen[node], node, scene, _who(node))
 		actors.append(a)
 	_sync_props()
+
+
+## Personagem do jogo por trás de um nó do mapa.
+func _who(node: Node2D) -> String:
+	if node is NPC:
+		return (node as NPC).character_id
+	return String(node.get_meta("who", ""))
 
 
 func _sync_props() -> void:
@@ -394,6 +478,14 @@ func _sync_props() -> void:
 			continue
 		var key := "%s:%s" % [s.kind, d.id]
 		var mesh_id := String(ITEM_MESH.get(String(d.get("item", "")), "")) if s.kind == "pickups" else String(PROP_MESH.get(String(d.get("prop", "")), ""))
+		var prop := String(d.get("prop", ""))
+		if s.kind != "pickups" and mesh_id == "" and prop in SAME_NAME:
+			mesh_id = prop
+		if CROWDS.has(prop):
+			if not node.has_meta("crowd"):
+				node.set_meta("crowd", true)
+				_add_crowd(prop, node, node)
+			continue
 		if mesh_id == "":
 			if d.has("item") or d.has("prop"):
 				_warn_missing("objeto", String(d.get("item", d.get("prop", ""))))
@@ -422,6 +514,11 @@ func _sync_props() -> void:
 			add_child(mi)
 			if mesh_id == "spring":
 				mi.add_child(Spring3D.new())
+			elif mesh_id == "firepit_out":
+				fx.add_fire(at)
+				mi.tree_exiting.connect(_put_out.bind(at))
+			elif mesh_id == "garden_pool":
+				mi.add_child(_pool_water())
 			_props[key] = mi
 	if trough:
 		# partida carregada: sem encenação, só o nível certo
@@ -430,6 +527,27 @@ func _sync_props() -> void:
 		if not keep.has(key):
 			(_props[key] as Node).queue_free()
 			_props.erase(key)
+
+
+func _put_out(at: Vector3) -> void:
+	if is_instance_valid(fx):
+		fx.remove_fire(at)
+
+
+## Água do tanque do jardim (borda em bl_props2.garden_pool).
+func _pool_water() -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(4.9, 2.75)
+	m.mesh = q
+	m.position.y = 0.09
+	var w := ShaderMaterial.new()
+	w.shader = Materials3D.shader("water")
+	w.set_shader_parameter("level", 0.8)
+	w.set_shader_parameter("stir", 0.0)
+	m.material_override = w
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return m
 
 
 var _warned := {}
@@ -474,17 +592,19 @@ func _process(delta: float) -> void:
 	# em primeira pessoa o corpo some do quadro, mas a sombra dele continua no chão
 	var inside := rig.first_amount() > 0.55
 	traveler.mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if inside else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	traveler.mesh.visible = not inside or sky.sun.shadow_enabled
+	traveler.mesh.visible = not inside or sky.casts()
 	overlay.aim = inside and rig.enabled
 	_tick_actors(delta, partner)
 	sky.update_sky(_progress(), _weather(), delta)
 	scene.update_view(rig)
-	fx.update(delta, _weather(), sky.night_amount, sky.wind_strength(), actors, sky.sun.shadow_enabled)
+	fx.update(delta, _weather(), sky.night_amount, sky.wind_strength(), actors, sky.casts())
 	_update_overlay(delta)
 
 
 func _tick_actors(delta: float, partner: Actor3D) -> void:
 	var eye := rig.global_position
+	# acampamento cheio: só quem está perto faz sombra dinâmica
+	var shade := 26.0 if actors.size() < 18 else 15.0
 	for a in actors:
 		if a != traveler:
 			var src := a.source
@@ -493,12 +613,12 @@ func _tick_actors(delta: float, partner: Actor3D) -> void:
 				continue
 			var d := eye.distance_to(a.position)
 			var in_view := d < 6.0 or rig.is_position_in_frustum(a.position + Vector3(0, 0.9, 0))
-			a.mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if d < 26.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			a.mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if d < shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			a.talking = a == partner
 			var near := a.position.distance_to(traveler.position) < 3.6
 			a.look_at_point = traveler.position + Vector3(0, 1.5, 0) if near and not a.animal else Vector3.INF
 			a.tick(delta, 0 if not in_view else (1 if d < 16.0 else (2 if d < 30.0 else 4)))
-		if not sky.sun.shadow_enabled:
+		if not sky.casts():
 			a.material.set_shader_parameter("sun_here", scene.sun_at(a.position.x, a.position.z, sky.phase_weight))
 		else:
 			a.material.set_shader_parameter("sun_here", 1.0)

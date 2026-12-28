@@ -15,10 +15,14 @@ const PHOTO_BUSH := 1.6
 const NEAR_MAX := [48, 110]
 const GRASS_CELL := 8.0
 ## Células do atlas usadas pelas três cartas de cada tufo.
-const GRASS_CARDS := {"grass": [0, 1, 7], "grass_dry": [2, 3, 2], "poppy": [4, 0, 4], "yellow": [5, 0, 5], "white": [6, 1, 6]}
+const GRASS_CARDS := {"grass": [0, 1, 7], "grass_dry": [2, 3, 2], "poppy": [4, 0, 4], "yellow": [5, 0, 5], "white": [6, 1, 6],
+	"barley": [2, 3, 2], "stubble": [3, 2, 3], "crop": [0, 1, 0]}
 
 var rect := Rect2(-10, -10, 80, 60)
 var layout_hash := ""
+## Cômodo de casa ou tenda: chão plano, sem terreno, vegetação nem sol.
+var interior := false
+var tent := false
 var tree_count := 0
 var grass_total := 0
 ## Ajustes de qualidade (Graphics3D).
@@ -49,7 +53,7 @@ var _sun_tex: Texture2D
 
 
 static func exists_for(folder: String) -> bool:
-	return ResourceLoader.exists("res://assets/3d/%s/%s.json" % [folder, folder]) and ResourceLoader.exists("res://assets/3d/%s/terrain.glb" % folder)
+	return ResourceLoader.exists("res://assets/3d/%s/%s.json" % [folder, folder]) and ResourceLoader.exists("res://assets/3d/%s/%s_static.glb" % [folder, folder])
 
 
 func build(folder: String) -> bool:
@@ -61,6 +65,11 @@ func build(folder: String) -> bool:
 	layout_hash = String(data.layout_hash)
 	var r: Array = data.rect
 	rect = Rect2(r[0], r[1], r[2] - r[0], r[3] - r[1])
+	interior = data.get("interior", false)
+	tent = data.get("tent", false)
+	if interior:
+		_add_static(base + folder + "_static.glb", "Static", false)
+		return true
 	_read_heights(data.height)
 	_add_static(base + "terrain.glb", "Terrain", false)
 	_add_static(base + folder + "_static.glb", "Static", true)
@@ -119,6 +128,8 @@ func height_at(x: float, z: float) -> float:
 
 ## Quanto de sol chega a um ponto, pela sombra assada (usado sem sombra dinâmica).
 func sun_at(x: float, z: float, weight: Vector4) -> float:
+	if interior:
+		return 1.0
 	if _sun.is_empty():
 		var img := _sun_tex.get_image()
 		if img == null:
@@ -224,6 +235,8 @@ func _photo(mm: MultiMesh, slot: int, xf: Transform3D, sp: int, seed_value: int)
 
 ## Escolhe o nível de detalhe de cada árvore. Só refaz quando a câmera muda.
 func update_view(cam: Camera3D, force := false) -> void:
+	if interior:
+		return
 	var eye := cam.global_position
 	var dir := -cam.global_transform.basis.z
 	if not force and eye.distance_squared_to(_last_eye) < 0.36 and dir.dot(_last_dir) > 0.997:

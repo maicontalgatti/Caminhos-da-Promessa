@@ -1,5 +1,27 @@
 # Histórico de implementação
 
+## 2026-12-28 — Versão 3D: gestos das mãos e todos os mapas (Claude, branch `feature/3d-migration`)
+
+### Pedido
+O criador jogou o começo no 3D, aprovou e pediu todos os mapas na mesma mecânica, com animação das mãos nas interações, em terceira e primeira pessoa.
+
+### Entregue
+- Gestos (`scripts/view3d/hands3d.gd`): corda do poço, beber, colher, entregar e receber, aquecer-se, moer, amassar, ceifar, olhar ao longe.
+- Oito regiões abertas (`Open` em `tools/art3d/regions.py`), cerca de 70 peças novas (`bl_props2.py`, `bl_loose2.py`), quatro animais, Hapu e Shai.
+- Três interiores (`tools/art3d/bl_room.py`), água larga (`open_water.gdshader`), multidão, luz por estado da região, câmera que sobe sobre muro alto.
+- Fotos: `play_shot` aceita `olhos=x:z:giro[:hora]` e fecha os cartões de descoberta. Pontos de medição das regiões novas em `bench.gd`.
+
+### Problemas corrigidos
+- O Godot importa nó terminado em `_wheel` como roda de veículo: o torno do oleiro sumia. A malha chama-se `potter_table`.
+- Pórtico egípcio sem forro (via-se o céu entre a viga e a parede) e emendas abertas no muro de tijolo.
+
+### Verificado
+- Suíte 3140/3140, fluxo 31/31, validação, fábrica e sons sem erros. Fotos no Médio de todos os mapas; no Baixo, da tenda, da Galileia, do deserto e das colinas de Belém.
+- Geradores alterados não mudam as regiões antigas: serras da aldeia, da estrada, de Dotã e da serra, e o cenário de Dotã, saíram idênticos com o gerador antigo e o novo.
+
+### Não verificado
+- Regiões novas jogadas por uma pessoa; rotinas dos moradores entre as paredes 3D; Baixo nos demais mapas; 1080p e outros níveis; executável; Intel HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
 ## 2026-12-28 — Versão 3D: trilha da serra (Claude, branch `feature/3d-migration`)
 
 ### Pedido

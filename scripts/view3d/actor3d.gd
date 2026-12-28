@@ -26,9 +26,57 @@ const LOOKS := {
 	"sheep": ["4A3A2E", "D8CDB6", "C9BDA6", "8A3A2C", "000000", "4A3A2E", "2A211B", "3A2C24", "E8E2D6", "120C08", "000000", "000000"],
 	"goat": ["2A221E", "2E2622", "2E2622", "8A3A2C", "000000", "2A221E", "1E1814", "2A211C", "E8E2D6", "1A1008", "000000", "000000"],
 	"donkey": ["8A7A6A", "83756A", "D9CFC0", "7E3B2A", "000000", "3A302A", "2A231E", "B7A48A", "E8E2D6", "120C08", "000000", "000000"],
+	"hapu": ["8A5A3C", "E4DCC8", "6E5138", "D8C8A2", "B8734D", "1E1612", "8A744E", "B8734D", "E8E2D6", "1E120A", "6E3C30", "6B4A2C"],
+	"shai": ["B4835C", "D8CAA8", "B8946A", "D8C8A2", "5A3D27", "2B1D14", "6D4420", "795437", "E8E2D6", "2A1A10", "8A4A3A", "6B4A2C"],
+	"dog": ["C8A272", "CDAA78", "E0C79C", "7E3B2A", "000000", "B8946A", "4A3A2E", "2E2420", "E8E2D6", "120C08", "000000", "000000"],
+	"cattle": ["B08A62", "BC9A74", "8B5A2B", "7E3B2A", "000000", "5A4632", "4A4034", "B89A84", "E8E2D6", "120C08", "000000", "000000"],
+	"cat": ["C9A871", "CBAA74", "E2CDA2", "7E3B2A", "000000", "9C7A46", "3A2C22", "A8705E", "E8E2D6", "4A5A1C", "000000", "000000"],
+	"goose": ["C8782E", "9A8F7E", "E2DCD0", "7E3B2A", "000000", "5E554A", "B8662A", "C8782E", "E8E2D6", "120C08", "000000", "000000"],
+}
+## Bichos: não conversam por gestos, pastam e têm sombra comprida.
+const BEASTS := ["sheep", "goat", "donkey", "dog", "cattle", "cat", "goose"]
+## Quem usa o corpo de outro com roupa própria: modelo, pele, túnica, manto, pano de cabeça, faixa, cabelo
+## (as cores são as do sprite 2D, tools/art_gen). O resto vem do modelo.
+const CAST := {
+	"hadar": ["ezer", "93603F", "6D5A40", "8B5A2B", "CFC4AC", "3D2A1A", "D8D0C0"],
+	"gadi": ["hapu", "B4835C", "CFC3A6", "6E5138", "D8C8A2", "7A8B3A", "3A2618"],
+	"bf_ilan": ["oren", "A5714F", "DCCFB2", "6E5138", "E6DBC2", "6D4420", "5A3820"],
+	"bf_tova": ["keren", "AE8060", "8A6A4A", "D8CCB0", "DCD0B4", "5A3D27", "D8D0C0"],
+	"bf_tova_home": ["keren", "AE8060", "8A6A4A", "D8CCB0", "DCD0B4", "5A3D27", "D8D0C0"],
+	"bf_reaper": ["malik", "9C6843", "DED4BC", "6E5138", "CFC3AA", "A08A5E", "2B1D14"],
+	"liora": ["talia", "AE7E5C", "7A5F7A", "7A4632", "D8CBB0", "A08A5E", "2A1C14"],
+	"bn_tamir": ["ezer", "9C6843", "5E4228", "CFC7B2", "D0BF98", "3D2A1A", "5A5048"],
+	"bn_tamir_asleep": ["ezer", "9C6843", "5E4228", "CFC7B2", "D0BF98", "3D2A1A", "5A5048"],
+	"bn_shai": ["shai", "B4835C", "DDD0B2", "B8946A", "D8C8A2", "5A3D27", "2B1D14"],
+	"bn_rep_shepherd_a": ["lavi", "A5714F", "7A5634", "4A3420", "D8CCB0", "3D302A", "5A3820"],
+	"bn_rep_shepherd_b": ["shai", "93603F", "8A8A84", "D8CCB0", "D8C8A2", "3D302A", "1E1612"],
+	"bn_rep_shepherd_c": ["yaron", "B4835C", "D8CCB0", "9E5A46", "8B5A2B", "5A3D27", "8A6238"],
+	"eitan": ["oren", "93603F", "5F7F8A", "6E5138", "D0BF98", "D8CCB4", "4A4038"],
+	"dalia": ["naama", "AE7852", "9E4A3A", "5E6B45", "DED2B6", "D8CCB0", "2B1D14"],
+	"tovi": ["ari", "BE8659", "D0BF98", "6E5138", "D8C8A2", "4A8BA0", "2B1D14"],
+	"sea_tzvi": ["ezer", "A5714F", "CFC3A6", "5A3D27", "D0BF98", "795437", "DDD6C8"],
+	"sea_shira": ["adina", "B4835C", "D0BF98", "6A5038", "AE9060", "8E5E36", "2E1D12"],
+	"sea_beni": ["ari", "BE8659", "D8CCB0", "6E5138", "D8C8A2", "A08A5E", "2B1D14"],
+	"sea_dror": ["ozi", "AE7852", "7A5634", "D8CCB0", "96928C", "3D302A", "2B1D14"],
+	"sea_nava": ["keren", "9C6843", "8A96A0", "6D4420", "8C8A86", "5A3D27", "D0C8B8"],
+	"sea_meret": ["naama", "93603F", "E2DAC6", "CFC3A6", "1E1612", "3F8F8A", "1E1612"],
+	"egypt_ipi": ["hapu", "9A6440", "E2DBC8", "6E5138", "D8C8A2", "C8BCA2", "DCD5C6"],
+	"egypt_meryt": ["naama", "6E4630", "E4DECC", "CFC3A6", "1E1612", "C8B890", "1E1612"],
+	"egypt_senbi": ["hapu", "7E5034", "DBD1B8", "6E5138", "D8C8A2", "C2B48E", "1E1612"],
+	"nefer": ["adina", "7E5034", "DBD1B8", "9A7E54", "241A14", "3F7F8A", "1E1612"],
+	"teti": ["talia", "6E4630", "D6CBB2", "8B5A2B", "E2DBC8", "8B5A2B", "120C0A"],
+	"mirit": ["adina", "B4835C", "9E7A5A", "6A5038", "8A96A0", "5A3D27", "2E1D12"],
+	"noam": ["ari", "BE8659", "BCA271", "6E5138", "D8C8A2", "795437", "3A2618"],
+	"crowd_0": ["lavi", "A5714F", "C0B088", "6E5138", "8E7A5A", "795437", "2B1D14"],
+	"crowd_1": ["talia", "B4835C", "9E7A5A", "7A4632", "CFC3A6", "5A3D27", "2E1D12"],
+	"crowd_2": ["ari", "9C6843", "D8CCB0", "6E5138", "D8C8A2", "A08A5E", "2B1D14"],
+	"crowd_3": ["rafi", "906040", "6E6A60", "6E5138", "D0BF98", "3D302A", "D0C8B8"],
 }
 ## Personagem do jogo -> modelo. Quem não está aqui não tem corpo 3D próprio.
-const MODELS := {"adina": "adina", "ezer": "ezer", "yaron": "yaron", "ari": "ari", "malik": "malik", "ozi": "ozi", "rafi": "rafi", "talia": "talia", "oren": "oren", "naama": "naama", "lavi": "lavi", "keren": "keren", "hp_donkey": "donkey", "sheep": "sheep", "ram": "sheep", "goat": "goat", "donkey": "donkey"}
+const MODELS := {"adina": "adina", "ezer": "ezer", "yaron": "yaron", "ari": "ari", "malik": "malik", "ozi": "ozi", "rafi": "rafi", "talia": "talia", "oren": "oren", "naama": "naama", "lavi": "lavi", "keren": "keren", "hp_donkey": "donkey", "sheep": "sheep", "ram": "sheep", "goat": "goat", "donkey": "donkey", "bn_sheep": "sheep", "sin_goat": "goat", "egypt_donkey": "donkey", "gr_donkey": "donkey",
+	"bn_dog": "dog", "egypt_cattle": "cattle", "egypt_cat": "cat", "egypt_goose": "goose", "hapu": "hapu"}
+## O mesmo morador em outro momento da história.
+const SAME := {"sin_shira": "sea_shira", "sin_beni": "sea_beni", "sin_beni_dawn": "sea_beni", "sin_tzvi": "sea_tzvi", "sin_nava": "sea_nava"}
 const SKINS := ["C99F80", "B08564", "875E44", "5C4032"]
 const RUN_AT := 3.1
 
@@ -63,14 +111,25 @@ var _variant := 0.0
 
 
 static func model_for(character: String) -> String:
-	return String(MODELS.get(character, ""))
+	var who := String(SAME.get(character, character))
+	return String(CAST[who][0]) if CAST.has(who) else String(MODELS.get(who, ""))
 
 
-func setup(id: String, node: Node2D, region: RegionScene3D) -> void:
+## Cores do corpo de um personagem: as do modelo, com a roupa própria de quem tem.
+static func colors_for(character: String, model_id: String) -> Array:
+	var c: Array = (LOOKS.get(model_id, LOOKS.traveler) as Array).duplicate()
+	var who := String(SAME.get(character, character))
+	if CAST.has(who):
+		for i in 6:
+			c[i] = CAST[who][i + 1]
+	return c
+
+
+func setup(id: String, node: Node2D, region: RegionScene3D, character := "") -> void:
 	model = id
 	source = node
 	scene = region
-	animal = id in ["sheep", "goat", "donkey"]
+	animal = id in BEASTS
 	name = "Actor_" + id.to_pascal_case()
 	var root: Node3D = (load(DIR + id + ".glb") as PackedScene).instantiate()
 	add_child(root)
@@ -93,7 +152,7 @@ func setup(id: String, node: Node2D, region: RegionScene3D) -> void:
 		elif bn.begins_with("thigh") or bn.begins_with("upf"):
 			var leg := skeleton.get_bone_global_rest(b).origin.y
 			_stride = {"walk": leg * 1.25, "run": leg * 2.0} if animal else {"walk": (leg - 0.08) * 1.62, "run": (leg - 0.08) * 3.0}
-	_colors.assign((LOOKS.get(id, LOOKS.traveler) as Array).map(func(h: String) -> Color: return Color(h)))
+	_colors.assign(colors_for(character, id).map(func(h: String) -> Color: return Color(h)))
 	_push_colors()
 	_variant = fposmod(node.get_instance_id() * 0.6180339, 1.0) if node else 0.0
 	if animal:

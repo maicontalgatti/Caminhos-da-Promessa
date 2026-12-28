@@ -45,9 +45,14 @@ func test_layout_matches_2d() -> void:
 		var now := View3DLayout.read_map("res://scenes/maps/%s.tscn" % region)
 		check(String(data.layout_hash) == String(now.hash),
 			"cenário 3D de %s foi gerado do mapa 2D atual (senão: ver docs/3d/ARCHITECTURE_3D.md)" % region)
+		if data.get("interior", false):
+			continue
 		for k in ["hills", "trees", "bushes", "shrubs", "grass", "height"]:
 			check(data.has(k), "dados do cenário 3D de %s têm \"%s\"" % [region, k])
-	check(not View3D.available("egypt_house"), "região sem cenário 3D continua no mapa 2D")
+	for f in DirAccess.get_files_at("res://scenes/maps"):
+		if f.ends_with(".tscn"):
+			check(View3D.REGIONS.has(f.get_basename()), "o mapa %s tem cenário 3D" % f.get_basename())
+	check(not View3D.available("lugar_nenhum"), "região sem cenário 3D continua no mapa 2D")
 
 
 func test_presets() -> void:
@@ -183,7 +188,6 @@ func test_travel() -> void:
 	r.add_child(game)
 	await wait(5)
 	var view: View3D = View3D.current
-	var win := r.get_window()
 	await _go(game, "caravan_road", "from_canaan")
 	check(view.active and view.map.region_id == "caravan_road", "a estrada abre em 3D ao sair da aldeia")
 	if view.active:
@@ -209,14 +213,88 @@ func test_travel() -> void:
 		check(there.has("rafi") and there.has("talia") and there.has("oren") and there.has("sheep"), "os pastores de Dotã e o rebanho têm corpo 3D")
 		check(view._props.has("examinables:dothan_cistern") and view._warned.is_empty(), "a cisterna está lá e nada ficou sem modelo %s" % [view._warned.keys()])
 	await _go(game, "canaan_tent", "from_village")
-	check(not view.active and view.map.visible, "lugar sem cenário 3D abre em 2D")
-	check(win.content_scale_size != Graphics3D.ui_base(), "no 2D a interface volta ao tamanho dela")
+	check(view.active and view.scene.interior and not view.sky.sun.visible, "a tenda abre em 3D como interior, sem sol lá dentro")
 	await _go(game, "caravan_road", "from_dothan")
-	check(view.active, "de volta a um lugar com cenário 3D, ele volta sozinho")
+	check(view.active and not view.scene.interior and view.sky.sun.visible != Graphics3D.one_pass(), "ao sair da tenda o céu volta")
+	for region: String in ["canaan_tent", "canaan_ezer_house", "canaan_adina_house", "bethlehem_hills", "bethlehem_fields", "bethlehem_night",
+			"galilee_shore", "sea_camp", "sin_desert", "egypt_house", "egypt_granaries"]:
+		await _go(game, region, "default")
+		check(view.active and view.map.region_id == region, "%s abre em 3D" % region)
+		if view.active:
+			await _whole_map(view, region)
 	game.queue_free()
 	await wait(3)
 	GameState.new_game()
 	Graphics3D.force_headless = false
+
+
+## O que vale para qualquer mapa: tudo tem corpo, e as paredes 3D não trancam nada.
+func _whole_map(view: View3D, region: String) -> void:
+	var def := view.map.get_region()
+	var missing := {}
+	for n: Dictionary in def.get("npcs", []):
+		if Actor3D.model_for(String(n.get("character", n.get("id", "")))) == "":
+			missing[n.get("character", n.id)] = true
+	for list: String in ["examinables", "decor", "pickups"]:
+		for d: Dictionary in def.get(list, []):
+			var prop := String(d.get("prop", ""))
+			var id := String(View3D.ITEM_MESH.get(String(d.get("item", "")), "")) if list == "pickups" else String(View3D.PROP_MESH.get(prop, prop if prop in View3D.SAME_NAME else ""))
+			if (d.has("item") or prop != "") and not View3D.CROWDS.has(prop) and not view._prop_meshes.has(id):
+				missing["%s:%s" % [d.id, d.get("item", prop)]] = true
+	check(missing.is_empty() and view._warned.is_empty(), "%s: tudo tem modelo 3D %s %s" % [region, missing.keys(), view._warned.keys()])
+	for a in view.actors:
+		if a.source != view.player and a.source is NPC and absf(a.position.y - view.scene.height_at(a.position.x, a.position.z)) > 0.6:
+			check(false, "%s: %s está com os pés no chão" % [region, a.model])
+	# alcance: o que dá para tocar no 2D continua ao alcance com o fundo das casas fechado
+	var walls: Array[CollisionShape2D] = []
+	for b in view._bodies:
+		for c in (b as Node).get_children():
+			if c is CollisionShape2D:
+				walls.append(c)
+	var closed := _reach(view)
+	for w in walls:
+		w.disabled = true
+	await wait(2)
+	var open := _reach(view)
+	for w in walls:
+		w.disabled = false
+	await wait(2)
+	var lost := []
+	for s: Dictionary in view.map._spawn_defs():
+		var d: Dictionary = s.def
+		if not (d.has("x") and d.has("y")):
+			continue
+		var at := Vector2(float(d.x), float(d.y))
+		if _near(open, at) and not _near(closed, at):
+			lost.append(d.id)
+	for n: NPC in r.get_tree().get_nodes_in_group("npc"):
+		if view.map.is_ancestor_of(n) and _near(open, n.global_position) and not _near(closed, n.global_position):
+			lost.append(n.character_id)
+	check(open.size() > 60 and closed.size() > open.size() * 0.75, "%s: dá para andar pelo mapa (%d de %d pontos)" % [region, closed.size(), open.size()])
+	check(lost.is_empty(), "%s: as paredes 3D não trancam nada %s" % [region, lost])
+
+
+## Pontos (de 8 em 8 px) a que se chega andando a partir do viajante.
+func _reach(view: View3D) -> Dictionary:
+	var start := Vector2i((view.player.global_position / 8.0).round())
+	var seen := {start: true}
+	var queue: Array[Vector2i] = [start]
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_back()
+		for k: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if not seen.has(c + k) and view.map.is_position_free(Vector2(c + k) * 8.0):
+				seen[c + k] = true
+				queue.append(c + k)
+	return seen
+
+
+func _near(seen: Dictionary, at: Vector2) -> bool:
+	var c := Vector2i((at / 8.0).round())
+	for y in range(-3, 4):
+		for x in range(-3, 4):
+			if seen.has(c + Vector2i(x, y)):
+				return true
+	return false
 
 
 ## Trilha da serra: gente, objetos, subida de verdade e a ovelha que se perde.

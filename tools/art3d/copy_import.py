@@ -26,5 +26,14 @@ def main(folder):
     print(folder + ":", n, "ajustados")
 
 
+def props2():
+    """props2.glb importa como props.glb."""
+    a, b = (os.path.join(BASE, "props", n + ".glb.import") for n in ("props", "props2"))
+    if os.path.exists(b):
+        x, y = open(a, encoding="utf8").read(), open(b, encoding="utf8").read()
+        open(b, "w", encoding="utf8", newline="\n").write(y[:y.index("[params]")] + x[x.index("[params]"):])
+
+
+props2()
 for name in sys.argv[1:]:
     main(name)

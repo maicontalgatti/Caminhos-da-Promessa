@@ -95,6 +95,8 @@ class Region:
     spring = channel = None
     # camadas "Rock", "Camp" e "Green" do 2D contam na pintura do chão
     ground_layers = False
+    # montada só pelas camadas do 2D (classe Open)
+    generic = False
 
     def __init__(self, name):
         self.name = name
@@ -247,7 +249,231 @@ class Ridge(Region):
         return s
 
 
-REGIONS = {"canaan_village": Village, "caravan_road": Caravan, "dothan": Dothan, "hill_path": Ridge}
+class Nowhere:
+    """Trilha que não existe: tudo está longe dela."""
+
+    def dist(self, x, z):
+        return np.full(np.shape(x), 99.0) if np.ndim(x) else 99.0
+
+
+def noise(x, seed=0):
+    """Ondulação suave em uma dimensão, para margens e bordas."""
+    return .5 * np.sin(x * .37 + seed) + .3 * np.sin(x * .83 + seed * 2.1) + .2 * np.sin(x * 1.71 + seed * .7)
+
+
+class Open(Region):
+    """Região montada pelas camadas pintadas no 2D: caminhos, água, lavoura, rocha, pátio."""
+    generic = True
+    ground_layers = True
+    trail = Nowhere()
+    wide = None
+    # a estrada pintada nas colinas: "w", "e", os dois ou nenhum lado
+    leaves = "we"
+    # 0 = campo da Judeia, 1 = areia do deserto
+    arid = 0.0
+    # mais (ou menos) verde nas colinas
+    moist = 0.0
+    trees, shrubs, scrub, loose_rocks = 640, 900, 1.0, 46
+    # altura da água (m), profundidade, até onde ela aprofunda e largura da praia
+    level, deep, run, beach = None, 1.6, 7.0, 5.0
+    # elevações: (x, z, altura, raio x, raio z)
+    mounds = ()
+    # malha do chão de meio em meio metro onde a água é estreita
+    fine = False
+    # palmeiras ao longe: (x0, z0, x1, z1, quantas)
+    palms = ()
+
+    def __init__(self, name):
+        super().__init__(name)
+        # blocos do terreno: largura múltipla de 4 m e fundo múltiplo de 6 m
+        w, h = math.ceil((self.W + 20) / 4) * 4, math.ceil((self.H + 16) / 6) * 6
+        x, z = -((w - self.W) // 2), -((h - self.H + 4) // 2)
+        self.rect = (x, z, x + w, z + h)
+
+    def road_h(self, x, z): return np.full(np.shape(x), 99.0)
+    def road_c(self, x, z): return np.full(np.shape(x), 99.0)
+    def road_mask(self, x, z): return np.zeros(np.shape(x))
+
+    def swell(self, x, z):
+        h = np.zeros(np.shape(x))
+        for cx, cz, y, rx, rz in self.mounds:
+            h = h + y * np.exp(-((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2)
+        return h
+
+    def shore(self, x, z):
+        """Distância até a margem (m): positiva dentro da água, negativa em terra."""
+        return np.full(np.shape(x), -99.0)
+
+    def land(self, x, z):
+        """Quanto as colinas de fora valem: 0 onde a água continua."""
+        return 1.0 if self.level is None else smooth(2, 40, -self.shore(x, z))
+
+    def deck(self, x, z):
+        """Piso por cima do terreno (cais): altura, ou bem baixo onde não há."""
+        return np.full(np.shape(x), -99.0)
+
+    def sand(self, x, z):
+        return np.full(np.shape(x), float(self.arid))
+
+    def ids(self, *names):
+        return [p for p in self.props if p["id"] in names]
+
+
+class Hills(Open):
+    """Colinas de Belém: aldeia no alto ao norte, aprisco, ribeiro e afloramentos."""
+    folder = "hills"
+    rise, open, seed = (11, 25), 40, 1500
+    exits = (22, 22)
+    level, deep, run, beach = -.42, .34, .9, 3.2
+    fine = True
+    mounds = ((12, -3, 2.6, 26, 8), (48, -2, 3.4, 16, 9), (56, 29, 1.6, 6, 5), (9, 39, 1.4, 7, 5), (32, 41, 1.2, 6, 4), (39.5, 17, .5, 8, 6))
+    flat = [(29.5, 31, 7.5), (15, 14, 5.0)]
+    crossing = 21.6
+
+    def __init__(self, name):
+        super().__init__(name)
+        rows = [(z, [x for x, c in enumerate(r) if c != "."]) for z, r in enumerate(self.layout["layers"]["Water"])]
+        self.zc = np.array([z + .5 for z, r in rows if r])
+        self.xc = np.array([np.mean(r) + .5 for z, r in rows if r])
+
+    def shore(self, x, z):
+        x, z = np.asarray(x, float), np.asarray(z, float)
+        mid = np.interp(z, self.zc, self.xc) + .22 * np.sin(z * .55)
+        d = 1.0 + .22 * np.sin(z * 1.3 + 1) - np.abs(x - mid)
+        d = np.minimum(d, np.abs(z - self.crossing) - 1.5)
+        # fora do mapa o ribeiro afina e some entre as pedras
+        return np.minimum(d, .9 - np.maximum(np.maximum(1 - z, z - self.H + 1), 0) * .16)
+
+    def land(self, x, z):
+        return 1.0
+
+
+class Fields(Open):
+    """Campos de Belém na colheita: aldeia murada ao norte, cevada, restolho e a eira."""
+    folder = "fields"
+    rise, open, seed = (12, 24), 46, 1900
+    exits = (19, 21)
+    leaves = "w"
+    trees, shrubs = 560, 760
+    mounds = ((32, -4, 3.0, 60, 8), (58, 12, .7, 7, 6))
+    flat = [(56.5, 12.4, 5.0)]
+
+
+class Night(Open):
+    """Campos dos pastores: Belém sobre a rocha ao norte e o aprisco no vale."""
+    folder = "night"
+    rise, open, seed = (13, 27), 38, 2300
+    exits = (26, 24)
+    leaves = "w"
+    mounds = ((32, -2, 5.2, 70, 11), (58, 41, 1.8, 7, 5), (8, 45, 1.3, 5, 4), (46, 30, .8, 5, 4))
+    flat = [(32, 38, 6.5), (13, 34, 4.0)]
+
+
+class Shore(Open):
+    """Margem do lago da Galileia: aldeia de basalto, barcos, redes e a água até as colinas do outro lado."""
+    folder = "shore"
+    rise, open, seed = (13, 24), 34, 2700
+    exits = (12, 12)
+    level, deep, run, beach = -.40, 2.4, 11.0, 7.0
+    moist = .16
+    flat = [(29, 8, 10), (10, 8, 8), (47, 8, 8)]
+    trees, shrubs = 420, 640
+
+    def shore(self, x, z):
+        x, z = np.asarray(x, float), np.asarray(z, float)
+        far = np.maximum(np.abs(x - 32) - 40, 0)
+        line = 25.1 + .32 * noise(x, 1) - .0045 * far ** 1.7
+        return z - line
+
+    def deck(self, x, z):
+        # cais: sobe da praia e segue plano sobre a água
+        x, z = np.asarray(x, float), np.asarray(z, float)
+        on = (x > 29.9) & (x < 34.1) & (z > 22.6) & (z < 30.1)
+        return np.where(on, self.level + .52 + .0 * z - .30 * smooth(24.4, 22.6, z), -99.0)
+
+    def sand(self, x, z):
+        d = self.shore(x, z)
+        return .85 * smooth(-9.5, -5.5, d)
+
+
+class SeaCamp(Open):
+    """Acampamento à beira do mar: areia dos dois lados e a água no meio."""
+    folder = "sea"
+    rise, open, seed = (16, 34), 26, 3100
+    exits = (54, 54)
+    leaves = ""
+    arid, moist, scrub = 1.0, -.32, .25
+    level, deep, run, beach = -.45, 2.6, 9.0, 7.0
+    trees, shrubs = 0, 170
+    mounds = ((32, 69, 3.4, 50, 6), (32, -1, 3.2, 60, 6))
+    flat = [(10, 68, 4)]
+
+    def __init__(self, name):
+        super().__init__(name)
+        self.mounds += tuple((p["x"], p["y"] - .9, .85, 2.6, 1.4) for p in self.ids("dune"))
+
+    def shore(self, x, z):
+        x, z = np.asarray(x, float), np.asarray(z, float)
+        far = np.maximum(np.abs(x - 32) - 44, 0)
+        n = 18.1 + .30 * noise(x, 2) - .10 * far
+        s = 42.0 + .30 * noise(x, 5) + .16 * far
+        return np.minimum(z - n, s - z)
+
+
+class Desert(Open):
+    """Deserto de Sim: areia, rocha nua e o acampamento no vale."""
+    folder = "desert"
+    rise, open, seed = (15, 32), 40, 3500
+    exits = (27, 25)
+    leaves = "we"
+    arid, moist, scrub = 1.0, -.34, .22
+    trees, shrubs = 0, 210
+    mounds = ((28, -1, 3.0, 50, 6), (6, 42, 2.0, 8, 4), (49, 42, 2.0, 10, 4), (52, 14, 1.3, 5, 5), (5, 20, 1.2, 5, 4))
+
+    def __init__(self, name):
+        super().__init__(name)
+        self.mounds += tuple((p["x"], p["y"] - .9, .85, 2.6, 1.4) for p in self.ids("dune"))
+
+
+class Nile(Open):
+    """Vale do Nilo: planície cultivada junto ao canal e o deserto ao longe."""
+    rise, open, seed = (.6, 26), 70, 3900
+    exits = (31, 31)
+    leaves = "w"
+    moist, scrub = .34, .5
+    level, deep, run, beach = -.50, 1.5, 5.0, 2.6
+    trees, shrubs, loose_rocks = 46, 260, 8
+    bank = 37.0
+    flat = [(23, 16, 26), (50, 22, 14)]
+
+    def shore(self, x, z):
+        x, z = np.asarray(x, float), np.asarray(z, float)
+        n = self.bank + .22 * noise(x, 3)
+        s = self.bank + 19 + 1.2 * np.sin(x * .05) + .3 * noise(x, 8)
+        return np.minimum(z - n, s - z)
+
+    def land(self, x, z):
+        return smooth(60, 150, np.abs(z - self.bank - 9))
+
+    def sand(self, x, z):
+        # longe do canal acaba a terra preta e começa a areia
+        return smooth(46, 78, np.abs(z - self.bank - 9) + 5 * np.sin(np.asarray(x) * .03))
+
+
+class EgyptHouse(Nile):
+    folder = "egypt"
+    palms = ((-60, -30, 120, -3, 16), (-70, 58, 130, 84, 30), (-60, 4, -4, 34, 7), (68, 4, 120, 34, 7))
+
+
+class Granaries(Nile):
+    folder = "granaries"
+    seed = 4300
+    palms = ((-60, -34, 120, -3, 18), (-70, 58, 130, 84, 28), (-60, 4, -4, 34, 6), (64, 4, 120, 34, 7))
+
+
+REGIONS = {"canaan_village": Village, "caravan_road": Caravan, "dothan": Dothan, "hill_path": Ridge,
+           "bethlehem_hills": Hills, "bethlehem_fields": Fields, "bethlehem_night": Night, "galilee_shore": Shore,
+           "sea_camp": SeaCamp, "sin_desert": Desert, "egypt_house": EgyptHouse, "egypt_granaries": Granaries}
 
 
 def chosen(argv=None):

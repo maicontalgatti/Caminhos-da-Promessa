@@ -74,6 +74,35 @@ Dotã foi medida na mesma sessão, como referência. Uma rodada, 1 s por ponto; 
 
 A serra custa o mesmo que Dotã, dentro do ruído.
 
+### Belém, Galileia, mar, deserto, Egito e interiores (mesmo computador da serra, 2026-12-28)
+Uma rodada, 1280×720, quatro ou cinco pontos por região (dois no interior), 1 s por ponto. Com outros programas abertos: diferença entre níveis da mesma região é ruído.
+
+| Região | Nível | FPS | ms | Pior 1% (ms) | Desenhos | Triângulos (+ sombra) |
+|---|---|---|---|---|---|---|
+| Colinas de Belém | Baixo | 261,0 | 3,83 | 10,89 | 103 | 133 mil |
+|  | Médio | 169,8 | 5,89 | 13,36 | 145 | 152 mil (+78 mil) |
+| Campos de Boaz | Baixo | 161,0 | 6,21 | 13,5 | 80 | 138 mil |
+|  | Médio | 178,7 | 5,59 | 11,36 | 125 | 154 mil (+88 mil) |
+| Campos de Belém (pastores) | Baixo | 148,1 | 6,75 | 18,15 | 58 | 99 mil |
+|  | Médio | 192,7 | 5,19 | 14,39 | 109 | 113 mil (+77 mil) |
+| Margem da Galileia | Baixo | 229,4 | 4,36 | 14,94 | 56 | 72 mil |
+|  | Médio | 142,3 | 7,03 | 24,82 | 83 | 82 mil (+56 mil) |
+| Acampamento junto ao mar | Baixo | 256,7 | 3,89 | 7,73 | 83 | 227 mil |
+|  | Médio | 206,3 | 4,85 | 11,47 | 121 | 236 mil (+188 mil) |
+| Deserto de Sim | Baixo | 154,0 | 6,49 | 19,23 | 94 | 230 mil |
+|  | Médio | 211,7 | 4,72 | 13,11 | 123 | 240 mil (+110 mil) |
+| Casa egípcia | Baixo | 169,1 | 5,91 | 12,75 | 75 | 105 mil |
+|  | Médio | 143,5 | 6,97 | 15,5 | 95 | 112 mil (+72 mil) |
+| Celeiros do Egito | Baixo | 178,1 | 5,61 | 12,32 | 59 | 72 mil |
+|  | Médio | 173,9 | 5,75 | 13,95 | 90 | 71 mil (+64 mil) |
+| Casa de Ezer (interior) | Baixo | 278,6 | 3,59 | 9,3 | 6 | 29 mil |
+|  | Médio | 242,3 | 4,13 | 9,74 | 6 | 29 mil |
+| Aldeia (referência) | Baixo | 186,1 | 5,37 | 11,96 | 76 | 142 mil |
+|  | Médio | 180,2 | 5,55 | 12,15 | 128 | 156 mil (+117 mil) |
+
+- Todas abaixo de 150 desenhos. As mais pesadas em triângulos são o acampamento do mar (até 30 pessoas e animais) e o deserto; com 18 ou mais em cena, só quem está a menos de 15 m faz sombra dinâmica.
+- Não medido: 1080p, Mínimo, Alto e Ultra nestas regiões, e qualquer uma delas nas máquinas-alvo.
+
 ### NVIDIA MX230, 1920×1080 (só depois)
 | Nível | FPS | ms | Pior 1% (ms) | Desenhos |
 |---|---|---|---|---|

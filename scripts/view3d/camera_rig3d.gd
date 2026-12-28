@@ -8,6 +8,7 @@ extends Camera3D
 
 signal mode_changed(first: bool)
 
+const MAX_OVER := 1.15
 const PITCH := Vector2(8.0, 62.0)
 const DIST := Vector2(2.6, 13.0)
 const DEFAULT_PITCH := 27.0
@@ -25,6 +26,9 @@ var yaw := 0.0
 var scene: RegionScene3D
 ## Caixas que tapam a visão: casas, tenda e bancas.
 var blockers: Array[AABB] = []
+## Muros finos mais altos que uma pessoa: a câmera sobe para olhar por cima deles.
+var low_walls: Array[AABB] = []
+var _lift := 0.0
 var enabled := true
 ## Ferramentas de foto e testes não podem prender o mouse de quem está no computador.
 static var allow_capture := true
@@ -90,6 +94,7 @@ func _ready() -> void:
 
 
 func snap_to(p: Vector3) -> void:
+	_lift = 0.0
 	_focus = p + Vector3(0, HEAD, 0)
 	_lead = Vector3.ZERO
 	_clear = 1.0
@@ -248,6 +253,8 @@ func _apply(player: Vector3) -> void:
 	var f := _focus.lerp(_mid, t)
 	# conversa: o quadro sobe um pouco para o texto não cobrir os rostos
 	f.y -= 0.34 * t
+	_lift = lerpf(_lift, _over_walls(f, y, p, d), 0.10)
+	p += _lift
 	var dir := Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))
 	var free := _free_distance(f, dir, d)
 	# encurta na hora, volta devagar
@@ -284,6 +291,26 @@ func _blend_first(player: Vector3, talk: float) -> void:
 	global_transform = Transform3D(global_transform.basis.slerp(b, k), global_position.lerp(eye, k))
 	fov = lerpf(FOV_THIRD, FOV_FIRST, k)
 	near = 0.07
+
+
+## Quanto a câmera precisa subir (radianos) para nenhum muro ficar entre ela e o viajante.
+func _over_walls(from: Vector3, y: float, p: float, d: float) -> float:
+	if low_walls.is_empty() or _fp > 0.99:
+		return 0.0
+	var up := 0.0
+	from.y -= 0.7   # a cintura também tem de aparecer, não só a cabeça
+	while p + up < MAX_OVER:
+		var a := p + up
+		var to := from + Vector3(sin(y) * cos(a), sin(a), cos(y) * cos(a)) * d
+		var hit := false
+		for b in low_walls:
+			if b.intersects_segment(from, to) != null:
+				hit = true
+				break
+		if not hit:
+			return up
+		up += 0.07
+	return up
 
 
 func _free_distance(from: Vector3, dir: Vector3, d: float) -> float:

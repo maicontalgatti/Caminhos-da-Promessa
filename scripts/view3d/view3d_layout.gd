@@ -5,7 +5,8 @@ extends RefCounted
 ## mapa atual. 16 px do mapa 2D = 1 m.
 
 const PX := 16.0
-const LAYERS := ["DryGrass", "Plaza", "Paths", "Decor", "Rock", "Camp", "Green"]
+const LAYERS := ["DryGrass", "Plaza", "Paths", "Decor", "Rock", "Camp", "Green",
+	"Water", "Village", "Soil", "Barley", "Stubble", "Threshing", "Fold", "Jetty", "Floors"]
 
 
 ## Dados do mapa sem instanciar autoloads nem física.

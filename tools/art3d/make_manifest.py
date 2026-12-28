@@ -14,9 +14,13 @@ A3D = os.path.join(ROOT, "assets", "3d")
 KIND = {"texture": "Texturas", "model": "Modelos (fotografados ou medidos para gerar a vegetação)", "hdri": "Céus"}
 MADE_BY = {
     "nature": "`tools/art3d/bl_plants.py`", "people": "`tools/art3d/bl_people.py`", "props": "`tools/art3d/bl_loose.py`",
-    "textures": "`tools/art3d/make_textures.py`", "village": "`tools/art3d/bl_region.py`", "road": "`tools/art3d/bl_region.py`", "dothan": "`tools/art3d/bl_region.py`", "ridge": "`tools/art3d/bl_region.py`",
+    "textures": "`tools/art3d/make_textures.py`",
+    **{r: "`tools/art3d/bl_region.py`" for r in ("village", "road", "dothan", "ridge", "hills", "fields", "night", "shore", "sea", "desert", "egypt", "granaries")},
+    **{r: "`tools/art3d/bl_room.py`" for r in ("tent_in", "ezer_in", "adina_in")},
 }
 SPECIAL = {
+    "props2.glb": "`tools/art3d/bl_loose2.py`",
+    **{k + ".glb": "`tools/art3d/bl_animals.py`" for k in ("dog", "cattle", "cat", "goose")},
     "donkey.glb": "`tools/art3d/bl_animals.py`", "goat.glb": "`tools/art3d/bl_animals.py`", "sheep.glb": "`tools/art3d/bl_animals.py`",
     "hills.png": "`tools/art3d/make_hills.py`", "hills_n.png": "`tools/art3d/make_hills.py`", "hills_sun.png": "`tools/art3d/make_hills.py`",
 }

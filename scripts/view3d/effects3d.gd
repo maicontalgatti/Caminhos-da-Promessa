@@ -175,8 +175,16 @@ static func _butterfly_mesh() -> ArrayMesh:
 	return _build(tris)
 
 
-func add_fire(at: Vector3) -> void:
-	fires.append({"at": at})
+## `steady` = acesa também de dia (lareira de casa): clarão constante, sem depender da noite.
+func add_fire(at: Vector3, steady := false) -> void:
+	fires.append({"at": at, "steady": steady})
+
+
+func remove_fire(at: Vector3) -> void:
+	fires = fires.filter(func(f: Dictionary) -> bool: return not (f.at as Vector3).is_equal_approx(at))
+	if fires.size() < 2:
+		for i in range(fires.size(), 2):
+			RenderingServer.global_shader_parameter_set("v3_fire%d" % i, Vector4.ZERO)
 
 
 func add_oven(at: Vector3) -> void:
@@ -222,8 +230,9 @@ func _update_fires(night: float, wind: float, weather: String) -> void:
 	var wet := weather == "rain"
 	for f in fires:
 		var at: Vector3 = f.at
-		var lit := clampf(0.35 + night, 0.0, 1.0) * (0.55 if wet else 1.0)
-		var glow := night * (1.9 + 0.35 * sin(_time * 9.0) + 0.25 * sin(_time * 23.0 + 1.0)) if night > 0.15 else 0.0
+		var dark := maxf(night, 0.8 if f.get("steady", false) else 0.0)
+		var lit := clampf(0.35 + dark, 0.0, 1.0) * (0.55 if wet else 1.0)
+		var glow := dark * (1.9 + 0.35 * sin(_time * 9.0) + 0.25 * sin(_time * 23.0 + 1.0)) if dark > 0.15 else 0.0
 		if n_fire < 2:
 			# os materiais somam o clarão das duas primeiras fogueiras: nenhuma luz dinâmica a mais
 			RenderingServer.global_shader_parameter_set("v3_fire%d" % n_fire, Vector4(at.x, at.y + 0.75, at.z, glow))
@@ -327,8 +336,12 @@ func _update_blobs(actors: Array[Actor3D], shadows_on: bool) -> void:
 		if n >= _blobs.instance_count or not a.visible:
 			continue
 		var s := Vector3(0.62, 1.0, 1.25) if a.animal else Vector3(0.72, 1.0, 0.72)
-		if a.model == "donkey":
+		if a.model == "donkey" or a.model == "cattle":
 			s = Vector3(0.95, 1.0, 2.0)
+		elif a.model == "dog":
+			s = Vector3(0.40, 1.0, 0.85)
+		elif a.model == "cat" or a.model == "goose":
+			s = Vector3(0.28, 1.0, 0.45)
 		elif a.model == "ari":
 			s *= 0.72
 		s *= 1.0 if shadows_on else 1.25

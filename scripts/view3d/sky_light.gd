@@ -22,6 +22,9 @@ const WEATHER := {
 	"rain": [0.22, 0.92, 2.6, 0.94, 0.55, 1.0], "dust": [0.55, 0.95, 8.0, 0.85, 1.0, 0.0],
 }
 
+## Dentro de casa: sem sol nem neblina, só a claridade assada da porta, das janelas e o fogo.
+var interior := false
+var tent := false
 var sun := DirectionalLight3D.new()
 var env := Environment.new()
 var sky_mat := ShaderMaterial.new()
@@ -99,6 +102,9 @@ func update_sky(progress: float, weather: String, delta: float, instant := false
 		return
 	_dirty = false
 	_progress = progress
+	if interior:
+		_apply_interior()
+		return
 	var b := blend_at(progress)
 	_apply(b[0], b[1], b[2])
 
@@ -153,9 +159,35 @@ func _apply(pa: String, pb: String, t: float) -> void:
 	sky_mat.set_shader_parameter("energy", 1.0)
 
 
+func _apply_interior() -> void:
+	sun.visible = false
+	sun_energy = 0.0
+	night_amount = 0.0
+	phase_weight = Vector4(0, 1, 0, 0)
+	_global("v3_phase", phase_weight)
+	_global("v3_sun", Vector4(0, 0, 0, 1))
+	_global("v3_sun_dir", Vector4(0, 1, 0, 0))
+	var k := 0.85 if tent else 1.0
+	_global("v3_amb_sky", Vector4(1.02, 0.96, 0.86, 1.0) * k)
+	_global("v3_amb_ground", Vector4(0.56, 0.47, 0.37, 1.0) * k)
+	_global("v3_wind", Vector4(1, 0, 0, 0))
+	_global("v3_fog", Vector4(0.01, 0.008, 0.006, 0))
+	_global("v3_haze", Vector4(0.01, 0.008, 0.006, 0))
+	for p in ["sky_a", "sky_b"]:
+		sky_mat.set_shader_parameter(p, _texs.night)
+	sky_mat.set_shader_parameter("blend", 0.0)
+	sky_mat.set_shader_parameter("veil", Color(0.055, 0.045, 0.037, 1.0))
+	sky_mat.set_shader_parameter("energy", 1.0)
+
+
+## Há sombra dinâmica nesta cena?
+func casts() -> bool:
+	return sun.shadow_enabled and not interior
+
+
 ## Caminho de uma passada (níveis Mínimo e Baixo): sem a luz do motor, só o sol assado.
 func set_one_pass(on: bool) -> void:
-	sun.visible = not on
+	sun.visible = not on and not interior
 
 
 ## Gradação leve (contraste e um brilho curto no céu e nas chamas): só nos níveis altos.

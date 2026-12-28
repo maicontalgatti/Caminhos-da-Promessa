@@ -178,6 +178,8 @@ def main():
     # perto do mapa o terreno é o do jogo; a erosão entra aos poucos
     fade = smooth(1.5, 14, d)
     h = h * fade
+    if R.generic:
+        h = h * R.land(x, z)
     gz, gx = np.gradient(h, CELL)
     slope = np.hypot(gx, gz)
     flow_s = np.log1p(blur(flow, 1))
@@ -194,7 +196,7 @@ def main():
     hh, sl, gu, cu, dd = up(h), up(slope), up(gully), up(curv), up(d)
     n1, n2, n3 = fbm(X, Z, .021, 81, 5), fbm(X, Z, .09, 82, 5), fbm(X, Z, .33, 83, 4)
     north = np.clip(up(-gz) * -1.2, -1, 1)  # encosta voltada ao norte: mais fresca e verde
-    moist = np.clip(.53 + .34 * n1 + .45 * gu + .22 * north - .25 * smooth(.25, .7, sl) + .12 * n2, 0, 1)
+    moist = np.clip(.53 + .34 * n1 + .45 * gu + .22 * north - .25 * smooth(.25, .7, sl) + .12 * n2 + (R.moist if R.generic else 0), 0, 1)
     soil = np.array([126, 104, 80], np.float32) / 255
     pale = np.array([146, 127, 101], np.float32) / 255
     dry = np.array([131, 117, 78], np.float32) / 255
@@ -205,6 +207,18 @@ def main():
     col = soil + (pale - soil) * t(.5 + n2 * .8 + smooth(.1, .5, -n1) * .3)
     col = col + (dry - col) * t(smooth(.18, .55, moist + n3 * .22) * .88)
     col = col + (green - col) * t(smooth(.46, .82, moist + n3 * .25) * .85)
+    if R.generic:
+        # areia do deserto (e das praias), com a rocha avermelhada das serras secas
+        sd = np.clip(R.sand(X, Z) + n2 * .25 * (R.sand(X, Z) * (1 - R.sand(X, Z)) * 4), 0, 1)
+        dune = np.array([186, 154, 112], np.float32) / 255 + (np.array([160, 128, 92], np.float32) - [186, 154, 112]) / 255 * t(.5 + n1 * .9 + n3 * .3)
+        col = col + (dune - col) * t(sd * (1 - .35 * smooth(.5, .8, moist)))
+        rock = rock + (np.array([168, 134, 102], np.float32) / 255 - rock) * np.mean(sd > .5)
+        lichen = lichen + (np.array([126, 98, 76], np.float32) / 255 - lichen) * np.mean(sd > .5)
+        if R.folder in ("egypt", "granaries"):
+            # talhões de lavoura na terra preta
+            plot = np.sin(X * .11 + np.floor(Z / 17) * 2.3) * np.sin(np.floor(Z / 17) * 1.9 + np.floor(X / 28) * 2.7)
+            crop = np.array([88, 104, 50], np.float32) / 255 + (np.array([134, 118, 66], np.float32) - [88, 104, 50]) / 255 * t(.5 + plot * .9)
+            col = col + (crop - col) * t((1 - sd) * .75 * smooth(1.0, .82, np.abs(((Z / 17) % 1) * 2 - 1)))
     # pedregal fotografado (dois tamanhos, giros diferentes): grão natural sem repetição visível
     tx = tile("aerial_rocks_01", 21, X, Z, .5) * .55 + tile("grass_path_2", 13, X, Z, 1.9) * .45
     col = col * (1 + (tx - 1) * .75)
@@ -227,6 +241,8 @@ def main():
     # a estrada continua pelo vale, com beira de cascalho e sulcos
     rd = np.abs(Z - up(road) + n2 * .5)
     on = smooth(1.75, .9, rd + n3 * .7) * smooth(2, 8, (np.abs(X - CX) if R.east else CX - X) - (CX + 4))
+    if R.generic:
+        on = on * (((X < CX) & ("w" in R.leaves)) | ((X > CX) & ("e" in R.leaves)))
     col = col + (np.array([139, 119, 95], np.float32) / 255 * (1 + (tx - 1) * .5) - col) * on[..., None] * .85
     col *= 1 - .16 * (np.exp(-((rd - .65) / .22) ** 2) * on)[..., None]
     if R.trail_x is not None:
@@ -240,7 +256,7 @@ def main():
     shade, bush = Image.new("L", (M, M), 0), Image.new("L", (M, M), 0)
     ds, db = ImageDraw.Draw(shade), ImageDraw.Draw(bush)
     px = rng.integers(3, M - 3, (230000, 2))
-    keep = rng.uniform(0, 1, len(px)) < np.clip((moist + under * .5 - .34) * 1.25, 0, .85)[px[:, 1], px[:, 0]] * smooth(9, 26, dd)[px[:, 1], px[:, 0]] * (1 - out * .8)[px[:, 1], px[:, 0]] * (1 - on)[px[:, 1], px[:, 0]]
+    keep = rng.uniform(0, 1, len(px)) < np.clip((moist + under * .5 - .34) * 1.25, 0, .85)[px[:, 1], px[:, 0]] * smooth(9, 26, dd)[px[:, 1], px[:, 0]] * (1 - out * .8)[px[:, 1], px[:, 0]] * (1 - on)[px[:, 1], px[:, 0]] * (R.scrub if R.generic else 1)
     for (i, j), r, tone in zip(px[keep], rng.gamma(3.0, .62, keep.sum()), rng.integers(120, 255, keep.sum())):
         r = min(float(r), 5.5) + .7
         ds.ellipse([i - r + .6, j - r * .7 + 1.1, i + r + 1.2, j + r + 1.6], fill=200)
