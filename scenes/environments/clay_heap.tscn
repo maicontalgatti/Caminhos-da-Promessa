@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/clay_heap.png" id="1_3t63c"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ys831"]
+size = Vector2(16, 4)
+
+[node name="ClayHeap" type="StaticBody2D" unique_id=1472701934]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=70062887]
+texture = ExtResource("1_3t63c")
+centered = false
+offset = Vector2(-10, -10)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1011400374]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_ys831")

@@ -1,0 +1,188 @@
+{
+	"regions": [
+		{
+			"id": "sin_desert",
+			"display_name": "Deserto de Sim",
+			"area_label": "Entre Elim e o Sinai",
+			"subtitle": "Época do Êxodo (data e rota debatidas)",
+			"biome": "desert",
+			"map_scene": "res://scenes/maps/sin_desert.tscn",
+			"classification": "plausible_fiction",
+			"notes": "Acampamento fictício no deserto de Sim, que Êxodo 16:1 situa entre Elim e o Sinai; o lugar exato é debatido. As famílias são as mesmas criadas para o acampamento junto ao mar. O maná aparece como o texto o descreve, uma coisa pequena e redonda sobre o chão (16:14), sem brilho e sem virar item do jogador.",
+			"related_stories": ["exod_016_manna", "exod_014_red_sea"],
+			"context": {
+				"place_id": "sin_desert",
+				"era_id": "exodus",
+				"references": ["Exod 16:1-3"],
+				"theme": "Pão de cada dia no deserto",
+				"discoveries_on_enter": ["desert_of_sin"]
+			},
+			"surface_layers": [["Rock", "stone"], ["Ground", "sand"]],
+			"weather": [{"if": {"quest_active": "manna_morning"}, "state": "clear"}],
+			"entries": {
+				"default": {"x": 36, "y": 440, "facing": "right"},
+				"arrival": {"x": 36, "y": 440, "facing": "right"},
+				"by_fire": {"x": 470, "y": 498, "facing": "left"}
+			},
+			"exits": [],
+			"areas": [
+				{"id": "sin_open_ground", "rect": [260, 210, 380, 110], "label": "Chão aberto, fora do acampamento"},
+				{"id": "sin_fire_area", "rect": [400, 440, 110, 80], "label": "Fogo do acampamento"}
+			],
+			"npcs": [
+				{"id": "sin_shira", "character": "sin_shira", "x": 250, "y": 446, "schedule": {"evening": {"at": [424, 452], "do": "idle", "face": "down"}, "night": {"at": [424, 452], "do": "idle", "face": "down"}}},
+				{"id": "sin_beni", "character": "sin_beni", "x": 292, "y": 470, "visible_if": {"not_flag": "sin_manna_morning"}},
+				{"id": "sin_beni_dawn", "character": "sin_beni_dawn", "x": 430, "y": 300, "visible_if": {"flag": "sin_manna_morning"}},
+				{"id": "sin_tzvi", "character": "sin_tzvi", "x": 412, "y": 490},
+				{"id": "sin_nava", "character": "sin_nava", "x": 560, "y": 414, "schedule": {"evening": {"at": [478, 462], "do": "idle", "face": "left"}, "night": {"at": [478, 462], "do": "idle", "face": "left"}}},
+				{"id": "sin_goat", "character": "sin_goat", "x": 680, "y": 470}
+			],
+			"examinables": [
+				{"id": "sin_fire", "x": 448, "y": 476, "dialogue": "sin_fire", "prompt": "Sentar junto ao fogo", "radius": 18},
+				{
+					"id": "sin_ground",
+					"x": 448,
+					"y": 252,
+					"prop": "manna_patch",
+					"dialogue": "sin_ground",
+					"prompt": "Olhar o chão",
+					"radius": 20,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{"id": "sin_vessels", "x": 206, "y": 452, "prop": "omer_vessels", "dialogue": "sin_vessels", "prompt": "Examinar as vasilhas"},
+				{"id": "sin_horizon", "x": 470, "y": 92, "dialogue": "sin_horizon", "prompt": "Olhar o horizonte", "radius": 24},
+				{"id": "sin_skins", "x": 600, "y": 426, "dialogue": "sin_skins", "prompt": "Beber dos odres", "radius": 16},
+				{"id": "sin_awning", "x": 780, "y": 526, "dialogue": "sin_awning", "prompt": "Examinar a cobertura", "radius": 20}
+			],
+			"decor": [
+				{
+					"id": "sin_manna_1",
+					"prop": "manna_patch",
+					"x": 380,
+					"y": 262,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_2",
+					"prop": "manna_patch",
+					"x": 520,
+					"y": 268,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_3",
+					"prop": "manna_patch",
+					"x": 300,
+					"y": 250,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_4",
+					"prop": "manna_patch",
+					"x": 600,
+					"y": 250,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_5",
+					"prop": "manna_patch",
+					"x": 340,
+					"y": 300,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_6",
+					"prop": "manna_patch",
+					"x": 560,
+					"y": 310,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_7",
+					"prop": "manna_patch",
+					"x": 660,
+					"y": 300,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_8",
+					"prop": "manna_patch",
+					"x": 240,
+					"y": 300,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_9",
+					"prop": "manna_patch",
+					"x": 420,
+					"y": 330,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_10",
+					"prop": "manna_patch",
+					"x": 490,
+					"y": 220,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_11",
+					"prop": "manna_patch",
+					"x": 700,
+					"y": 240,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_12",
+					"prop": "manna_patch",
+					"x": 200,
+					"y": 260,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_13",
+					"prop": "manna_patch",
+					"x": 140,
+					"y": 380,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_14",
+					"prop": "manna_patch",
+					"x": 780,
+					"y": 400,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_15",
+					"prop": "manna_patch",
+					"x": 400,
+					"y": 560,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_16",
+					"prop": "manna_patch",
+					"x": 540,
+					"y": 500,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				},
+				{
+					"id": "sin_manna_17",
+					"prop": "manna_patch",
+					"x": 300,
+					"y": 520,
+					"visible_if": {"all": [{"flag": "sin_manna_morning"}, {"not_flag": "sin_manna_melted"}]}
+				}
+			],
+			"pickups": [
+				{"id": "sin_brush_1", "item": "brushwood", "x": 130, "y": 300, "renewable": true},
+				{"id": "sin_brush_2", "item": "brushwood", "x": 760, "y": 300, "renewable": true},
+				{"id": "sin_brush_3", "item": "brushwood", "x": 540, "y": 180, "renewable": true},
+				{"id": "sin_brush_4", "item": "brushwood", "x": 300, "y": 170, "renewable": true},
+				{"id": "sin_rope_1", "item": "rope", "x": 850, "y": 470, "visible_if": {"quest_active": "sin_shade"}},
+				{"id": "sin_rope_2", "item": "rope", "x": 700, "y": 600, "visible_if": {"quest_active": "sin_shade"}}
+			]
+		}
+	]
+}

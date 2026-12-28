@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/mooring_stone.png" id="1_5tcu0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g7uuy"]
+size = Vector2(10, 4)
+
+[node name="MooringStone" type="StaticBody2D" unique_id=1975502034]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=545473936]
+texture = ExtResource("1_5tcu0")
+centered = false
+offset = Vector2(-7, -11)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1939922481]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_g7uuy")

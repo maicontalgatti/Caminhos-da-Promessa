@@ -1,0 +1,95 @@
+{
+	"regions": [
+		{
+			"id": "bethlehem_hills",
+			"display_name": "Colinas de Belém",
+			"area_label": "Judá, perto de Belém",
+			"subtitle": "Nos dias de Samuel e Saul (datação aproximada)",
+			"biome": "judah_hills",
+			"map_scene": "res://scenes/maps/bethlehem_hills.tscn",
+			"classification": "plausible_fiction",
+			"notes": "Pastos fictícios nas colinas ao redor de Belém. 1 Samuel 16:11 diz que Davi apascentava as ovelhas quando Samuel veio à casa de Jessé, e 17:20 fala de um guarda com quem ele deixou o rebanho; o texto não nomeia o guarda nem descreve o lugar. Hadar, Gadi, o aprisco e o riacho são criações do jogo.",
+			"related_stories": ["1sam_016_david"],
+			"context": {
+				"place_id": "bethlehem",
+				"era_id": "united_monarchy",
+				"references": ["1Sam 16:11", "1Sam 17:15"],
+				"theme": "O trabalho de quem guarda o rebanho",
+				"discoveries_on_enter": ["bethlehem_of_jesse"]
+			},
+			"surface_layers": [["Paths", "dirt"], ["Fold", "dirt"], ["Village", "dirt"], ["Rock", "stone"], ["Green", "grass"], ["DryGrass", "grass"], ["Ground", "grass"]],
+			"entries": {
+				"default": {"x": 24, "y": 352, "facing": "right"},
+				"from_scripture_map": {"x": 24, "y": 352, "facing": "right"},
+				"by_fold": {"x": 340, "y": 440, "facing": "right"}
+			},
+			"exits": [],
+			"areas": [
+				{"id": "bh_fold", "rect": [368, 448, 176, 96], "label": "Aprisco"},
+				{"id": "bh_stream_ford", "rect": [660, 316, 90, 60], "label": "Vau do riacho"},
+				{"id": "bh_far_hill", "rect": [540, 190, 100, 100], "label": "Pasto do alto"}
+			],
+			"npcs": [{"id": "hadar", "character": "hadar", "x": 332, "y": 404, "schedule": {"night": {"at": [296, 484], "do": "idle", "face": "right"}}}, {"id": "gadi", "character": "gadi", "x": 500, "y": 404, "schedule": {"evening": {"at": [346, 482], "do": "idle", "face": "left"}, "night": {"at": [346, 482], "do": "idle", "face": "left"}, "rain": {"at": [280, 440], "do": "idle", "face": "down"}}}],
+			"examinables": [
+				{
+					"id": "bh_hill_view",
+					"x": 560,
+					"y": 308,
+					"prop": "lookout_rock",
+					"dialogue": "bh_hill_view",
+					"prompt": "Olhar o pasto do alto",
+					"radius": 24,
+					"prompt_y": -32
+				},
+				{
+					"id": "bh_tracks",
+					"x": 640,
+					"y": 420,
+					"prop": "beast_tracks",
+					"dialogue": "bh_tracks",
+					"prompt": "Examinar as marcas no chão",
+					"visible_if": {"quest_started": "david_keeper"}
+				},
+				{
+					"id": "bh_gap",
+					"x": 580,
+					"y": 500,
+					"prop": "brush_gap",
+					"dialogue": "bh_gap",
+					"prompt": "Examinar a falha na cerca",
+					"visible_if": {"not_flag": "bh_protected"}
+				},
+				{"id": "bh_fire", "x": 316, "y": 468, "dialogue": "bh_fire", "prompt": "Sentar junto ao fogo", "radius": 18},
+				{"id": "bh_stream", "x": 672, "y": 392, "prop": "sling_stones", "dialogue": "bh_stream", "prompt": "Examinar as pedras do riacho"},
+				{"id": "bh_cairn", "x": 206, "y": 328, "prop": "cairn", "dialogue": "bh_cairn", "prompt": "Examinar o marco de pedras", "prompt_y": -28},
+				{"id": "bh_cave", "x": 780, "y": 156, "dialogue": "bh_cave", "prompt": "Examinar a gruta", "radius": 24},
+				{"id": "bh_wall", "x": 176, "y": 104, "dialogue": "bh_wall", "prompt": "Olhar para a cidade", "radius": 20}
+			],
+			"decor": [
+				{"id": "bh_thorns_new", "prop": "thorn_bush", "x": 580, "y": 504, "visible_if": {"choice": "bh_guard", "option": "thorns"}},
+				{"id": "bh_big_fire", "prop": "firepit_out", "x": 590, "y": 560, "visible_if": {"choice": "bh_guard", "option": "fire"}}
+			],
+			"pickups": [
+				{"id": "bh_thorn_1", "item": "thorn_bundle", "x": 130, "y": 440, "renewable": true},
+				{"id": "bh_thorn_2", "item": "thorn_bundle", "x": 630, "y": 560, "renewable": true},
+				{"id": "bh_thorn_3", "item": "thorn_bundle", "x": 860, "y": 470, "renewable": true},
+				{"id": "bh_wood_1", "item": "dry_wood", "x": 250, "y": 250, "renewable": true},
+				{"id": "bh_wood_2", "item": "dry_wood", "x": 480, "y": 230, "renewable": true},
+				{"id": "bh_wood_3", "item": "dry_wood", "x": 820, "y": 560, "renewable": true},
+				{"id": "bh_wool_1", "item": "wool_tuft", "x": 400, "y": 300, "renewable": true},
+				{"id": "bh_herbs_1", "item": "wild_herbs", "x": 90, "y": 560, "renewable": true}
+			],
+			"herds": [
+				{
+					"id": "bh_flock",
+					"spots": [[170, 296], [420, 250], [610, 240], [630, 470], [300, 590]],
+					"fold": [372, 452, 168, 92],
+					"if": {"quest_started": "david_keeper"},
+					"stay_if": {"quest_started": "david_keeper"},
+					"character": "sheep",
+					"done": "Cinco ovelhas no aprisco. Hadar conta de novo, por via das dúvidas."
+				}
+			]
+		}
+	]
+}

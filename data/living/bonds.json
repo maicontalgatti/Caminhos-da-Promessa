@@ -1,0 +1,118 @@
+{
+	"_comment": "Laços com moradores fictícios (scripts/world/bonds.gd). Cada momento vale quando a condição é verdadeira; aparece no diário e pode ser usado como condição {\"bond\": id, \"count\": n}. Sem pontos nem recompensas.",
+	"bonds": [
+		{
+			"id": "adina",
+			"moments": [
+				{
+					"if": {"any": [{"choice": "wells_heard_local_dispute", "option": "adina"}, {"quest_completed": "canaan_wells"}]},
+					"text": "Você ouviu o lado dela na disputa do poço."
+				},
+				{"if": {"quest_completed": "canaan_wells"}, "text": "As ovelhas beberam no bebedouro que você ajudou a encher."},
+				{"if": {"choice": "wells_reward", "option": "declined"}, "text": "Ela ofereceu queijo, e você deixou para quem precisasse mais."},
+				{"if": {"choice": "wells_reward", "option": "accepted"}, "text": "Ela dividiu com você o queijo do rebanho."},
+				{"if": {"quest_completed": "adina_loom"}, "text": "O pano da irmã dela tem um nó seu na ponta."}
+			]
+		},
+		{
+			"id": "ezer",
+			"moments": [
+				{"if": {"quest_completed": "canaan_wells"}, "text": "Ele confiou a você um cântaro que ainda secava ao sol."},
+				{"if": {"event": "craft_finished", "id": "pottery_wheel"}, "text": "Você sentou na roda dele e não desistiu na primeira."},
+				{"if": {"quest_completed": "ezer_hands"}, "text": "Há uma tigela com a sua marca numa casa nova."}
+			]
+		},
+		{
+			"id": "ari",
+			"moments": [
+				{"if": {"choice": "wells_ari_turns", "option": "asked"}, "text": "Você perguntou o que ele achava, e ninguém costuma perguntar."},
+				{"if": {"quest_completed": "ari_pebble"}, "text": "A pedra mais lisa dele está no alto da serra, porque você levou."}
+			]
+		},
+		{"id": "yaron", "moments": [{"if": {"quest_completed": "canaan_wells"}, "text": "Ele contou a história do poço, e você ficou até o fim."}]},
+		{
+			"id": "malik",
+			"moments": [
+				{"if": {"quest_completed": "road_supplies"}, "text": "Você devolveu à estrada o que ela tinha espalhado."},
+				{"if": {"flag": "malik_song"}, "text": "Ele ensinou as cinco notas do pai."}
+			]
+		},
+		{"id": "rafi", "moments": [{"if": {"quest_completed": "dothan_families"}, "text": "Ele viu como você repartiu o cesto."}]},
+		{
+			"id": "naama",
+			"moments": [
+				{"if": {"flag": "hp_spring_solved"}, "text": "A nascente deu para os dois, e a ideia foi sua."},
+				{"if": {"flag": "herd:hp_lost"}, "text": "Você trouxe de volta as ovelhas que o vento espalhou."}
+			]
+		},
+		{"id": "lavi", "moments": [{"if": {"flag": "hp_spring_solved"}, "text": "Você ouviu a pressa dele antes de responder."}]},
+		{"id": "keren", "moments": [{"if": {"flag": "hp_keren_helped"}, "text": "Você parou na trilha quando ela não conseguia andar."}]},
+		{
+			"id": "hapu",
+			"moments": [
+				{"if": {"event": "item_delivered", "id": "barley_sack"}, "text": "O seu nome entrou na conta dos sacos."},
+				{"if": {"choice": "gr_line", "option": "asked"}, "text": "Ele abriu uma exceção e disse que era a ordem da fila."}
+			]
+		},
+		{"id": "mirit", "moments": [{"if": {"flag": "gr_mirit_helped"}, "text": "Num dia comprido de fila, você não olhou para o outro lado."}]},
+		{"id": "noam", "moments": [{"if": {"quest_completed": "granary_bread"}, "text": "Ele deu o pedaço maior para a mãe. Você fingiu que não viu."}]},
+		{
+			"id": "sin_shira",
+			"moments": [
+				{"if": {"quest_completed": "exodus_sea_crossing"}, "text": "Vocês atravessaram a mesma noite junto ao mar."},
+				{"if": {"event": "custom", "id": "sin_measured"}, "text": "Ela quis que alguém de fora visse a medida."}
+			]
+		},
+		{
+			"id": "sin_beni",
+			"moments": [
+				{"if": {"quest_completed": "exodus_sea_crossing"}, "text": "Ele fez todas as perguntas, e você ouviu."},
+				{
+					"if": {"any": [{"choice": "sin_leftover", "option": "tell"}, {"choice": "sin_leftover", "option": "word"}, {"choice": "sin_leftover", "option": "listen"}]},
+					"text": "Ele contou a você o que tinha escondido debaixo da esteira."
+				}
+			]
+		},
+		{
+			"id": "sin_nava",
+			"moments": [
+				{"if": {"quest_completed": "sea_camp_water"}, "text": "Você levou os odres cheios até ela."},
+				{"if": {"quest_completed": "sin_shade"}, "text": "Ela reconhece o som da sombra que você amarrou."}
+			]
+		},
+		{
+			"id": "sin_tzvi",
+			"moments": [{"if": {"event": "item_delivered", "id": "brushwood"}, "text": "Você sentou ao lado dele no fogo, e ninguém precisou falar."}]
+		},
+		{
+			"id": "hadar",
+			"moments": [
+				{"if": {"flag": "herd:bh_flock"}, "text": "Cinco ovelhas, contadas duas vezes."},
+				{"if": {"quest_completed": "david_keeper"}, "text": "Uma noite inteira de vigia, dessas que não viram história."}
+			]
+		},
+		{
+			"id": "gadi",
+			"moments": [
+				{"if": {"flag": "bh_song_heard"}, "text": "Vocês conhecem a mesma melodia, e ninguém sabe explicar."},
+				{"if": {"choice": "bh_guard", "option": "watch"}, "text": "Ele jura que não dormiu."}
+			]
+		},
+		{
+			"id": "eitan",
+			"moments": [
+				{"if": {"event": "craft_finished", "id": "net_mending"}, "text": "A rede dele tem uma fileira de nós que são seus."},
+				{"if": {"quest_completed": "galilee_other_boats"}, "text": "Ele contou o que viu e não inventou nada."}
+			]
+		},
+		{
+			"id": "dalia",
+			"moments": [
+				{"if": {"event": "craft_finished", "id": "net_mending"}, "text": "Ela segurou uma ponta, você segurou a outra."},
+				{"if": {"flag": "gl_knot_seen"}, "text": "Você reconheceu o nó da avó dela."}
+			]
+		},
+		{"id": "bf_ilan", "moments": [{"if": {"quest_completed": "ruth_gleaning"}, "text": "Você trabalhou no campo dele na colheita da cevada."}]},
+		{"id": "bf_tova", "moments": [{"if": {"quest_completed": "tova_gleaning"}, "text": "Você levou o grão até a porta dela."}]}
+	]
+}

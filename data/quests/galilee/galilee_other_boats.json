@@ -1,0 +1,139 @@
+{
+	"_comment": "Caminhos novos (mundo vivo). Experiência \"Os outros barquinhos\" (Marcos 4:35-41).",
+	"quests": [
+		{
+			"id": "galilee_other_boats",
+			"title": "Os outros barquinhos",
+			"category": "main",
+			"description": "Marcos conta que outros barquinhos acompanhavam o de Jesus na noite da tempestade. Ajude uma família de pescadores a deixar o seu pronto e escolha de onde ver a travessia.",
+			"type": "story_witness",
+			"classification": "plausible_fiction",
+			"classification_note": "Eitan, Dalia, Tovi e o barco deles são criados para o jogo; o texto só diz que havia outros barquinhos (4:36). Jesus e os discípulos aparecem de longe, como silhuetas, com o texto da tradução carregada.",
+			"region": "galilee_shore",
+			"place_id": "galilee",
+			"era_id": "jesus_ministry",
+			"references": ["Mark 4:35-41"],
+			"theme": "Medo, vento e calmaria",
+			"people": ["jesus"],
+			"fictional_characters": ["eitan", "dalia", "tovi"],
+			"intro": "Fim de tarde na margem do mar da Galileia. A multidão se espalha, e os barcos se preparam para sair.",
+			"start": {"event": "experience_started", "id": "galilee_storm"},
+			"prerequisites": {"quests_completed": [], "flags": []},
+			"objectives": [
+				{
+					"id": "meet_eitan",
+					"type": "talk_to_npc",
+					"text": "Fale com o pescador no atracadouro.",
+					"detail": "Ele está mexendo nas cordas do barco.",
+					"complete_on": {"event": "custom", "id": "gl_eitan_net"},
+					"targets": [{"type": "npc", "id": "eitan"}],
+					"hints": [
+						"Barco parado em dia de vento bom tem algum motivo.",
+						"O atracadouro de pedra fica no meio da praia.",
+						"Siga a estrada, desça até o atracadouro e converse com Eitan."
+					],
+					"log": "A rede de Eitan abriu de ponta a ponta."
+				},
+				{
+					"id": "find_thread",
+					"type": "collect_item",
+					"text": "Encontre 2 novelos de linho.",
+					"detail": "Dalia deixou alguns com as vizinhas, junto das casas.",
+					"complete_on": {"event": "inventory", "id": "linen_thread", "count": 2},
+					"targets": [
+						{"type": "npc", "id": "dalia"},
+						{"type": "pickup", "id": "gl_thread_1"},
+						{"type": "pickup", "id": "gl_thread_2"},
+						{"type": "pickup", "id": "gl_thread_3"}
+					],
+					"hints": [
+						"Rede não se fecha com boa vontade.",
+						"As casas de basalto ficam ao norte da estrada.",
+						"Procure os novelos perto das casas (E para pegar). São 3; bastam 2."
+					],
+					"log": "Você juntou linho para o remendo."
+				},
+				{
+					"id": "mend_net",
+					"type": "practice_craft",
+					"text": "Remende a rede com Dalia.",
+					"detail": "Ela segura uma ponta, junto das varas.",
+					"complete_on": {"event": "craft_finished", "id": "net_mending"},
+					"targets": [{"type": "examinable", "id": "gl_net"}, {"type": "npc", "id": "dalia"}],
+					"hints": ["Nó por nó.", "A rede está pendurada nas varas, a oeste do atracadouro.", "Examine a rede e repita a sequência de nós."],
+					"log": "O rasgo está fechado."
+				},
+				{
+					"id": "choose_place",
+					"type": "make_choice",
+					"text": "Avise Eitan e escolha de onde ver a travessia.",
+					"detail": "No barco dele ou na margem, com Dalia e Tovi.",
+					"complete_on": {"event": "choice_made", "id": "gl_place"},
+					"targets": [{"type": "npc", "id": "eitan"}],
+					"hints": ["Os barcos estão saindo.", "Eitan está no atracadouro.", "Converse com Eitan e escolha: ir no barco ou ficar na margem."],
+					"log": "Você escolheu de onde ver a travessia."
+				},
+				{
+					"id": "cross",
+					"type": "wait_for_event",
+					"text": "Acompanhe a travessia.",
+					"detail": "Se a cena não começou, fale de novo com Eitan.",
+					"complete_on": {
+						"event": "condition",
+						"id": "gl_crossed",
+						"condition": {"any": [{"event": "scene_finished", "id": "galilee_storm_boat"}, {"event": "scene_finished", "id": "galilee_storm_shore"}]}
+					},
+					"targets": [{"type": "npc", "id": "eitan"}],
+					"hints": ["O lago muda depressa.", "Eitan pode levar você, ou você pode ficar no atracadouro.", "Converse com Eitan e confirme a sua escolha."],
+					"log": "O vento cessou, e houve grande calmaria (Marcos 4:39)."
+				},
+				{
+					"id": "hear_eitan",
+					"type": "talk_to_npc",
+					"text": "Converse com Eitan depois da travessia.",
+					"detail": "Ele voltou e ainda não soltou a corda.",
+					"complete_on": {"event": "custom", "id": "gl_eitan_after"},
+					"targets": [{"type": "npc", "id": "eitan"}],
+					"hints": ["Quem esteve lá ainda está tremendo.", "Eitan está no atracadouro.", "Converse com Eitan."],
+					"log": "Eitan não sabe explicar, e não quis inventar."
+				},
+				{
+					"id": "read_story",
+					"type": "read_scripture",
+					"text": "Leia no diário o relato de Marcos 4:35-41.",
+					"detail": "A pergunta que ficou no barco.",
+					"complete_on": {"event": "presentation_finished", "id": "mark_004_storm"},
+					"targets": [{"type": "examinable", "id": "gl_lake"}],
+					"hints": [
+						"A última frase do relato é uma pergunta.",
+						"Olhe o lago da ponta do atracadouro, ou abra o diário (J).",
+						"Examine a ponta do atracadouro e leia até o fim."
+					],
+					"log": "Você leu Marcos 4:35-41."
+				}
+			],
+			"rewards": {"flags": ["crossed_the_lake"]},
+			"discoveries": ["sea_of_galilee", "galilee_fishing", "storm_calmed"],
+			"completion": {
+				"title": "Quem é este?",
+				"references": ["Mark 4:35-41"],
+				"summary": [
+					"Marcos 4:35-41 conta que um vendaval encheu o barco enquanto Jesus dormia na popa; ele repreendeu o vento, e houve grande calmaria.",
+					"O relato termina com a pergunta dos que estavam no barco: \"Quem é este, que até o vento e o mar lhe obedecem?\"",
+					"Eitan, Dalia, Tovi e o barco deles são criações do jogo."
+				],
+				"variants": [
+					{"if": {"choice": "gl_place", "option": "boat"}, "next": "Você viu a travessia de um dos outros barquinhos. As mãos ainda guardam a marca do remo."},
+					{"if": {"choice": "gl_place", "option": "shore"}, "next": "Você viu da margem, com Tovi apertando a sua mão."}
+				],
+				"unlock": [],
+				"next": "Marcos 5 continua do outro lado do lago."
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Escrito pelo agente de IA com o texto da tradução carregada (bpm). Aguarda roteirista, verificador bíblico e revisão humana."
+			}
+		}
+	]
+}

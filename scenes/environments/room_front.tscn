@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/room_front.png" id="1_iuga4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ujlmr"]
+size = Vector2(16, 10)
+
+[node name="RoomFront" type="StaticBody2D" unique_id=2024543060]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1430640937]
+texture = ExtResource("1_iuga4")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1214464750]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_ujlmr")

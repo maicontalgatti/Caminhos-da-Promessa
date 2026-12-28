@@ -50,6 +50,10 @@ var _interaction_frame := -1
 var _beds: Array[AudioStreamPlayer] = []
 var _bed_index := 0
 var _bed_id := ""
+var weather_sounds: Dictionary = {}
+var _weather_bed := AudioStreamPlayer.new()
+var _weather_id := ""
+var _weather_tween: Tween
 var _layers: Array = []
 var _rng := RandomNumberGenerator.new()
 
@@ -75,6 +79,9 @@ func _ready() -> void:
 		b.bus = "Ambience"
 		add_child(b)
 		_beds.append(b)
+	_weather_bed.name = "WeatherBed"
+	_weather_bed.bus = "Ambience"
+	add_child(_weather_bed)
 	music = MusicDirector.new()
 	music.name = "Music"
 	add_child(music)
@@ -115,6 +122,7 @@ func load_manifest() -> void:
 	interactions = data.get("interactions", {})
 	item_sounds = data.get("items", {})
 	ambience_defs = data.get("ambience", {})
+	weather_sounds = data.get("weather", {})
 	for id in sounds:
 		var d: Dictionary = sounds[id]
 		if not (String(d.get("bus", "SFX")) in BUSES):
@@ -491,9 +499,35 @@ func set_region(new_region: String, map: Node = null) -> void:
 
 
 func stop_ambience() -> void:
+	set_weather("")
 	region_id = ""
 	_layers.clear()
 	_set_bed("")
+
+
+## Laço do tempo que faz, por cima do fundo da região ("weather" do manifesto).
+func set_weather(state: String) -> void:
+	var id := String(weather_sounds.get(state, ""))
+	if id == _weather_id:
+		return
+	_weather_id = id
+	if _weather_tween and _weather_tween.is_valid():
+		_weather_tween.kill()
+	_weather_tween = create_tween()
+	if _weather_bed.playing:
+		_weather_tween.tween_property(_weather_bed, "volume_db", -60.0, BED_FADE)
+		_weather_tween.tween_callback(_weather_bed.stop)
+	if id == "" or not sounds.has(id):
+		return
+	_weather_tween.tween_callback(func():
+		_weather_bed.stream = stream(id)
+		_weather_bed.volume_db = -60.0
+		_weather_bed.play())
+	_weather_tween.tween_property(_weather_bed, "volume_db", float(sounds[id].get("volume_db", -10.0)), BED_FADE)
+
+
+func current_weather_bed() -> String:
+	return _weather_id
 
 
 func current_bed() -> String:

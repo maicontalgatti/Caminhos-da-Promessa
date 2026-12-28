@@ -11,6 +11,8 @@ signal scene_finished(scene_id: String, skipped: bool)
 
 const BLOCKER := "scene"
 const CAPTION_LAYER := 39
+## Distância da base da legenda até o fim da tela.
+const CAPTION_BOTTOM := -18.0
 const GLOW_LAYER := 1
 const LIGHT_RETURN := 1.2
 ## Teto de uma espera (s): nenhuma cena fica presa para sempre.
@@ -104,6 +106,7 @@ func play_data(scene: Dictionary, map: GameMap) -> bool:
 	_ui.visible = true
 	_hint.text = "%s   E: avançar legenda%s" % [String(scene.get("title", "")), "   Esc: pular" if scene.get("skippable", true) else ""]
 	_hide_caption()
+	_show_npcs(false)
 	AudioManager.music.enter_context(self, "scene:" + scene_id)
 	scene_started.emit(scene_id)
 	_run(_token)
@@ -154,6 +157,17 @@ func _run(token: int) -> void:
 		_finish(false)
 
 
+## NPCs do mapa que não devem aparecer durante a cena (quem está no barco não
+## pode estar também no atracadouro).
+func _show_npcs(on: bool) -> void:
+	if not is_instance_valid(_map):
+		return
+	for id in _scene.get("hide", []):
+		var npc := _map.find_object("npc", String(id))
+		if npc:
+			npc.visible = on
+
+
 func _sleep(seconds: float, token: int, caption: bool) -> void:
 	_advance = false
 	_caption_wait = caption
@@ -197,9 +211,12 @@ func _exec(st: Dictionary) -> float:
 		"caption":
 			return _caption(st)
 		"sfx":
+			if st.get("on", true) == false:
+				_stop_loop(String(st.get("id", "")), float(st.get("time", 0.6)))
+				return 0.0
 			var p := AudioManager.play(String(st.get("id", "")))
 			if p and AudioManager.sounds.get(String(st.id), {}).get("loop", false):
-				_loops.append(p)
+				_loops.append([String(st.id), p])
 		"wait":
 			return float(st.get("time", 0.0))
 		"player_to":
@@ -299,6 +316,29 @@ func _effect(st: Dictionary) -> float:
 	return fx.start(key, eff, st.get("at"), p)
 
 
+## Para os laços de som da cena ("*" = todos), com saída curta se houver tempo.
+func _stop_loop(id: String, fade := 0.0) -> void:
+	var left: Array = []
+	for entry in _loops:
+		if id != "*" and entry[0] != id:
+			left.append(entry)
+			continue
+		if not is_instance_valid(entry[1]):
+			continue
+		var p: AudioStreamPlayer = entry[1]
+		if fade <= 0.0:
+			p.stop()
+			continue
+		var from := p.volume_db
+		var t := create_tween()
+		t.tween_property(p, "volume_db", -60.0, fade)
+		t.tween_callback(func() -> void:
+			if is_instance_valid(p):
+				p.stop()
+				p.volume_db = from)
+	_loops = left
+
+
 func _place_player(p: Dictionary) -> void:
 	var player := _player()
 	if player == null:
@@ -338,10 +378,8 @@ func _finish(skipped: bool) -> void:
 		if fx != null and is_instance_valid(fx):
 			(fx as Node).queue_free()
 	_effects.clear()
-	for p in _loops:
-		if is_instance_valid(p):
-			(p as AudioStreamPlayer).stop()
-	_loops.clear()
+	_stop_loop("*")
+	_show_npcs(true)
 	_hide_caption()
 	_ui.visible = false
 	var final_pos := _final_player()
@@ -358,6 +396,8 @@ func _finish(skipped: bool) -> void:
 		GameState.set_flag(String(f), true)
 	for d in end.get("unlock", []):
 		Discoveries.unlock(String(d))
+	if end.get("phase") is String:
+		WorldClock.advance_to(String(end.phase))
 	GameState.add_log("scene", id)
 	GameState.unblock_ui(BLOCKER)
 	AudioManager.music.exit_context(self)
@@ -397,8 +437,11 @@ func _caption(st: Dictionary) -> float:
 		_caption_ref.visible = false
 	var dur := SceneDatabase.caption_time(st, length)
 	_caption_until = _clock + dur
+	# A base fica presa embaixo e a altura cresce para cima; com reset_size() a
+	# caixa subia um pouco a cada legenda e tapava a ação.
+	_caption_panel.offset_top = CAPTION_BOTTOM
+	_caption_panel.offset_bottom = CAPTION_BOTTOM
 	_caption_panel.visible = true
-	_caption_panel.reset_size()
 	return dur
 
 
@@ -418,8 +461,8 @@ func _build_ui() -> void:
 	_caption_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_caption_panel.offset_left = -190
 	_caption_panel.offset_right = 190
-	_caption_panel.offset_top = -64
-	_caption_panel.offset_bottom = -18
+	_caption_panel.offset_top = CAPTION_BOTTOM
+	_caption_panel.offset_bottom = CAPTION_BOTTOM
 	_caption_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_caption_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_caption_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -26,6 +26,7 @@ var look_panel: PanelContainer
 var _look_name: LineEdit
 var _look_skin := 1
 var _look_skin_label: Label
+var _traveler: TravelerOptions
 
 
 func _ready() -> void:
@@ -210,10 +211,10 @@ func _build_look_panel() -> void:
 	look_panel = PanelContainer.new()
 	look_panel.name = "LookPanel"
 	look_panel.set_anchors_preset(Control.PRESET_CENTER)
-	look_panel.offset_left = -130
-	look_panel.offset_right = 130
-	look_panel.offset_top = -90
-	look_panel.offset_bottom = 90
+	look_panel.offset_left = -150
+	look_panel.offset_right = 150
+	look_panel.offset_top = -115
+	look_panel.offset_bottom = 115
 	look_panel.hide()
 	add_child(look_panel)
 	var vb := VBoxContainer.new()
@@ -240,6 +241,9 @@ func _build_look_panel() -> void:
 		_look_skin = wrapi(_look_skin + 1, 0, TravelerLook.SKINS.size())
 		_look_skin_label.text = String(TravelerLook.SKINS[_look_skin].label))
 	row.add_child(next)
+	_traveler = TravelerOptions.new()
+	_traveler.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(_traveler)
 	var apply := Button.new()
 	apply.name = "Apply"
 	apply.text = "Aplicar"
@@ -257,6 +261,7 @@ func _open_look() -> void:
 	_look_skin = TravelerLook.skin_index()
 	_look_name.text = TravelerLook.display_name()
 	_look_skin_label.text = String(TravelerLook.SKINS[_look_skin].label)
+	_traveler.load_state()
 	AudioManager.play("menu_open")
 	panel.hide()
 	look_panel.show()
@@ -266,8 +271,11 @@ func _open_look() -> void:
 func _apply_look() -> void:
 	TravelerLook.set_display_name(_look_name.text)
 	TravelerLook.set_skin_index(_look_skin)
+	_traveler.apply()
+	get_tree().call_group("hud", "refresh_tracker")
+	get_tree().call_group("hud", "refresh_clock")
 	AudioManager.play("ui_confirm")
-	status.text = "Aparência atualizada."
+	status.text = "Viajante atualizado."
 	_close_look()
 
 

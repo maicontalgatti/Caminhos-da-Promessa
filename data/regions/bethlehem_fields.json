@@ -29,7 +29,7 @@
 				{"id": "bf_village_gate", "rect": [464, 64, 96, 56], "label": "Porta da aldeia"}
 			],
 				"npcs": [
-					{"id": "bf_ilan", "character": "bf_ilan", "x": 296, "y": 328},
+					{"id": "bf_ilan", "character": "bf_ilan", "x": 296, "y": 328, "schedule": {"evening": {"at": [780, 372], "do": "idle", "face": "right"}, "rain": {"at": [780, 372], "do": "idle", "face": "right"}}},
 					{"id": "bf_tova", "character": "bf_tova", "x": 200, "y": 528, "visible_if": {"all": [{"not": {"objective": "tova_gleaning/carry_home"}}, {"not": {"quest_completed": "tova_gleaning"}}]}},
 					{"id": "bf_tova_home", "character": "bf_tova_home", "x": 424, "y": 128, "visible_if": {"any": [{"objective": "tova_gleaning/carry_home"}, {"quest_completed": "tova_gleaning"}]}},
 					{"id": "bf_reaper_w1", "character": "bf_reaper", "x": 176, "y": 400},
@@ -38,6 +38,8 @@
 					{"id": "liora", "character": "liora", "x": 160, "y": 272}
 				],
 				"examinables": [
+					{"id": "bf_old_shard", "x": 736, "y": 470, "prop": "clay_shard", "dialogue": "bf_old_shard", "prompt": "Examinar o caco", "marker": "sparkle", "prompt_y": -14, "visible_if": {"quest_completed": "ezer_hands"}},
+					{"id": "bf_reaping_row", "x": 540, "y": 440, "prop": "sheaf", "dialogue": "bf_reaping_row", "prompt": "Ceifar a cevada", "prompt_y": -18, "visible_if": {"quest_completed": "ruth_gleaning"}},
 					{"id": "bf_boundary_view", "x": 464, "y": 344, "prop": "rock_big", "dialogue": "bf_boundary_view", "prompt": "Observar o campo vizinho", "prompt_y": -24},
 					{"id": "bf_forgotten_sheaf", "x": 344, "y": 472, "prop": "sheaf", "dialogue": "bf_forgotten_sheaf", "prompt": "Examinar o feixe", "prompt_y": -18, "visible_if": {"all": [{"quest_active": "tova_gleaning"}, {"not": {"choice": "ruth_forgotten_sheaf"}}]}},
 					{"id": "bf_beating_stone", "x": 152, "y": 568, "prop": "rock_small", "dialogue": "bf_beating_stone", "prompt": "Bater as espigas", "prompt_y": -18},

@@ -55,6 +55,7 @@ Chat novo, troca de modelo ou contexto resumido: siga "RECUPERAÇÃO DE CONTEXTO
 $g = ".\tools\godot\Godot_v4.7.2-stable_win64_console.exe"
 & $g --headless --path . --import # depois de clonar ou criar class_name
 & $g --headless --path . res://tests/test_runner.tscn # testes do projeto
+.\tools\run_tests.ps1 # todas as verificações em paralelo (cerca de 1 min)
 & $g --headless --path . --script res://tests/flow_smoke.gd # fluxo pelos menus
 .\criar_exe_atualizado.bat # testes + validação + builds Windows e Linux na raiz
 powershell -ExecutionPolicy Bypass -File tools\check_wiki.ps1 # links e estrutura da wiki

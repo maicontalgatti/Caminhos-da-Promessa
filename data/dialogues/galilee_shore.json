@@ -1,0 +1,315 @@
+{
+	"_comment": "Margem da Galileia (Marcos 4:35-41). Eitan, Dalia e Tovi são fictícios; Jesus e os discípulos só aparecem de longe, na cena dirigida.",
+	"dialogues": [
+		{
+			"id": "eitan_talk",
+			"start": "greet",
+			"start_if": [
+				{"objective": "galilee_other_boats/cross", "node": "ready2"},
+				{"objective": "galilee_other_boats/choose_place", "node": "ready"},
+				{"if": {"all": [{"objective": "galilee_other_boats/hear_eitan"}, {"choice": "gl_place", "option": "boat"}]}, "node": "after_boat"},
+				{"objective": "galilee_other_boats/hear_eitan", "node": "after_shore"},
+				{"if": {"any": [{"event": "scene_finished", "id": "galilee_storm_boat"}, {"event": "scene_finished", "id": "galilee_storm_shore"}]}, "node": "idle"},
+				{"flag": "gl_met_eitan", "node": "waiting"}
+			],
+			"nodes": {
+				"greet": {
+					"speaker": "eitan",
+					"text": "Cuidado com a corda! ... Paz. Hoje a margem está cheia. Veio gente de toda parte para ouvir o Mestre, que falava de dentro de um barco, ali adiante.",
+					"next": "greet2",
+					"set_flags": ["gl_met_eitan"]
+				},
+				"greet2": {
+					"speaker": "narrator",
+					"text": "(Marcos 4:1 conta que a multidão era tanta que Jesus entrou num barco e ensinava dali, com o povo na praia.)",
+					"next": "greet3",
+					"scripture": "Mark 4:1"
+				},
+				"greet3": {
+					"speaker": "eitan",
+					"text": "Eu queria sair com eles mais tarde, mas a rede abriu de ponta a ponta. Fale com Dalia: ela sabe do que precisa.",
+					"next": "end",
+					"event": "gl_eitan_net"
+				},
+				"waiting": {"speaker": "eitan", "text": "Rede furada é só corda com esperança. Dalia está junto das varas.", "next": "end"},
+				"ready": {
+					"speaker": "eitan",
+					"text": "Ficou melhor do que era! E bem na hora. Estão soltando as amarras: vão passar para o outro lado, e uns barquinhos vão atrás.",
+					"next": "ready2"
+				},
+				"ready2": {
+					"speaker": "eitan",
+					"text": "O meu também. Cabe mais um. Ou você fica com Dalia e Tovi, no atracadouro, até a gente voltar?",
+					"choices": [
+						{"text": "Eu vou no barco.", "next": "boat", "decision": {"id": "gl_place", "option": "boat"}},
+						{"text": "Eu fico com eles na margem.", "next": "shore", "decision": {"id": "gl_place", "option": "shore"}},
+						{"text": "Ainda não. Já volto.", "next": "end"}
+					]
+				},
+				"boat": {
+					"speaker": "narrator",
+					"text": "Você pula para dentro, e o barco reclama. (O que acontece no lago está em Marcos 4:35-41. Você só vai olhar, de um dos outros barquinhos. Esc pula a cena.)",
+					"next": "end",
+					"action": {"scene": "galilee_storm_boat"}
+				},
+				"shore": {
+					"speaker": "narrator",
+					"text": "Dalia já está no fim do atracadouro, com Tovi pela mão. (O que acontece no lago está em Marcos 4:35-41. Você só vai olhar, da margem. Esc pula a cena.)",
+					"next": "end",
+					"action": {"scene": "galilee_storm_shore"}
+				},
+				"after_boat": {"speaker": "eitan", "text": "Você estava lá. Diga que estava lá, porque amanhã eu mesmo não vou acreditar.", "next": "after2"},
+				"after_shore": {"speaker": "eitan", "text": "Da margem deu para ver? A onda passava por cima de nós. Eu já tinha soltado o remo.", "next": "after2"},
+				"after2": {
+					"speaker": "eitan",
+					"text": "Vento, quando cansa, o lago ainda balança a noite toda. Desta vez, não. Parou o vento e parou a água, juntos.",
+					"next": "after3"
+				},
+				"after3": {
+					"speaker": "eitan",
+					"text": "Pesco aqui desde menino. Não sei explicar, e não vou inventar.",
+					"next": "end",
+					"event": "gl_eitan_after",
+					"unlock": ["storm_calmed"]
+				},
+				"idle": {
+					"speaker": "eitan",
+					"text": "O lago está liso hoje. Eu olho para ele de outro jeito.",
+					"choices": [
+						{"text": "De onde vem esse vento?", "next": "wind"},
+						{"text": "Como é o seu barco?", "next": "boat_lore"},
+						{"text": "Boa pesca, Eitan.", "next": "end"}
+					]
+				},
+				"wind": {
+					"speaker": "eitan",
+					"text": "Desce pelos vales do oeste, de repente. O lago fica num buraco, entre morros. Você está rindo de alguma coisa e, quando vê, está tirando água com a mão.",
+					"next": "wind2"
+				},
+				"wind2": {
+					"speaker": "narrator",
+					"text": "(O mar da Galileia fica cerca de duzentos metros abaixo do nível do mar, cercado de colinas. Ventos fortes e repentinos ainda acontecem ali.)",
+					"next": "idle",
+					"unlock": ["sea_of_galilee"]
+				},
+				"boat_lore": {
+					"speaker": "eitan",
+					"text": "Cedro no fundo, carvalho nas costelas e remendo no resto. Cabe a família, a rede e a teimosia do meu pai.",
+					"next": "boat_lore2"
+				},
+				"boat_lore2": {
+					"speaker": "narrator",
+					"text": "(Em 1986, na seca, apareceu na lama perto de Ginosar o casco de um barco do século I, com muitos remendos e tipos de madeira. Tinha cerca de oito metros. O barco de Eitan é ficção.)",
+					"next": "idle",
+					"unlock": ["galilee_boats"]
+				}
+			}
+		},
+		{
+			"id": "dalia_talk",
+			"start": "greet",
+			"start_if": [
+				{
+					"if": {"any": [{"event": "scene_finished", "id": "galilee_storm_boat"}, {"event": "scene_finished", "id": "galilee_storm_shore"}]},
+					"node": "after_storm"
+				},
+				{"objective": "galilee_other_boats/mend_net", "node": "mend"},
+				{"objective": "galilee_other_boats/find_thread", "node": "thread"},
+				{"if": {"event": "craft_finished", "id": "net_mending"}, "node": "after_mend"}
+			],
+			"nodes": {
+				"greet": {"speaker": "dalia", "text": "Se é peixe, acabou. Se é conversa, sente, que mão parada eu não tenho.", "next": "end", "set_flags": ["gl_met_dalia"]},
+				"thread": {
+					"speaker": "dalia",
+					"text": "Está vendo o rasgo? Foi pedra do fundo. Preciso de linho, dois novelos. Deixei uns com as vizinhas, junto das casas. Pode buscar?",
+					"next": "end",
+					"event": "gl_dalia_thread",
+					"set_flags": ["gl_met_dalia"]
+				},
+				"mend": {"speaker": "dalia", "text": "Isto serve. Agora venha: eu mostro o nó, e você faz comigo, ali na rede.", "next": "mend2"},
+				"mend2": {
+					"speaker": "narrator",
+					"text": "(Mateus 4:21 conta que Tiago e João estavam no barco com Zebedeu, consertando as redes, quando Jesus os chamou. Dalia e esta rede são ficção do jogo.)",
+					"next": "end",
+					"scripture": "Matt 4:21"
+				},
+				"after_mend": {"speaker": "dalia", "text": "Olhe só. Se um dia cansar de andar, eu tenho rede para dez anos.", "next": "end"},
+				"after_storm": {
+					"speaker": "dalia",
+					"text": "Eu contei os barcos três vezes enquanto eles voltavam. Todos.",
+					"choices": [{"text": "Quanto vale o peixe seco, longe daqui?", "next": "merchant", "if": {"origin": "merchant"}}, {"text": "Posso anotar os nomes dos barcos?", "next": "scribe", "if": {"origin": "scribe"}}, 
+						{"text": "Você teve medo?", "next": "fear"},
+						{"text": "Esse nó na ponta da rede... eu já vi.", "next": "knot", "if": {"all": [{"quest_completed": "adina_loom"}, {"not_flag": "gl_knot_seen"}]}},
+						{"text": "Fique em paz, Dalia.", "next": "end"}
+					]
+				},
+				"merchant": {"speaker": "dalia", "text": "Mais do que aqui, e quem ganha é quem carrega. Você tem cara de quem carrega. Leve o sal junto, que sem sal vira outra coisa.", "next": "after_storm"},
+				"scribe": {"speaker": "dalia", "text": "Barco aqui não tem nome. Tem dono, remendo e fama. Anote o remendo: é o que muda menos.", "next": "after_storm"},
+				"fear": {"speaker": "dalia", "text": "Mulher de pescador tem medo todo dia. A gente só aprende a remendar enquanto isso.", "next": "after_storm"},
+				"knot": {"speaker": "dalia", "text": "Este? Três voltas e uma laçada. É da minha família. Minha avó fazia em pano; eu faço em rede.", "next": "knot2"},
+				"knot2": {
+					"speaker": "narrator",
+					"text": "É o nó que Adina fazia na ponta do tecido, na aldeia do poço.",
+					"next": "knot3",
+					"grant_collectible": "trace_knot",
+					"set_flags": ["gl_knot_seen"]
+				},
+				"knot3": {"speaker": "narrator", "text": "(Ficção do jogo: muitos séculos separam as duas. Mas mão ensina mão, e ninguém anota.)", "next": "after_storm"}
+			}
+		},
+		{
+			"id": "tovi_talk",
+			"start": "greet",
+			"start_if": [
+				{"if": {"any": [{"event": "scene_finished", "id": "galilee_storm_boat"}, {"event": "scene_finished", "id": "galilee_storm_shore"}]}, "node": "storm"}
+			],
+			"nodes": {
+				"greet": {
+					"speaker": "tovi",
+					"text": "Eu sei jogar pedra na água cinco vezes! Quer dizer, uma pedra que pula cinco vezes.",
+					"choices": [{"text": "Cinco? Duvido.", "next": "doubt"}, {"text": "Me mostra.", "next": "show"}, {"text": "Cuidado com a beira, Tovi.", "next": "end"}]
+				},
+				"doubt": {"speaker": "tovi", "text": "Três. Mas uma foi alta.", "next": "end"},
+				"show": {
+					"speaker": "narrator",
+					"text": "Tovi escolhe a pedra com cuidado, fecha um olho e joga. Uma. Duas. Afunda. Ele olha para você para ver se você contou.",
+					"next": "end"
+				},
+				"storm": {
+					"speaker": "tovi",
+					"text": "Meu pai disse que o mar obedeceu. Eu peço para o mar todo dia, e ele nunca obedeceu para mim.",
+					"choices": [{"text": "O que você pede?", "next": "asks"}, {"text": "Pergunte de novo ao seu pai.", "next": "end"}]
+				},
+				"asks": {"speaker": "tovi", "text": "Que ele devolva a minha pedra boa.", "next": "end"}
+			}
+		},
+		{
+			"id": "gl_net",
+			"start": "idle",
+			"start_if": [
+				{"objective": "galilee_other_boats/mend_net", "node": "mend"},
+				{"objective": "galilee_other_boats/find_thread", "node": "thread"},
+				{"if": {"event": "craft_finished", "id": "net_mending"}, "node": "again"}
+			],
+			"nodes": {
+				"idle": {"speaker": "narrator", "text": "Rede de linho pendurada em varas para secar. Na borda de baixo, pesos de pedra furada.", "next": "idle2"},
+				"idle2": {
+					"speaker": "narrator",
+					"text": "Pesos assim aparecem às centenas nas margens do lago.",
+					"next": "end",
+					"grant_collectible": "gl_net_weight",
+					"unlock": ["galilee_fishing"]
+				},
+				"thread": {"speaker": "narrator", "text": "Um rasgo comprido, do tamanho de um braço. Sem linha, não há o que fazer.", "next": "end"},
+				"mend": {
+					"speaker": "narrator",
+					"text": "Dalia segura uma ponta e estende a outra para você.",
+					"choices": [{"text": "Remendar com ela.", "next": "go"}, {"text": "Já volto.", "next": "end"}]
+				},
+				"go": {"speaker": "narrator", "text": "O linho está úmido, para não partir.", "next": "end", "action": {"craft": "net_mending"}},
+				"again": {
+					"speaker": "narrator",
+					"text": "O remendo aguentou. Sempre há mais uma malha para fechar.",
+					"choices": [{"text": "Remendar mais um pedaço.", "next": "go"}, {"text": "Deixar secar.", "next": "end"}]
+				}
+			}
+		},
+		{
+			"id": "gl_boat",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Tábuas unidas por encaixes, pregadas nas costelas. Uma vela só, dois pares de remos e um lugar na popa onde dá para deitar.",
+					"next": "n2"
+				},
+				"n2": {
+					"speaker": "narrator",
+					"text": "(Marcos 4:38 diz que Jesus dormia na popa, sobre um travesseiro. Este é outro barco, e é ficção do jogo.)",
+					"next": "end",
+					"scripture": "Mark 4:38",
+					"grant_collectible": "gl_boat_planks",
+					"unlock": ["galilee_boats"]
+				}
+			}
+		},
+		{
+			"id": "gl_lake",
+			"start": "n1",
+			"start_if": [{"objective": "galilee_other_boats/read_story", "node": "read"}, {"if": {"quest_completed": "galilee_other_boats"}, "node": "again"}],
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "Água doce até onde a vista alcança. Eles chamam de mar.", "next": "n2"},
+				"n2": {
+					"speaker": "narrator",
+					"text": "Do outro lado, os morros parecem perto. Todo pescador daqui sabe que não são.",
+					"next": "end",
+					"unlock": ["sea_of_galilee"]
+				},
+				"read": {
+					"speaker": "narrator",
+					"text": "Com os pés na beira do atracadouro, você abre o diário em Marcos 4.",
+					"next": "end",
+					"action": {"presentation": "mark_004_storm"}
+				},
+				"again": {
+					"speaker": "narrator",
+					"text": "O lago está calmo. Os barcos balançam de leve.",
+					"choices": [{"text": "Reler o relato no diário.", "next": "read"}, {"text": "Ficar olhando.", "next": "end"}]
+				}
+			}
+		},
+		{
+			"id": "gl_water",
+			"start": "n1",
+			"nodes": {"n1": {"speaker": "narrator", "text": "A água do lago é doce e fresca. Você enche as mãos e bebe.", "next": "end"}}
+		},
+		{
+			"id": "gl_mooring",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Uma pedra grande com um furo, lustrada de tanta corda. Barco amarrado aqui não vai embora sozinho.",
+					"next": "end",
+					"grant_collectible": "gl_mooring"
+				}
+			}
+		},
+		{
+			"id": "gl_fire",
+			"start": "hub",
+			"nodes": {
+				"hub": {
+					"speaker": "narrator",
+					"text": "Brasa boa, cheiro de peixe. Alguém acabou de sair daqui.",
+					"choices": [
+						{"text": "Descansar até o meio do dia.", "next": "rest_day", "if": {"not": {"day_phase": "day"}}},
+						{"text": "Descansar até o entardecer.", "next": "rest_evening", "if": {"not": {"day_phase": "evening"}}},
+						{"text": "Esperar a noite.", "next": "rest_night", "if": {"not": {"day_phase": "night"}}},
+						{"text": "Dormir até o amanhecer.", "next": "rest_morning", "if": {"not": {"day_phase": "morning"}}},
+						{"text": "Agora não.", "next": "end"}
+					]
+				},
+				"rest_day": {"speaker": "narrator", "text": "Você cochila à sombra até o sol ficar alto.", "next": "end", "action": {"rest": "day"}},
+				"rest_evening": {"speaker": "narrator", "text": "A tarde passa devagar. Quando você abre os olhos, a luz já é outra.", "next": "end", "action": {"rest": "evening"}},
+				"rest_night": {"speaker": "narrator", "text": "O fogo vai ficando mais claro que o céu.", "next": "end", "action": {"rest": "night"}},
+				"rest_morning": {
+					"speaker": "narrator",
+					"text": "Você se enrola no manto e dorme. O barulho dos remos acorda você: os pescadores já estão voltando.",
+					"next": "end",
+					"action": {"rest": "morning"}
+				}
+			}
+		},
+		{
+			"id": "gl_oven",
+			"start": "n1",
+			"nodes": {"n1": {"speaker": "narrator", "text": "Um forno de barro dividido por três casas. Cada família tem o seu dia.", "next": "end"}}
+		},
+		{
+			"id": "gl_far_hills",
+			"start": "n1",
+			"nodes": {"n1": {"speaker": "narrator", "text": "Daqui se vê a outra margem, o lado leste do lago. Marcos 5 continua ali.", "next": "end"}}
+		}
+	]
+}

@@ -43,7 +43,7 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	if not is_blocked():
 		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var running := Input.is_action_pressed("run")
+	var running := Input.is_action_pressed("run") and Needs.can_run()
 	var speed := (run_speed if running else walk_speed) * speed_multiplier()
 	var rate := acceleration if input != Vector2.ZERO else friction
 	velocity = velocity.move_toward(input * speed, rate * delta)
@@ -67,9 +67,10 @@ func is_blocked() -> bool:
 	return DialogueManager.is_active() or GameState.is_ui_blocked()
 
 
-## Animal de transporte comprado na feira deixa a caminhada mais rápida.
+## Animal de transporte comprado na feira deixa a caminhada mais rápida; no modo
+## Peregrino, chuva e vento de areia a deixam mais lenta.
 func speed_multiplier() -> float:
-	return Market.speed_multiplier()
+	return Market.speed_multiplier() * (Weather.pace() if PlayMode.needs_enabled() else 1.0)
 
 
 func face(direction: Vector2) -> void:

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/tent_front.png" id="1_bum3p"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_x6bgo"]
+size = Vector2(16, 10)
+
+[node name="TentFront" type="StaticBody2D" unique_id=1228536485]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=535556584]
+texture = ExtResource("1_bum3p")
+centered = false
+offset = Vector2(-8, -16)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=94384258]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_x6bgo")

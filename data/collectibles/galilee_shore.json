@@ -1,0 +1,35 @@
+{
+	"sets": [{"id": "lake_life", "title": "A vida no lago", "region": "galilee_shore"}],
+	"collectibles": [
+		{
+			"id": "gl_net_weight",
+			"set": "lake_life",
+			"title": "Peso de rede",
+			"category": "object",
+			"region": "galilee_shore",
+			"classification": "historical_context",
+			"summary": "Pedras furadas de basalto seguravam a borda da rede no fundo. Centenas foram encontradas em volta do lago.",
+			"references": []
+		},
+		{
+			"id": "gl_boat_planks",
+			"set": "lake_life",
+			"title": "Tábuas encaixadas",
+			"category": "object",
+			"region": "galilee_shore",
+			"classification": "historical_context",
+			"summary": "Barcos antigos eram feitos unindo as tábuas pela borda com encaixes de madeira, antes de colocar as costelas. O barco achado em 1986 foi feito assim.",
+			"references": []
+		},
+		{
+			"id": "gl_mooring",
+			"set": "lake_life",
+			"title": "Pedra de amarrar",
+			"category": "object",
+			"region": "galilee_shore",
+			"classification": "historical_context",
+			"summary": "Pedras com um furo, presas no cais, seguravam os barcos. Restos de ancoradouros antigos foram encontrados em vários pontos da margem.",
+			"references": []
+		}
+	]
+}

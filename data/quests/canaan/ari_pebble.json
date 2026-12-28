@@ -1,0 +1,68 @@
+{
+	"_comment": "Caminhos novos (mundo vivo). História pessoal de Ari.",
+	"quests": [
+		{
+			"id": "ari_pebble",
+			"title": "A pedra mais lisa",
+			"category": "side",
+			"description": "Ari tem uma pedrinha do fundo do poço e um lugar para ela: o alto da serra, aonde não o deixam ir.",
+			"type": "journey",
+			"classification": "plausible_fiction",
+			"classification_note": "Pessoas, objetos e lugar são criados para o jogo. Nada aqui muda ou acrescenta algo ao relato bíblico.",
+			"region": "canaan_village",
+			"place_id": "canaan_village",
+			"era_id": "patriarchs",
+			"references": ["Josh 4:6-7"],
+			"theme": "Caminhos longos vistos por quem ficou",
+			"people": [],
+			"fictional_characters": ["ari"],
+			"intro": "Quem passa pela serra deixa uma pedra no marco.",
+			"start": {"event": "custom", "id": "ari_gives_pebble"},
+			"prerequisites": {"quests_completed": ["canaan_wells"], "flags": []},
+			"objectives": [
+				{
+					"id": "place_pebble",
+					"type": "interact_with_object",
+					"text": "Coloque a pedrinha no marco do alto da serra.",
+					"detail": "A trilha da serra sai do Caminho das Caravanas.",
+					"complete_on": {"event": "custom", "id": "ari_pebble_placed"},
+					"targets": [{"type": "examinable", "id": "hp_cairn", "region": "hill_path"}, {"type": "examinable", "id": "cr_ridge_trail", "region": "caravan_road"}],
+					"hints": [
+						"Quem tem rebanho prefere o caminho do alto.",
+						"No Caminho das Caravanas, um marco de pedras mostra onde a trilha começa.",
+						"Na estrada, examine o marco e suba pela trilha. Depois da nascente, no alto, examine o monte de pedras."
+					],
+					"log": "A pedra do poço ficou no alto da serra."
+				},
+				{
+					"id": "tell_ari",
+					"type": "talk_to_npc",
+					"region": "canaan_village",
+					"text": "Conte a Ari.",
+					"detail": "Ele vai querer saber se dá para ver o poço.",
+					"complete_on": {"event": "custom", "id": "ari_pebble_told"},
+					"targets": [{"type": "npc", "id": "ari"}],
+					"hints": ["Alguém pequeno está esperando notícia.", "Ari brinca perto do poço, na praça da aldeia.", "Volte à aldeia e converse com Ari."],
+					"log": "Ari está na serra um pouquinho."
+				}
+			],
+			"rewards": {"items": [{"item": "almonds", "qty": 3}], "flags": ["ari_pebble_done"]},
+			"discoveries": [],
+			"completion": {
+				"title": "Um pouquinho na serra",
+				"references": [],
+				"summary": [
+					"A pedra mais lisa do poço está no alto da serra, onde passam pastores.",
+					"Montes de pedra feitos por viajantes existem em muitos lugares e épocas. Em Josué 4:6-7, em outra época, pedras servem para que os filhos perguntem o que elas significam. Este monte e Ari são ficção do jogo."
+				],
+				"unlock": [],
+				"next": ""
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Escrito pelo agente de IA com o texto da tradução carregada (bpm). Aguarda roteirista, verificador bíblico e revisão humana."
+			}
+		}
+	]
+}

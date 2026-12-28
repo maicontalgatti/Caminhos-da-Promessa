@@ -251,6 +251,51 @@
 				"Os pastores o encontram com Maria e o bebê (Lc 2:16)"
 			],
 			"verification": {"status": "pending_review", "reviewer": "", "notes": "Não confundir com José, filho de Jacó (id joseph). Nenhuma fala dele em Lucas 2:1-20. Aguarda revisão humana."}
+		},
+		{
+			"id": "samuel",
+			"name": "Samuel",
+			"era_id": "united_monarchy",
+			"places": ["bethlehem"],
+			"references": ["1Sam 16:1-13"],
+			"summary": "Profeta que ungiu Saul e, depois, Davi. Foi a Belém para encontrar, entre os filhos de Jessé, o rei que o SENHOR havia escolhido.",
+			"relations": [],
+			"moments": ["Vai à casa de Jessé, em Belém (1Sm 16:1-5)", "Unge Davi no meio dos irmãos (1Sm 16:13)"],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "jesse",
+			"name": "Jessé",
+			"era_id": "united_monarchy",
+			"places": ["bethlehem"],
+			"references": ["1Sam 16:10-12", "1Sam 17:12"],
+			"summary": "Efrateu de Belém de Judá, pai de oito filhos, entre eles Davi, o mais novo.",
+			"relations": [{"person": "david", "label": "Filho"}],
+			"moments": ["Apresenta os filhos a Samuel (1Sm 16:8-10)", "Manda buscar o mais novo no pasto (1Sm 16:11-12)"],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "aaron",
+			"name": "Arão",
+			"era_id": "exodus",
+			"places": ["sin_desert"],
+			"references": ["Exod 16:2", "Exod 16:33-34"],
+			"summary": "Irmão de Moisés e porta-voz junto ao povo. Em Êxodo 16, guarda uma vasilha com maná para as gerações seguintes.",
+			"relations": [{"person": "moses", "label": "Irmão"}],
+			"moments": ["O povo murmura contra Moisés e Arão (Êx 16:2)", "Guarda um ômer de maná (Êx 16:33-34)"],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
 		}
 	]
 }

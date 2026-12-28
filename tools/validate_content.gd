@@ -138,10 +138,17 @@ func _market_errors(dialogues: DialogueDatabase, characters: Dictionary, regions
 			out.append("mercador %s em região inexistente" % mid)
 		if not m.get("goods", []).any(func(g): return mid in g.get("sold_by", [])):
 			out.append("mercador %s sem peças próprias (sold_by)" % mid)
+	# Renovável precisa servir para algo sempre: vender na feira ou alimentar um
+	# ofício, um fogo ou uma missão (categoria "material").
+	var materials := {}
+	for it in JsonUtil.read_collection("res://data/items", "items", PackedStringArray()):
+		if String(it.get("category", "")) == "material":
+			materials[String(it.id)] = true
 	for rid in regions:
 		for p in regions[rid].get("pickups", []):
-			if p.get("renewable", false) and not sales.has(String(p.get("item", ""))):
-				out.append("região %s: item renovável %s não é vendável na feira" % [rid, p.get("id")])
+			var item := String(p.get("item", ""))
+			if p.get("renewable", false) and not sales.has(item) and not materials.has(item):
+				out.append("região %s: item renovável %s não é vendável na feira nem material de ofício" % [rid, p.get("id")])
 	return out
 
 

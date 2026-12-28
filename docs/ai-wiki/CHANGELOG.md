@@ -3,6 +3,16 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-28 — v0.7.0: mundo vivo, modos, ofícios e quatro histórias novas
+- **Mundo vivo:** luz gradual, chuva, vento, areia e neblina por região; moradores com rotina que andam até o poço, o trabalho e o fogo; cerca de 60 conversas soltas; interiores mobiliados; descansar junto ao fogo.
+- **Laços e legado:** 22 moradores lembram do que você fez (diário); ecos fictícios entre épocas.
+- **Caminhos:** Mapa das Escrituras em árvore (10 experiências), trilha da serra como rota alternativa, missões com mais de uma saída.
+- **Modos e origem:** Jornada, Peregrino, Contemplativo; pastor, oleiro, mercador, escriba.
+- **Ofícios:** ceifa, mó, pão, tear, rede e pastoreio, além da roda.
+- **Histórias:** os anos de fartura e de fome (Gn 41–45), o pão da manhã (Êx 16), o caçula no pasto (1Sm 16), os outros barquinhos (Mc 4). 10 missões, 5 regiões, 7 cenas; 665 versículos importados.
+- **Correções:** legenda das cenas subia a cada troca; versão antiga no menu; HUD indica o Mapa (M) quando há caminho aberto.
+- **Testes:** 2.839 verificações em 13 seções, em paralelo com `tools/run_tests.ps1`.
+
 ## 2026-10-17 — Correções de playtest (sem versão nova)
 - Roda de Ezer só com Ezer conhecido; tendas decorativas (`tent_plain`) e pilha de retorno `@return` nos interiores.
 - Caravana no Egito não trava (SceneDirector `ALWAYS`, teto de espera); fim de cena atualiza NPCs/guia (`GameMap.refresh_world`).

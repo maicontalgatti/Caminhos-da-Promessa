@@ -11,16 +11,19 @@ aprende, **sem alterar o que a Bíblia narra**. Feito com Godot 4.7 e GDScript, 
 | | |
 |---|---|
 | ![Pastos de Dotã](docs/images/v04_dothan.png) | ![Mapa das Escrituras](docs/images/v04_scripture_map.png) |
+| ![Margem da Galileia](docs/images/v07_galilee.png) | ![Mapa das Escrituras em árvore](docs/images/v07_scripture_map.png) |
 | ![Diálogo com referência bíblica](docs/images/dialogue_scripture.png) | ![Bolsa do viajante](docs/images/v04_inventory.png) |
 
-*Capturas reais do jogo (v0.4–v0.5). Arte e sons ainda são provisórios.*
+*Capturas reais do jogo (v0.4–v0.7). Arte e sons ainda são provisórios.*
 
 ## Estado do desenvolvimento
-**v0.5.0, protótipo jogável.** Prontos e cobertos por testes automatizados:
-- três regiões (Aldeia em Canaã, Caminho das Caravanas, Pastos de Dotã) e cinco missões ligadas a
-  Gênesis 26 e 37;
-- diálogos com escolhas e consequências, diário com seis abas, descobertas, bolsa, colecionáveis;
-- Mapa das Escrituras, save com migração, efeitos sonoros procedurais;
+**v0.7.0, protótipo jogável.** Prontos e cobertos por testes automatizados:
+- dez experiências em árvore, de Gênesis a Marcos: os poços de Isaque, José em Dotã e no Egito, os anos
+  de fome, a travessia do mar, o maná, Rute, Davi no pasto, os pastores de Belém e a tempestade na Galileia;
+- mundo vivo: dia e noite graduais, chuva, vento, areia e neblina, moradores com rotina e conversas próprias;
+- três modos (Jornada, Peregrino, Contemplativo), quatro origens de viajante, ofícios e pastoreio;
+- diálogos com escolhas e consequências, diário, descobertas, bolsa, feira, colecionáveis;
+- save com migração, música e efeitos sonoros procedurais;
 - builds Windows e Linux com o SO no nome e autoteste do binário nativo.
 
 O conteúdo bíblico e histórico **ainda não passou por revisão humana**: está marcado como pendente
@@ -62,7 +65,8 @@ Requisitos: Windows 10/11 (o jogo e as ferramentas foram feitos nele; Linux roda
    & $g --headless --path . --import
    ```
 4. Jogue: `.\tools\godot\Godot_v4.7.2-stable_win64.exe --path .` (ou abra no editor e pressione **F5**).
-5. Rode os testes: `& $g --headless --path . res://tests/test_runner.tscn` (deve terminar em "0 falharam").
+5. Rode os testes: `& $g --headless --path . res://tests/test_runner.tscn` (deve terminar em "0 falharam"),
+   ou tudo em paralelo, em cerca de um minuto: `.\tools\run_tests.ps1`.
 
 Para gerar os executáveis (Windows e Linux): `.\criar_exe_atualizado.bat` (templates 4.7.2; ver
 [docs/build_windows.md](docs/build_windows.md)). Saída: `CaminhosDaPromessa-Windows.exe` e

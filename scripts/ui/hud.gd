@@ -39,6 +39,12 @@ var _tr_detail: Label
 var _tr_hint: Label
 var _tr_help: Label
 
+## Dia, fase e tempo que faz; com água e comida no modo Peregrino.
+var _clock: Label
+var _needs_box: HBoxContainer
+var _needs_bars := {}
+var _clock_left := 0.0
+
 var _toasts: VBoxContainer
 var _card_root: Control
 var _card_box: VBoxContainer
@@ -60,6 +66,7 @@ func _ready() -> void:
 	t.tween_property(controls, "modulate:a", 0.0, 2.0)
 	_build_context_panel()
 	_build_tracker()
+	_build_clock()
 	_build_toasts()
 	_build_card_layer()
 	QuestManager.context_changed.connect(refresh_context)
@@ -68,6 +75,7 @@ func _ready() -> void:
 	QuestManager.quest_started.connect(_on_quest_started)
 	QuestManager.quest_completed.connect(_on_quest_completed)
 	Discoveries.discovery_unlocked.connect(_on_discovery)
+	GameState.flag_changed.connect(_on_flag_changed)
 	refresh_context()
 	refresh_tracker()
 
@@ -75,6 +83,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_process_queue()
+	_clock_left -= delta
+	if _clock_left <= 0.0:
+		_clock_left = 0.5
+		refresh_clock()
 	var qid := QuestManager.primary_quest()
 	if qid != "" and QuestManager.hint_level(qid) == 0 and QuestManager.seconds_on_objective(qid) > NUDGE_AFTER:
 		_tr_help.modulate = Color(1, 1, 1, 0.55 + 0.45 * sin(_time * 4.0))
@@ -246,11 +258,67 @@ func _build_tracker() -> void:
 		box.add_child(l)
 
 
+# --- Dia, tempo e provisões ----------------------------------------------------
+
+func _build_clock() -> void:
+	var box := VBoxContainer.new()
+	box.name = "Clock"
+	box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	box.offset_left = 5
+	box.offset_top = -36
+	box.offset_bottom = -16
+	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	box.alignment = BoxContainer.ALIGNMENT_END
+	box.add_theme_constant_override("separation", 1)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	_needs_box = HBoxContainer.new()
+	_needs_box.add_theme_constant_override("separation", 4)
+	_needs_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_needs_box)
+	for k in Needs.KINDS:
+		_needs_box.add_child(UiStyle.outlined(String(Needs.LABELS[k]), 6))
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.max_value = 1.0
+		bar.step = 0.01
+		bar.custom_minimum_size = Vector2(34, 5)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.add_theme_stylebox_override("background", UiStyle.panel(Color(UiStyle.SHADOW, 0.7), UiStyle.WOOD, 1, 0))
+		bar.add_theme_stylebox_override("fill", UiStyle.panel(Color("#6f9bb8") if k == "water" else UiStyle.GOLD, UiStyle.WOOD, 1, 0))
+		_needs_box.add_child(bar)
+		_needs_bars[k] = bar
+	_clock = UiStyle.outlined("", 6)
+	box.add_child(_clock)
+	refresh_clock()
+
+
+func refresh_clock() -> void:
+	var interior := WorldManager.is_interior(WorldManager.current_region_id())
+	var sky := "" if interior or Weather.current() == Weather.CLEAR else " · " + Weather.label()
+	_clock.text = "Dia %d · %s%s" % [WorldClock.day_index() + 1, WorldClock.phase_label(), sky]
+	_needs_box.visible = PlayMode.needs_enabled()
+	if not _needs_box.visible:
+		return
+	for k in _needs_bars:
+		var before := float((_needs_bars[k] as ProgressBar).value)
+		var now := Needs.level(k)
+		(_needs_bars[k] as ProgressBar).value = now
+		if before > 0.0 and now <= 0.0:
+			show_toast("Você está com sede: procure um poço ou uma fonte." if k == "water" else "Você está com fome: coma algo da bolsa (I) ou descanse junto a um fogo.")
+
+
 func refresh_tracker() -> void:
+	if PlayMode.tracker() == "none":
+		_tracker.visible = false
+		return
 	var qid := QuestManager.primary_quest()
 	if qid == "":
 		if _free_explore_left <= 0.0:
 			_tracker.visible = false
+			if not _open_experiences().is_empty() and PlayMode.tracker() == "full":
+				_show_free_explore()
 		return
 	_tracker.visible = true
 	_tracker.modulate.a = 1.0
@@ -263,7 +331,7 @@ func refresh_tracker() -> void:
 	var route := objective_route(qid)
 	if route != "":
 		_tr_detail.text = "Siga para: " + route
-	_tr_detail.visible = _tr_detail.text != ""
+	_tr_detail.visible = _tr_detail.text != "" and PlayMode.tracker() == "full"
 	var lvl := QuestManager.hint_level(qid)
 	_tr_hint.visible = lvl > 0
 	_tr_hint.text = "Pista %d/3: %s" % [lvl, QuestManager.hint_text(qid)] if lvl > 0 else ""
@@ -281,17 +349,42 @@ func objective_route(qid: String) -> String:
 	return String(ex.get("label", GameData.get_region(there).get("display_name", there)))
 
 
+## Títulos das experiências abertas e ainda não começadas.
+func _open_experiences() -> PackedStringArray:
+	var out := PackedStringArray()
+	for xid in WorldManager.experience_order:
+		if WorldManager.experience_state(xid) == "available":
+			out.append(String(WorldManager.experience(xid).title))
+	return out
+
+
 func _show_free_explore() -> void:
+	if PlayMode.tracker() == "none":
+		return
 	_tracker.visible = true
 	_tracker.modulate.a = 1.0
 	_tr_title.text = "SUA JORNADA"
-	_tr_text.text = "› Exploração livre"
-	_tr_detail.text = "Converse e examine: ainda há muito para descobrir."
+	var open := _open_experiences()
+	if open.is_empty():
+		_tr_text.text = "› Exploração livre"
+		_tr_detail.text = "Converse e examine: ainda há muito para descobrir."
+	else:
+		_tr_text.text = "› Abra o Mapa das Escrituras (M)"
+		_tr_detail.text = "Caminho aberto: %s." % open[0] if open.size() == 1 else "Caminhos abertos: %s." % ", ".join(open)
 	_tr_detail.visible = true
 	_tr_hint.visible = false
 	_tr_help.text = "J: diário"
-	_free_explore_left = FREE_EXPLORE_TIME
+	# Na Jornada, o aviso de caminho aberto fica até a próxima missão.
+	_free_explore_left = INF if not open.is_empty() and PlayMode.tracker() == "full" else FREE_EXPLORE_TIME
 	_tracker.reset_size()
+
+
+## Trocar o modo de jogo no meio da jornada muda o painel e as barras na hora.
+func _on_flag_changed(flag: String, _value: Variant) -> void:
+	if flag == PlayMode.MODE_FLAG:
+		_free_explore_left = 0.0
+		refresh_tracker()
+		refresh_clock()
 
 
 func _on_quest_started(qid: String) -> void:

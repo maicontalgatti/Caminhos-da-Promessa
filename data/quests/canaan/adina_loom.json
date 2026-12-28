@@ -1,0 +1,81 @@
+{
+	"_comment": "Caminhos novos (mundo vivo). História pessoal de Adina.",
+	"quests": [
+		{
+			"id": "adina_loom",
+			"title": "O pano da irmã",
+			"category": "side",
+			"description": "Adina não consegue terminar o pano do casamento da irmã. O tear está à espera.",
+			"type": "assist",
+			"classification": "plausible_fiction",
+			"classification_note": "Pessoas, objetos e lugar são criados para o jogo. Nada aqui muda ou acrescenta algo ao relato bíblico.",
+			"region": "canaan_village",
+			"place_id": "canaan_village",
+			"era_id": "patriarchs",
+			"references": ["Prov 31:13"],
+			"theme": "Família, distância e gestos que se herdam",
+			"people": [],
+			"fictional_characters": ["adina"],
+			"intro": "Do lado de dentro da casa larga, um tear parou no meio.",
+			"start": {"event": "custom", "id": "adina_asks_cloth"},
+			"prerequisites": {"quests_completed": ["canaan_wells"], "flags": []},
+			"objectives": [
+				{
+					"id": "weave_cloth",
+					"type": "collect_item",
+					"text": "Consiga um tecido de lã.",
+					"detail": "Teça no tear de Adina (três tufos de lã) ou encontre um pano pronto.",
+					"complete_on": {"event": "inventory", "id": "wool_cloth", "count": 1},
+					"targets": [
+						{"type": "examinable", "id": "adina_loom_ex", "region": "canaan_adina_house"},
+						{"type": "pickup", "id": "tr_cv_wool_1"},
+						{"type": "pickup", "id": "tr_cv_wool_2"}
+					],
+					"hints": [
+						"Lã presa na cerca também é lã.",
+						"Há tufos de lã perto do curral. O tear fica na casa larga, ao norte da praça.",
+						"Junte 3 tufos de lã, entre na casa de Adina e use o tear. Um pano comprado na feira também serve."
+					],
+					"log": "Você conseguiu o pano que faltava."
+				},
+				{
+					"id": "deliver_cloth",
+					"type": "deliver_item",
+					"text": "Leve o tecido a Adina.",
+					"detail": "Ela está com as ovelhas.",
+					"complete_on": {"event": "item_delivered", "id": "wool_cloth"},
+					"targets": [{"type": "npc", "id": "adina"}],
+					"hints": ["Quem espera um pano olha para a estrada.", "Adina fica junto ao curral, ao sul da praça.", "Converse com Adina com o tecido na bolsa."],
+					"log": "Adina recebeu o pano."
+				},
+				{
+					"id": "tie_knot",
+					"type": "make_choice",
+					"text": "Dê o nó na ponta do tecido.",
+					"detail": "Na família de Adina, são três voltas e uma laçada.",
+					"complete_on": {"event": "choice_made", "id": "adina_knot"},
+					"targets": [{"type": "npc", "id": "adina"}],
+					"hints": ["Um pano só está pronto quando a ponta está presa.", "Adina quer que você dê o último nó.", "Converse com Adina e escolha como fazer o nó."],
+					"log": "Você deu o nó da família de Adina."
+				}
+			],
+			"rewards": {"items": [{"item": "sheep_cheese", "qty": 2}], "flags": ["adina_cloth_done"]},
+			"discoveries": ["wool_dyes"],
+			"completion": {
+				"title": "Três voltas e uma laçada",
+				"references": [],
+				"summary": [
+					"O pano da irmã de Adina vai atravessar as colinas com um nó que você aprendeu a fazer.",
+					"Provérbios 31:13 fala da mulher que busca lã e linho e trabalha com as próprias mãos. Adina, a irmã e o casamento são ficção do jogo."
+				],
+				"unlock": [],
+				"next": "Quem aprende um nó acaba reparando nos nós dos outros."
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Escrito pelo agente de IA com o texto da tradução carregada (bpm). Aguarda roteirista, verificador bíblico e revisão humana."
+			}
+		}
+	]
+}

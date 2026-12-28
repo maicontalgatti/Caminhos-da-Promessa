@@ -11,7 +11,7 @@
 			"dialogue_id": "adina_talk",
 			"sprite": {"sheet": "res://assets/characters/adina.png", "hframes": 6, "vframes": 4, "directions": 4},
 			"behavior": {"type": "wander", "speed": 22, "wander_radius": 36},
-			"schedule": {"night": "home"}
+			"schedule": {"evening": {"at": [268, 436], "do": "idle", "face": "left"}, "night": {"at": [584, 172], "do": "idle", "face": "down"}, "rain": {"at": [584, 172], "do": "idle", "face": "down"}}
 		},
 		{
 			"id": "ezer",
@@ -22,6 +22,7 @@
 			"description": "Oleiro idoso; molda jarros e panelas para a aldeia.",
 			"dialogue_id": "ezer_talk",
 			"sprite": {"sheet": "res://assets/characters/ezer.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"schedule": {"evening": {"at": [276, 398], "do": "idle", "face": "left"}, "rain": {"at": [740, 236], "do": "idle", "face": "down"}},
 			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
 		},
 		{
@@ -33,6 +34,7 @@
 			"description": "Mercador que vende frutas, azeite e notícias das caravanas.",
 			"dialogue_id": "yaron_talk",
 			"sprite": {"sheet": "res://assets/characters/yaron.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"schedule": {"evening": {"at": [226, 440], "do": "idle", "face": "right"}, "night": {"at": [226, 440], "do": "idle", "face": "right"}},
 			"behavior": {"type": "idle", "facing_x": 1, "facing_y": 0}
 		},
 		{
@@ -45,7 +47,7 @@
 			"dialogue_id": "ari_talk",
 			"sprite": {"sheet": "res://assets/characters/ari.png", "hframes": 6, "vframes": 4, "directions": 4},
 			"behavior": {"type": "wander", "speed": 34, "wander_radius": 60},
-			"schedule": {"night": "home"}
+			"schedule": {"day": {"at": [470, 430], "do": "wander", "radius": 44}, "evening": {"at": [250, 450], "do": "idle", "face": "up"}, "night": {"at": [250, 450], "do": "idle", "face": "up"}, "rain": {"at": [424, 414], "do": "idle", "face": "down"}}
 		},
 		{
 			"id": "sheep",

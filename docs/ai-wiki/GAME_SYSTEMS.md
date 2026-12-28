@@ -8,16 +8,20 @@ Arquivos e interfaces em [ARCHITECTURE_MAP.md](ARCHITECTURE_MAP.md).
 | Movimento | 8 direções, Shift corre, colisão e profundidade por Y | automático + capturas | art_bible, architecture |
 | Interação | balão "E" + verbo no alvo mais próximo à frente; E ou Espaço | automático | architecture |
 | Diálogo | digitação letra a letra, retrato, escolhas, condições, flags, efeitos | automático | game_design, quests |
-| NPCs | parado ou passeio; `schedule.night` (home/hidden); lembram conversas por flags | automático | architecture |
-| Ciclo dia/noite | 4 fases por `play_time` (8 min ≈ 1 dia); tinta no mapa; fogueiras à noite; condição `day_phase` | automático | art_bible, WorldClock |
+| NPCs | parados, em passeio ou com rotina: `schedule` por fase do dia e `rain`; andam pelo mapa até a parada; lembram conversas por flags | automático (toda parada tem caminho) | ADR-033 |
+| Ciclo dia/noite | luz gradual (8 min ≈ 1 dia); fogueiras à noite; condição `day_phase`; descansar pula para a fase escolhida sem contar como tempo jogado | automático + capturas | WorldClock, ADR-031, ADR-033 |
+| Tempo que faz | céu limpo, nublado, chuva, vento, areia e neblina por região, dia e fase; sempre igual para quem volta; som próprio e trovão raro | automático + capturas; sem escuta | `data/living/weather.json`, ADR-033 |
+| Conversas soltas e laços | moradores fictícios falam entre si perto do jogador; o diário guarda os momentos vividos com cada um | automático | `data/living/`, ADR-033 |
+| Modos e origem | Jornada, Peregrino (sem seta; água e comida, que só afetam a corrida) e Contemplativo (tudo aberto); quatro origens com presente e saídas próprias | automático + capturas | ADR-034 |
 | Interiores | porta/tenda → `travel` para mapa pequeno; saída de volta à aldeia | automático | architecture |
 | Viajante | nome e tom de pele no novo jogo e na pausa; roupas na feira | automático | TravelerLook, ADR-030 |
-| Ofícios | minijogo de timing (`Craft` + `CraftScreen`); 1×/dia na roda de Ezer → tigela vendável | automático | data/crafts, ADR-031 |
+| Ofícios | roda, ceifa, mó, pão, tear e rede (`Craft` + `CraftScreen`: ritmo, vaivém, calor, sequência), com custo e rendimento em itens | automático + capturas | data/crafts, ADR-037 |
+| Pastoreio | ovelhas fogem devagar de quem chega e entram no cercado; feito quando todas entram | automático (pastor simulado nos dois mapas) | `scripts/world/herd.gd`, ADR-037 |
 | Prólogo | ao iniciar novo jogo; Esc pula; "Rever abertura" na pausa; não repete ao carregar | automático + capturas | quests |
 | HUD de contexto | lugar, época, referência ativa, "Você está em" e "Siga para"; Tab recolhe; C contexto | automático + capturas | quests |
 | Regiões e viagem | Aldeia em Canaã, Caminho das Caravanas, Pastos de Dotã; saídas com condição, escurecimento, título da região, salvamento automático ao chegar | automático + capturas | architecture, ADR-021 |
 | Mapa das Escrituras (M) | experiências por época; cartão "OUTRO MOMENTO DA HISTÓRIA"; botão Iniciar / Continuar / Revisitar leva ao destino (`travel`, `entry_if`, `stages`); planejadas visíveis e não jogáveis; atlas de lugares dentro dele | automático (capturas anteriores ao botão) | ADR-024, ADR-028, quests |
-| Cenas dirigidas | o jogador assiste: câmera, figurantes (personagens ou silhuetas), luz, efeitos (brilho, coluna, vento, paredes de água, poeira), legendas bíblicas ou identificadas; Esc pula para o estado final; não repete; nunca dá item | automático (só dados de teste; sem cena real nem captura) | quests, ADR-028 |
+| Cenas dirigidas | o jogador assiste: câmera, figurantes (personagens ou silhuetas), luz, efeitos (brilho, coluna, vento, chuva, ondas, paredes de água, poeira), legendas bíblicas ou identificadas; Esc pula para o estado final; não repete; nunca dá item | automático + capturas | quests, ADR-028, ADR-036 |
 | Luz por estado | `lighting` da região (prioridade); senão ciclo dia/noite; `day_cycle: false` fixa interiores | automático | quests, ADR-028, WorldClock |
 | Passagem de saída | saída com `passage` mostra o cartão antes de atravessar | automático | quests, ADR-028 |
 | Bolsa (I) | 12 espaços + essenciais; coleta no mapa sem duplicar; entregar, receber e trocar em diálogo; descartar (exceto protegidos) | automático + capturas | ADR-023, quests |
@@ -32,7 +36,7 @@ Arquivos e interfaces em [ARCHITECTURE_MAP.md](ARCHITECTURE_MAP.md).
 | Áudio | passos por superfície, som em todos os botões, interação por material, bolsa, diálogo, marcos de missão, ambiente por região; 6 volumes salvos (menu e pausa). Sons procedurais **sem escuta humana** (KI-16) | automático (não avalia timbre) | [audio.md](../audio.md), ADR-026 |
 | Debug (F3) | só no editor/debug: flags, eventos, descobertas, missões | carregamento conferido | quests |
 
-Nenhum sistema foi validado por uma pessoa jogando (KNOWN_ISSUES KI-02).
+A v0.7 ainda não foi jogada por uma pessoa (KNOWN_ISSUES KI-02 e KI-27).
 
 ## Como adicionar uma missão
 1. Leia [BIBLICAL_RULES.md](BIBLICAL_RULES.md) e o formato em [docs/quests.md](../quests.md#formato-de-missão-dataquestsregiãojson-chave-quests).

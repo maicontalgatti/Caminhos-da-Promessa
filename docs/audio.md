@@ -9,7 +9,7 @@ Decisão de arquitetura: ADR-026 em [DECISIONS.md](ai-wiki/DECISIONS.md).
   `data/audio/sfx.json`.
 - **Buses** (`default_bus_layout.tres`): Master → Music, SFX, UI, Ambience, Voice. O Master tem um limitador
   (teto -0,5 dB) contra picos. A Música tem o diretor de música temática (seção abaixo); a Voz ainda não tem conteúdo.
-- **Todos os 131 arquivos atuais são procedurais**, gerados por `tools/audio/generate_sfx.gd` (síntese em
+- **Todos os 138 arquivos atuais são procedurais**, gerados por `tools/audio/generate_sfx.gd` (síntese em
   GDScript, sem amostras de terceiros e sem serviços pagos). São provisórios: **precisam de escuta humana**
   (ver abaixo) e podem ser trocados por gravações com o mesmo nome de arquivo, sem mexer no código.
 - `scripts/core/sfx.gd` (`Sfx.play`) ficou como compatibilidade: traduz os nomes antigos e chama o `AudioManager`.

@@ -71,6 +71,8 @@ func _run() -> void:
 	check(QuestManager.db.errors.is_empty() and QuestManager.db.order.has("canaan_wells"), "missão dos poços carregada %s" % [QuestManager.db.errors])
 	var scenes := SceneDatabase.new()
 	scenes.load_dir()
+	check(LivingWorld.barks().size() >= 40 and LivingWorld.bark_errors.is_empty() and Bonds.all().size() >= 15, "conversas soltas (%d) e laços (%d) carregados" % [LivingWorld.barks().size(), Bonds.all().size()])
+	check(PlayMode.origins().size() == 4 and Weather.states().size() >= 5 and Weather.errors.is_empty(), "modos, origens e tempo carregados")
 	check(scenes.errors.is_empty() and scenes.order.size() == JsonUtil.read_collection(SceneDatabase.SCENES_DIR, "scenes", PackedStringArray()).size(),
 		"cenas dirigidas de data/scenes carregadas (%d) %s" % [scenes.order.size(), scenes.errors])
 	var director := SceneDirector.new()

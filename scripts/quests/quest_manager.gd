@@ -314,8 +314,10 @@ func missing_requirements(quest_id: String) -> PackedStringArray:
 	var t: Dictionary = q.get("start", {})
 	if not _trigger_met(t):
 		out.append("gatilho de início: %s:%s" % [t.get("event"), t.get("id")])
+	# Modo Contemplativo: a experiência foi aberta fora de ordem, de propósito.
+	var free: bool = PlayMode.opens_all() and String(t.get("event", "")) == "experience_started"
 	for pre in q.get("prerequisites", {}).get("quests_completed", []):
-		if status(pre) != "completed":
+		if status(pre) != "completed" and not free:
 			out.append("concluir a missão %s" % pre)
 	for f in q.get("prerequisites", {}).get("flags", []):
 		if not GameState.get_flag(f):

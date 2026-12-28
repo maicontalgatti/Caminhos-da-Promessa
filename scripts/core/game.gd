@@ -57,6 +57,7 @@ func _ready() -> void:
 	journal.presentation_requested.connect(play_presentation)
 	cinematic.finished.connect(_on_cinematic_finished)
 	DialogueManager.action_requested.connect(_on_dialogue_action)
+	DialogueManager.dialogue_started.connect(_on_dialogue_started)
 	WorldManager.travel_requested.connect(_on_travel_requested)
 	WorldManager.passage_requested.connect(_on_passage_requested)
 
@@ -75,6 +76,8 @@ func _exit_tree() -> void:
 	AudioManager.stop_ambience()
 	if DialogueManager.action_requested.is_connected(_on_dialogue_action):
 		DialogueManager.action_requested.disconnect(_on_dialogue_action)
+	if DialogueManager.dialogue_started.is_connected(_on_dialogue_started):
+		DialogueManager.dialogue_started.disconnect(_on_dialogue_started)
 	if WorldManager.travel_requested.is_connected(_on_travel_requested):
 		WorldManager.travel_requested.disconnect(_on_travel_requested)
 	if WorldManager.passage_requested.is_connected(_on_passage_requested):
@@ -206,11 +209,42 @@ func _on_dialogue_action(action: Dictionary) -> void:
 		market_screen.open(String(action.market))
 	elif action.has("craft"):
 		craft_screen.open(String(action.craft))
+	elif action.has("rest"):
+		rest_until(String(action.rest))
 	elif action.get("travel") is Dictionary:
 		var t: Dictionary = action.travel
 		var err := WorldManager.travel(String(t.get("region", "")), String(t.get("entry", "default")))
 		if err != "":
 			push_warning("Game: viagem pelo diálogo falhou (%s)" % err)
+
+
+## Examinar uma fonte mata a sede no modo Peregrino.
+func _on_dialogue_started(id: String) -> void:
+	if Needs.drink_at(id):
+		hud.show_toast("Você bebe e enche o que leva.")
+
+
+## Descansar até uma fase do dia: escurece, avança o relógio e salva.
+func rest_until(phase: String) -> void:
+	if _traveling or cinematic.is_playing() or scene_director.is_playing():
+		return
+	_traveling = true
+	GameState.block_ui("travel")
+	await SceneRouter.fade_out()
+	WorldClock.advance_to(phase)
+	if PlayMode.needs_enabled():
+		Needs.refill()
+	map.refresh_world()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	hud.refresh_clock()
+	await SceneRouter.fade_in()
+	GameState.unblock_ui("travel")
+	_traveling = false
+	hud.show_toast("Você descansou. %s, %s." % [WorldClock.phase_label(), Weather.label().to_lower()])
+	QuestManager.evaluate()
+	if GameState.in_game:
+		GameState.save_game()
 
 
 func _on_cinematic_finished(kind: String, id: String, skipped: bool) -> void:

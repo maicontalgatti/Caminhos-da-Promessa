@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/manna_patch.png" id="1_fdlpe"]
+
+[node name="MannaPatch" type="StaticBody2D" unique_id=1874766908]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1018891505]
+texture = ExtResource("1_fdlpe")
+centered = false
+offset = Vector2(-16, -8)

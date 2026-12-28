@@ -1,5 +1,25 @@
 # Histórico de implementação
 
+## 2026-12-28 — v0.7.0: mundo vivo, modos, ofícios e quatro histórias (Claude)
+
+### Pedido
+Levar o jogo "para outro nível" em complexidade e imersão; o criador autorizou construir os seis pacotes propostos e testar depois.
+
+### Entregue
+- `data/living/` e `scripts/world/{living_world,map_nav,weather,weather_fx,ambient_life,bonds,needs,herd,herd_sheep}.gd`, `scripts/core/play_mode.gd` (ADR-033, ADR-034, ADR-037).
+- Mapas novos: trilha da serra, celeiros do Egito, deserto de Sim, colinas de Belém, margem da Galileia e casa do tear.
+- 10 missões, 7 cenas, 20 descobertas, 4 apresentações, 4 histórias no catálogo; 665 versículos importados do arquivo oficial.
+- Mapa das Escrituras em árvore (ADR-035); cenas com chuva e ondas (ADR-036).
+- `tools/run_tests.ps1`; seções `quests`, `systems` e `routines` na suíte.
+
+### Problemas encontrados e corrigidos
+- A missão do tear não começava para quem não tinha a escolha do queijo gravada: convite também no diálogo comum de Adina.
+- A legenda das cenas subia a cada troca de texto (`reset_size()`): agora fica presa à base.
+- A parada de chuva de Ezer caía em colisão; versão "v0.1.0" fixa no menu; Shira cumprimentava como conhecida quem abria o maná fora de ordem.
+
+### Não verificado
+- Sessão de jogo humana, escuta dos sons novos, revisão bíblica e histórica (KI-27, KI-28).
+
 ## 2026-10-16 — Configurações bugadas no menu
 
 ### Pedido

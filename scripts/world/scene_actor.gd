@@ -3,12 +3,14 @@ extends Node2D
 ## Figurante temporário de uma cena dirigida: um personagem de data/characters
 ## (folha de sprite) ou uma silhueta desenhada por código ("silhouette_<tipo>",
 ## com tipo deduzido do nome: family, camel, donkey, flock, sheep, goat, child,
-## youth, elder, staff, merchant; o resto vira uma pessoa). Sem colisão nem
+## youth, elder, staff, merchant, boat, quail; o resto vira uma pessoa). Sem colisão nem
 ## interação: só aparece, anda e posa.
 
 const FACING_VECTORS := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 const SILHOUETTE_COLOR := Color(0.17, 0.13, 0.11, 0.92)
-const KINDS := ["family", "camel", "donkey", "flock", "sheep", "goat", "child", "youth", "elder", "staff", "merchant"]
+const KINDS := ["family", "camel", "donkey", "flock", "sheep", "goat", "child", "youth", "elder", "staff", "merchant", "boat", "quail"]
+const HULL := Color("#5b3d26")
+const SAIL := Color("#cdbb93")
 
 var actor_id := ""
 var sprite_id := ""
@@ -19,6 +21,7 @@ var color := SILHOUETTE_COLOR
 var _sprite: CharacterSprite
 var _last_pos := Vector2.ZERO
 var _velocity := Vector2.ZERO
+var _t := 0.0
 
 
 func setup(id: String, sprite: String, at: Vector2, facing_name: String, pose_name: String) -> void:
@@ -87,6 +90,9 @@ func walk(path: Array, speed: float) -> Array:
 func _process(delta: float) -> void:
 	_velocity = (position - _last_pos) / maxf(delta, 0.0001)
 	_last_pos = position
+	if kind in ["boat", "quail"]:
+		_t += delta
+		queue_redraw()
 	if _velocity.length() > 2.0:
 		facing = _velocity.normalized()
 		if is_silhouette():
@@ -121,6 +127,10 @@ func _draw() -> void:
 			_person(Vector2.ZERO, 0.85, flip)
 		"elder", "staff":
 			_person(Vector2.ZERO, 1.0, flip, true)
+		"boat":
+			_boat(flip)
+		"quail":
+			_quails()
 		"merchant":
 			draw_rect(Rect2(-5 * flip - (2 if flip > 0 else 0), -11, 3, 6), color.darkened(0.15))
 			_person(Vector2.ZERO, 1.0, flip, true)
@@ -152,6 +162,48 @@ func _person(at: Vector2, s: float, flip: float, staff := false) -> void:
 	elif pose == "fear":
 		draw_line(at + Vector2(-2, -h + 1) * s, at + Vector2(-3, -h - 4) * s, color, 1.0)
 		draw_line(at + Vector2(2, -h + 1) * s, at + Vector2(3, -h - 4) * s, color, 1.0)
+
+
+## Barco de vela visto de longe, com gente a bordo (vultos, sem ninguém
+## identificado). Balança conforme o mar da cena (SceneFx.sea). "bare" no nome
+## do sprite = vela recolhida.
+func _boat(flip: float) -> void:
+	var sea := SceneFx.sea
+	var phase := _t * (1.1 + sea * 1.6) + position.x * 0.03
+	draw_set_transform(Vector2(0, sin(phase) * (0.6 + 3.4 * sea)), sin(phase * 0.8 + 0.7) * (0.02 + 0.2 * sea) * flip)
+	var hull := PackedVector2Array([Vector2(-22, -7), Vector2(-15, 1), Vector2(14, 1), Vector2(23, -8), Vector2(16, -5), Vector2(-15, -4)])
+	for x: float in [-11.0, -5.0, 1.0, 7.0, 12.0]:
+		var h := 6.0 if sea < 0.3 else 4.5
+		draw_rect(Rect2(x * flip - 1.5, -4.0 - h, 3, h), color)
+		draw_circle(Vector2(x * flip, -5.0 - h), 1.6, color)
+	draw_line(Vector2(0, -3), Vector2(0, -30), HULL.darkened(0.2), 1.0)
+	if sprite_id.contains("bare"):
+		draw_line(Vector2(-10, -26), Vector2(10, -26), SAIL, 2.0)
+	else:
+		draw_colored_polygon(PackedVector2Array([Vector2(-10, -28), Vector2(10, -28), Vector2(12, -13), Vector2(-8, -13)]), SAIL)
+		draw_line(Vector2(-10, -28), Vector2(10, -28), HULL, 1.0)
+	for i in hull.size():
+		hull[i].x *= flip
+	draw_colored_polygon(hull, HULL)
+	draw_line(Vector2(-20 * flip, -5), Vector2(20 * flip, -6), HULL.lightened(0.25), 1.0)
+	draw_line(Vector2(-16, 2), Vector2(15, 2), Color(SceneFx.FOAM, 0.35 + 0.4 * sea), 1.0)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Bando de codornizes: batem asas enquanto se movem e pousam no chão.
+func _quails() -> void:
+	var flying := _velocity.length() > 2.0
+	for i in 9:
+		var at := Vector2(fmod(i * 17.0, 46.0) - 23.0, fmod(i * 11.0, 27.0) - 13.0)
+		if flying:
+			var up := sin(_t * 18.0 + i * 1.3) * 2.0
+			at.y -= 14.0 + (i % 3) * 3.0
+			draw_line(at, at + Vector2(-3, -up), color, 1.0)
+			draw_line(at, at + Vector2(3, -up), color, 1.0)
+			draw_rect(Rect2(at - Vector2(1, 0), Vector2(2, 2)), color)
+		else:
+			draw_circle(at, 1.8, Color(0.42, 0.31, 0.2))
+			draw_rect(Rect2(at + Vector2(1, -3), Vector2(1, 2)), Color(0.35, 0.25, 0.16))
 
 
 func _camel(flip: float) -> void:

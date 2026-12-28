@@ -187,6 +187,12 @@
 			"old_hundredth"
 		],
 		"regions": {
+			"canaan_adina_house": ["old_hundredth", "ode_to_joy"],
+			"hill_path": ["amazing_grace", "old_hundredth"],
+			"egypt_granaries": ["orig_nile", "amazing_grace"],
+			"sin_desert": ["orig_sea_night", "amazing_grace"],
+			"bethlehem_hills": ["orig_harvest", "old_hundredth"],
+			"galilee_shore": ["ode_to_joy", "amazing_grace"],
 			"canaan_village": [
 				"old_hundredth",
 				"ode_to_joy"
@@ -223,6 +229,10 @@
 			]
 		},
 		"quests": {
+			"joseph_famine_years": ["orig_nile", "amazing_grace"],
+			"manna_morning": ["orig_sea_night", "theme:provid\u00eancia"],
+			"david_keeper": ["orig_harvest", "old_hundredth"],
+			"galilee_other_boats": ["ode_to_joy", "amazing_grace"],
 			"_comment": "Só missões principais; secundárias e de exploração seguem a região.",
 			"canaan_wells": [
 				"old_hundredth",
@@ -260,6 +270,13 @@
 			]
 		},
 		"scenes": {
+			"egypt_years_pass": ["orig_nile"],
+			"egypt_brothers_bow": ["orig_dothan_lament"],
+			"egypt_weeping_heard": ["amazing_grace"],
+			"sin_quails_dew": ["orig_sea_night"],
+			"david_called": ["old_hundredth"],
+			"galilee_storm_boat": [],
+			"galilee_storm_shore": [],
 			"joseph_caravan_departs": [
 				"orig_dothan_lament"
 			],
@@ -277,6 +294,10 @@
 			]
 		},
 		"presentations": {
+			"gen_045_reconciliation": ["amazing_grace"],
+			"exod_016_manna": ["amazing_grace"],
+			"1sam_016_david": ["old_hundredth"],
+			"mark_004_storm": ["amazing_grace"],
 			"gen_026_wells": [
 				"old_hundredth"
 			],

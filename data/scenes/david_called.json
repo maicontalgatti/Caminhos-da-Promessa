@@ -1,0 +1,65 @@
+{
+	"_comment": "1 Samuel 16:11-13 visto do pasto: alguém vem buscar o caçula de Jessé. O que acontece na casa só aparece no texto.",
+	"scenes": [
+		{
+			"id": "david_called",
+			"region": "bethlehem_hills",
+			"title": "Mandaram buscar o mais novo",
+			"classification": "recorded_event",
+			"classification_note": "Representação de 1 Samuel 16:11-13 vista de longe. O caminho do mensageiro e quem fica com o rebanho são do jogo; a unção não é encenada.",
+			"references": ["1Sam 16:11-13"],
+			"skippable": true,
+			"on_end": {"unlock": ["david_called"], "phase": "evening"},
+			"steps": [
+				{"type": "camera", "to": [560, 240], "time": 2.5, "zoom": 1.0, "wait": true},
+				{"type": "actor", "id": "flock_a", "sprite": "silhouette_flock", "at": [520, 236], "facing": "right"},
+				{"type": "actor", "id": "flock_b", "sprite": "silhouette_flock", "at": [580, 214], "facing": "left"},
+				{"type": "actor", "id": "flock_c", "sprite": "silhouette_sheep", "at": [552, 268], "facing": "right"},
+				{"type": "actor", "id": "david", "sprite": "silhouette_youth_staff", "at": [600, 246], "facing": "left"},
+				{"type": "move", "actor": "flock_a", "path": [[534, 232]], "speed": 5},
+				{"type": "move", "actor": "flock_c", "path": [[566, 262]], "speed": 5},
+				{
+					"type": "caption",
+					"text": "No pasto do alto, um rapaz anda devagar entre as ovelhas. Para, conta, anda outra vez.",
+					"kind": "narration",
+					"wait": true
+				},
+				{"type": "caption", "text": "(1 Samuel 16 conta o que acontecia, àquela hora, na casa de Jessé.)", "kind": "context", "wait": true},
+				{"type": "camera", "to": [330, 250], "time": 2.5, "zoom": 0.85, "wait": true},
+				{"type": "actor", "id": "messenger", "sprite": "silhouette_person", "at": [176, 150], "facing": "down"},
+				{"type": "move", "actor": "messenger", "path": [[176, 340], [470, 344], [506, 300], [560, 262], [580, 250]], "speed": 62},
+				{"type": "caption", "scripture": "1Sam 16:11", "wait": true},
+				{"type": "camera", "to": [520, 270], "time": 3, "zoom": 1.0, "wait": true},
+				{"type": "wait", "time": 3.5},
+				{
+					"type": "caption",
+					"text": "O homem fala depressa e aponta para a cidade. O rapaz olha para as ovelhas antes de olhar para ele.",
+					"kind": "narration",
+					"wait": true
+				},
+				{"type": "actor", "id": "other", "sprite": "silhouette_elder", "at": [470, 336], "facing": "right"},
+				{"type": "move", "actor": "other", "path": [[506, 300], [552, 250]], "speed": 36},
+				{"type": "wait", "time": 2.0},
+				{
+					"type": "caption",
+					"text": "Alguém fica com o rebanho. (O texto não conta quem ficou neste dia; esta pessoa é ficção do jogo.)",
+					"kind": "fiction",
+					"wait": true
+				},
+				{"type": "move", "actor": "messenger", "path": [[506, 300], [470, 344], [176, 340], [176, 160]], "speed": 58},
+				{"type": "move", "actor": "david", "path": [[520, 300], [484, 344], [190, 340], [180, 160]], "speed": 56},
+				{"type": "camera", "to": [330, 290], "time": 4, "zoom": 0.85, "wait": false},
+				{"type": "caption", "scripture": "1Sam 16:12", "wait": true},
+				{"type": "wait", "time": 2},
+				{"type": "caption", "scripture": "1Sam 16:13", "wait": true},
+				{"type": "caption", "text": "O pasto fica como estava. Só falta uma pessoa nele.", "kind": "narration", "wait": true},
+				{"type": "camera", "follow": "player", "time": 2, "wait": true}
+			],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Proposta do agente de IA, com legendas do texto bpm importado. Aguarda verificador bíblico, revisor histórico e revisão humana."
+			}
+		}
+	]
+}

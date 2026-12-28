@@ -138,6 +138,204 @@
 				{"heading": "Sobre esta apresentação", "reference": "", "credit": true, "text": "Os trechos foram tirados de Lucas 2; leia o capítulo inteiro numa Bíblia para conhecer o relato completo. As notas são do jogo. O texto não dá a data do nascimento, e o jogo não mostra ano. A luz, os três pastores e a casa são representação. O viajante, Tamir, Shai e o rebanho deles são criações do jogo e não fazem parte deste relato."}
 			],
 			"verification": {"status": "pending_review", "reviewer": "", "notes": "Trechos citados da tradução carregada (BPM, importada do arquivo oficial): Luke 2:4, 2:8-20. Lc 2:1-3 e 2:5-7 só em paráfrase própria até serem importados. Notas segundo research_biblical.md e research_historical.md. Aguarda revisão humana."}
+		},
+		{
+			"id": "gen_045_reconciliation",
+			"title": "José e os irmãos",
+			"reference": "Gen 39:20-45:28",
+			"classification": "recorded_event",
+			"story_id": "gen_045_joseph_brothers",
+			"unlock": ["joseph_reconciled"],
+			"steps": [
+				{
+					"heading": "Na prisão",
+					"reference": "Gen 39:20-23",
+					"scripture": "Gen 39:21",
+					"text": "Acusado falsamente na casa de Potifar, José é preso. O texto repete que o SENHOR estava com ele."
+				},
+				{
+					"heading": "Os sonhos do faraó",
+					"reference": "Gen 41:14-32",
+					"scripture": "Gen 41:16",
+					"text": "Dois anos depois de interpretar os sonhos de dois presos, José é chamado às pressas. Ele ouve os sonhos das vacas e das espigas e diz que são um só: sete anos de fartura e sete de fome."
+				},
+				{"heading": "Anos de fartura", "reference": "Gen 41:46-49", "scripture": "Gen 41:49", "text": "José recolhe e guarda o alimento de sete anos."},
+				{"heading": "Anos de fome", "reference": "Gen 41:53-57", "scripture": "Gen 41:54", "text": "A fome chega a todas as terras. José abre os armazéns."},
+				{
+					"heading": "Dez irmãos",
+					"reference": "Gen 42:1-8",
+					"scripture": "Gen 42:6",
+					"text": "Jacó manda os filhos comprar cereal. Eles não reconhecem o governador; ele os reconhece. O texto lembra que José se recordou dos sonhos que tivera (42:9)."
+				},
+				{
+					"heading": "O que eles diziam entre si",
+					"reference": "Gen 42:21-24",
+					"scripture": "Gen 42:21",
+					"text": "Os irmãos falam da culpa que carregam, sem saber que José os entende. Ele se afasta e chora."
+				},
+				{
+					"heading": "A segunda viagem",
+					"reference": "Gen 43:1-44:34",
+					"text": "A fome continua, e eles voltam com Benjamim. Quando Benjamim corre o risco de ficar preso, Judá se oferece para ficar no lugar dele (44:33)."
+				},
+				{
+					"heading": "\"Eu sou José\"",
+					"reference": "Gen 45:1-3",
+					"scripture": "Gen 45:1-3",
+					"text": "José manda todos saírem. Do lado de fora, os egípcios ouvem o choro."
+				},
+				{
+					"heading": "Cheguem perto",
+					"reference": "Gen 45:4-8",
+					"scripture": "Gen 45:4-5",
+					"text": "José não esconde o que aconteceu, e diz como passou a entender o que viveu."
+				},
+				{
+					"heading": "De volta a Canaã",
+					"reference": "Gen 45:25-28",
+					"scripture": "Gen 45:28",
+					"text": "Os irmãos contam ao pai que José está vivo. O coração de Jacó esmorece, porque não acredita; depois, ele decide ir ver o filho antes de morrer."
+				}
+			],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "exod_016_manna",
+			"title": "O pão da manhã",
+			"reference": "Exod 16:1-36",
+			"classification": "recorded_event",
+			"story_id": "exod_016_manna",
+			"unlock": ["manna_bread"],
+			"steps": [
+				{
+					"heading": "Fome no deserto",
+					"reference": "Exod 16:1-3",
+					"scripture": "Exod 16:3",
+					"text": "Um mês e meio depois da saída, o povo sente falta da comida do Egito e murmura contra Moisés e Arão."
+				},
+				{
+					"heading": "Uma promessa para cada dia",
+					"reference": "Exod 16:4-5",
+					"scripture": "Exod 16:4",
+					"text": "O pão viria todo dia, e o povo colheria a porção de cada dia."
+				},
+				{
+					"heading": "À tarde e pela manhã",
+					"reference": "Exod 16:13-14",
+					"scripture": "Exod 16:13-14",
+					"text": "Codornizes à tarde; de manhã, o orvalho e, debaixo dele, algo que ninguém conhecia."
+				},
+				{"heading": "O que é isso?", "reference": "Exod 16:15", "scripture": "Exod 16:15", "text": "A pergunta virou nome."},
+				{"heading": "Nem sobra, nem falta", "reference": "Exod 16:16-18", "scripture": "Exod 16:18", "text": "Um ômer por pessoa."},
+				{
+					"heading": "Para amanhã, não",
+					"reference": "Exod 16:19-21",
+					"scripture": "Exod 16:21",
+					"text": "Alguns guardaram, e estragou. O pão era para ser colhido de novo a cada manhã."
+				},
+				{
+					"heading": "O dia de descanso",
+					"reference": "Exod 16:22-30",
+					"scripture": "Exod 16:23",
+					"text": "No sexto dia, a porção era dobrada, e a do sábado se conservava. Alguns saíram para colher no sétimo dia e não acharam (16:27)."
+				},
+				{
+					"heading": "Quarenta anos",
+					"reference": "Exod 16:31-36",
+					"scripture": "Exod 16:35",
+					"text": "Uma vasilha foi guardada para que as gerações seguintes vissem. O povo comeu o maná até chegar à fronteira de Canaã."
+				}
+			],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "1sam_016_david",
+			"title": "O caçula no pasto",
+			"reference": "1Sam 16:1-17:37",
+			"classification": "recorded_event",
+			"story_id": "1sam_016_david",
+			"unlock": ["david_called"],
+			"steps": [
+				{
+					"heading": "Samuel vai a Belém",
+					"reference": "1Sam 16:1-5",
+					"scripture": "1Sam 16:1",
+					"text": "Saul foi rejeitado como rei, e Samuel é enviado à casa de Jessé."
+				},
+				{
+					"heading": "O que os olhos não veem",
+					"reference": "1Sam 16:6-7",
+					"scripture": "1Sam 16:7",
+					"text": "Samuel olha para o mais velho e pensa que é ele."
+				},
+				{"heading": "Falta um", "reference": "1Sam 16:8-11", "scripture": "1Sam 16:11", "text": "Sete filhos passam. O mais novo nem tinha sido chamado."},
+				{
+					"heading": "No meio dos irmãos",
+					"reference": "1Sam 16:12-13",
+					"scripture": "1Sam 16:12-13",
+					"text": "Davi é ungido, e a vida volta a parecer a mesma: ele continua com as ovelhas (17:15)."
+				},
+				{
+					"heading": "Idas e vindas",
+					"reference": "1Sam 17:12-20",
+					"scripture": "1Sam 17:20",
+					"text": "Três irmãos seguiram Saul para a guerra. Davi vai e volta, e, quando precisa se ausentar, deixa o rebanho com um guarda."
+				},
+				{
+					"heading": "O leão e o urso",
+					"reference": "1Sam 17:34-37",
+					"scripture": "1Sam 17:37",
+					"text": "Diante de Saul, Davi conta o que ninguém tinha visto."
+				}
+			],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "mark_004_storm",
+			"title": "Os outros barquinhos",
+			"reference": "Mark 4:35-41",
+			"classification": "recorded_event",
+			"story_id": "mark_004_storm",
+			"unlock": ["storm_calmed"],
+			"steps": [
+				{
+					"heading": "Para o outro lado",
+					"reference": "Mark 4:35-36",
+					"scripture": "Mark 4:35-36",
+					"text": "Jesus tinha passado o dia ensinando de dentro do barco (4:1). Ao cair da tarde, ele propõe a travessia."
+				},
+				{
+					"heading": "O vendaval",
+					"reference": "Mark 4:37",
+					"scripture": "Mark 4:37",
+					"text": "Entre os discípulos havia pescadores do lago. Eles conheciam aquelas águas."
+				},
+				{"heading": "Na popa", "reference": "Mark 4:38", "scripture": "Mark 4:38", "text": "A pergunta deles é quase uma queixa."},
+				{"heading": "Paz", "reference": "Mark 4:39", "scripture": "Mark 4:39", "text": "O vento e a água param juntos."},
+				{
+					"heading": "Duas perguntas",
+					"reference": "Mark 4:40-41",
+					"scripture": "Mark 4:40-41",
+					"text": "Jesus pergunta sobre o medo e a fé. Eles perguntam quem é ele. Marcos não responde aqui: a pergunta fica para quem lê."
+				}
+			],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
 		}
 	]
 }

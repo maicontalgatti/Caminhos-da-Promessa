@@ -9,11 +9,13 @@ extends RefCounted
 
 const SCENES_DIR := "res://data/scenes"
 const STEP_TYPES := ["camera", "actor", "move", "remove", "pose", "tint", "effect", "caption", "sfx", "wait", "player_to"]
-const EFFECTS := ["light_glow", "pillar", "wind", "water_walls", "dust"]
+const EFFECTS := ["light_glow", "pillar", "wind", "water_walls", "dust", "rain", "waves"]
+## Fases aceitas em on_end.phase (as de WorldClock.PHASES, que depende de autoload).
+const DAY_PHASES := ["morning", "day", "evening", "night"]
 const CAPTION_KINDS := ["narration", "context", "fiction"]
 const FACINGS := ["down", "up", "left", "right"]
 const POSES := ["stand", "sit", "kneel", "bow", "fear", "hand_out"]
-const ON_END_KEYS := ["set_flags", "unlock", "player_to", "_comment"]
+const ON_END_KEYS := ["set_flags", "unlock", "player_to", "phase", "_comment"]
 ## Chaves que dariam item, ponto ou poder: proibidas em qualquer lugar da cena (regra 12).
 const FORBIDDEN_KEYS := ["give", "items", "rewards", "reward", "grant_collectible", "score", "xp", "power"]
 const REQUIRED_FIELDS := ["id", "region", "title", "classification", "references", "verification", "steps"]
@@ -84,6 +86,8 @@ static func validate(s: Dictionary) -> PackedStringArray:
 		out.append("%s: \"skippable\" deve ser true/false" % id)
 	if s.has("repeatable") and not (s.repeatable is bool):
 		out.append("%s: \"repeatable\" deve ser true/false" % id)
+	if s.has("hide") and not _is_id_list(s.hide):
+		out.append("%s: \"hide\" deve ser uma lista de ids de NPCs da região" % id)
 	out.append_array(_forbidden(id, s))
 	out.append_array(ContentPolicy.validate_verification(id, s))
 	var steps: Variant = s.steps
@@ -104,6 +108,8 @@ static func validate(s: Dictionary) -> PackedStringArray:
 		for k in ["set_flags", "unlock"]:
 			if on_end.has(k) and not _is_id_list(on_end[k]):
 				out.append("%s: on_end.%s deve ser uma lista de ids" % [id, k])
+		if on_end.has("phase") and not (on_end.phase in DAY_PHASES):
+			out.append("%s: on_end.phase inválida \"%s\" (use %s)" % [id, on_end.phase, DAY_PHASES])
 		if on_end.has("player_to"):
 			out.append_array(_validate_player_to(id + " (on_end.player_to)", on_end.player_to))
 	return out
@@ -243,6 +249,8 @@ static func _validate_step(owner: String, st: Variant, actors: Dictionary) -> Pa
 		"sfx":
 			if String(st.get("id", "")) == "":
 				out.append("%s: sem \"id\" do som" % owner)
+			if st.has("on") and not (st.on is bool):
+				out.append("%s: \"on\" deve ser true/false" % owner)
 		"wait":
 			if not st.has("time"):
 				out.append("%s: sem \"time\"" % owner)
@@ -280,6 +288,8 @@ static func _validate_effect(owner: String, st: Dictionary) -> PackedStringArray
 		out.append("%s: params.color deve ser \"#rrggbb\"" % owner)
 	if params.has("spread") and not _is_point(params.spread):
 		out.append("%s: params.spread deve ser [largura, altura]" % owner)
+	if params.has("size") and not _is_point(params.size):
+		out.append("%s: params.size deve ser [largura, altura]" % owner)
 	if eff == "wind" and params.has("from") and not (params.from in ["east", "west", "north", "south"]):
 		out.append("%s: params.from deve ser east, west, north ou south" % owner)
 	if eff == "pillar" and params.has("form") and not (params.form in ["cloud", "fire", "cloud_fire"]):
@@ -294,6 +304,13 @@ static func validate_links(s: Dictionary, catalog: BibleCatalog, characters: Dic
 	var out := PackedStringArray()
 	if not regions.has(String(s.get("region", ""))):
 		out.append("%s: região inexistente \"%s\"" % [id, s.get("region")])
+	else:
+		var here := {}
+		for n in regions[String(s.region)].get("npcs", []):
+			here[String(n.get("id", ""))] = true
+		for h in s.get("hide", []):
+			if not here.has(String(h)):
+				out.append("%s: \"hide\" cita NPC \"%s\", que não está na região" % [id, h])
 	out.append_array(catalog.validate_references(id, s.get("references", [])))
 	for st in s.get("steps", []):
 		match String(st.get("type", "")):

@@ -1,0 +1,164 @@
+{
+	"_comment": "Caminhos novos (mundo vivo). Experiência \"Os anos de fartura e de fome\" (Gênesis 41-45).",
+	"quests": [
+		{
+			"id": "joseph_famine_years",
+			"title": "Os anos de fartura e de fome",
+			"category": "main",
+			"description": "Num pátio de celeiros do Egito, viva os anos de fartura e os anos de fome de Gênesis 41 e veja de longe o que o texto conta sobre José e os irmãos (Gênesis 42 e 45).",
+			"type": "story_witness",
+			"classification": "plausible_fiction",
+			"classification_note": "O pátio, Hapu, Teti, Mirit e Noam são criados para o jogo. José e os irmãos aparecem como silhuetas nas cenas, com o texto da tradução carregada; o jogador não fala com eles nem muda o relato.",
+			"region": "egypt_granaries",
+			"place_id": "egypt",
+			"era_id": "patriarchs",
+			"references": ["Gen 39:20-23", "Gen 41:46-57", "Gen 42:1-8", "Gen 45:1-8"],
+			"theme": "Guardar, repartir e reencontrar",
+			"people": ["joseph", "jacob", "judah", "reuben"],
+			"fictional_characters": ["hapu", "teti", "mirit", "noam"],
+			"intro": "Gênesis deixou José preso no Egito. Agora o cereal sobe pelas escadas dos silos, e alguém mandou guardar tudo o que couber.",
+			"start": {"event": "experience_started", "id": "joseph_famine"},
+			"prerequisites": {"quests_completed": ["joseph_potiphar_house"], "flags": []},
+			"objectives": [
+				{
+					"id": "meet_hapu",
+					"type": "talk_to_npc",
+					"text": "Fale com o escriba do pátio.",
+					"detail": "Ele fica à mesa, no meio do pátio dos celeiros.",
+					"complete_on": {"event": "custom", "id": "gr_hapu_count"},
+					"targets": [{"type": "npc", "id": "hapu"}],
+					"hints": [
+						"Num celeiro, quem manda é quem conta.",
+						"O portão do pátio fica ao norte da estrada; o escriba está à mesa.",
+						"Siga a estrada, entre pelo portão sul do pátio e converse com Hapu."
+					],
+					"log": "Hapu, o escriba, colocou você na conta: faltam três sacos."
+				},
+				{
+					"id": "fill_silos",
+					"type": "collect_item",
+					"text": "Junte 3 sacos de cevada na margem.",
+					"detail": "Eles ficaram na beira da plantação, ao sul da estrada.",
+					"complete_on": {"event": "inventory", "id": "barley_sack", "count": 3},
+					"targets": [
+						{"type": "pickup", "id": "gr_sack_1"},
+						{"type": "pickup", "id": "gr_sack_2"},
+						{"type": "pickup", "id": "gr_sack_3"},
+						{"type": "pickup", "id": "gr_sack_4"}
+					],
+					"hints": [
+						"O que não foi carregado ainda está onde cresceu.",
+						"Os sacos estão junto às faixas verdes, perto do canal.",
+						"Saia pelo portão sul, desça até a plantação e pegue 3 sacos (E)."
+					],
+					"log": "Você juntou os sacos da margem."
+				},
+				{
+					"id": "deliver_sacks",
+					"type": "deliver_item",
+					"text": "Entregue os sacos a Teti.",
+					"detail": "Ela está perto dos silos, no lado norte do pátio.",
+					"complete_on": {"event": "item_delivered", "id": "barley_sack"},
+					"targets": [{"type": "npc", "id": "teti"}],
+					"hints": ["Saco no chão atrai rato.", "Teti trabalha junto dos silos.", "Converse com Teti com os 3 sacos na bolsa."],
+					"log": "Teti levou os sacos para o silo do canto."
+				},
+				{
+					"id": "ask_teti",
+					"type": "talk_to_npc",
+					"text": "Pergunte a Teti de quem foi a ideia de guardar tanto.",
+					"detail": "Hapu escreve números. Teti sabe as histórias.",
+					"complete_on": {"event": "custom", "id": "gr_prison_story"},
+					"targets": [{"type": "npc", "id": "teti"}],
+					"hints": ["Alguém pensou nisto antes de todo mundo.", "Teti parece ter vontade de contar.", "Converse com Teti e pergunte de quem foi a ideia."],
+					"log": "Teti contou do governador que saiu da casa do cárcere (Gênesis 39-41)."
+				},
+				{
+					"id": "years_pass",
+					"type": "observe_scene",
+					"text": "Examine as marcas da contagem na mesa do escriba.",
+					"detail": "Cada fileira é uma colheita.",
+					"complete_on": {"event": "scene_finished", "id": "egypt_years_pass"},
+					"targets": [{"type": "examinable", "id": "gr_table"}],
+					"hints": ["Sete anos cabem numa mesa.", "A mesa fica ao lado de Hapu.", "Examine a mesa do escriba e escolha continuar a leitura."],
+					"log": "Os sete anos de fartura terminaram, e começaram os de fome (Gênesis 41:53-54)."
+				},
+				{
+					"id": "help_line",
+					"type": "wait_for_event",
+					"text": "Ajude a mulher de Canaã que espera na fila.",
+					"detail": "A fila sai do portão sul. Há mais de um jeito de ajudar.",
+					"complete_on": {"event": "condition", "id": "gr_helped", "condition": {"flag": "gr_mirit_helped"}},
+					"targets": [{"type": "npc", "id": "mirit"}, {"type": "npc", "id": "hapu"}],
+					"hints": [
+						"Quem vem de longe espera com mais fome.",
+						"Mirit e o filho estão na fila, do lado de fora do portão sul.",
+						"Converse com Mirit: dê pão, ceda o lugar, fale com Hapu ou use o que a sua origem ensina."
+					],
+					"log": "Mirit e Noam deram mais um passo na fila."
+				},
+				{
+					"id": "watch_brothers",
+					"type": "observe_scene",
+					"text": "Observe de longe o pátio da casa do governador.",
+					"detail": "Chegou um grupo de dez irmãos, vindo de Canaã.",
+					"complete_on": {"event": "scene_finished", "id": "egypt_brothers_bow"},
+					"targets": [{"type": "examinable", "id": "gr_court_view"}],
+					"hints": [
+						"Hapu ouviu falar de dez irmãos.",
+						"A casa do governador fica a leste do pátio, depois do portão.",
+						"Saia pelo portão leste e examine os sacos diante do pátio da casa."
+					],
+					"log": "De longe, você viu dez homens de Canaã se prostrarem diante do governador (Gênesis 42:6)."
+				},
+				{
+					"id": "hear_weeping",
+					"type": "observe_scene",
+					"text": "Vá até a porta da casa do governador.",
+					"detail": "O tempo passou, e os irmãos voltaram.",
+					"complete_on": {"event": "scene_finished", "id": "egypt_weeping_heard"},
+					"targets": [{"type": "examinable", "id": "gr_house_gate"}],
+					"hints": ["Uma porta fechada também conta alguma coisa.", "A casa das colunas, a leste.", "Examine a entrada da casa do governador."],
+					"log": "Do lado de fora, você ouviu o que os egípcios ouviram (Gênesis 45:2)."
+				},
+				{
+					"id": "read_story",
+					"type": "read_scripture",
+					"text": "Leia no diário o relato de José e os irmãos.",
+					"detail": "De Gênesis 39 a 45.",
+					"complete_on": {"event": "presentation_finished", "id": "gen_045_reconciliation"},
+					"targets": [{"type": "examinable", "id": "gr_house_gate"}],
+					"hints": [
+						"O que foi dito lá dentro está no texto.",
+						"Examine de novo a entrada da casa, ou abra o diário (J).",
+						"Na entrada da casa do governador, escolha ler; ou abra o diário (J) e leia o relato até o fim."
+					],
+					"log": "Você leu como José se deu a conhecer aos irmãos."
+				}
+			],
+			"rewards": {"flags": ["egypt_famine_seen"]},
+			"discoveries": ["seven_years_storehouses", "joseph_prison_to_palace", "famine_all_lands", "joseph_reconciled"],
+			"completion": {
+				"title": "Do lado de fora da porta",
+				"references": ["Gen 41:46-57", "Gen 42:1-8", "Gen 45:1-8"],
+				"summary": [
+					"Gênesis 41 conta que José recolheu o alimento de sete anos de fartura e abriu os armazéns quando veio a fome.",
+					"Os irmãos desceram para comprar cereal e se prostraram diante dele sem reconhecê-lo (42:6-8). Mais tarde, José chorou em voz alta e disse quem era (45:1-3).",
+					"Hapu, Teti, Mirit e Noam são criações do jogo."
+				],
+				"variants": [
+					{"if": {"choice": "gr_line", "option": "fed"}, "next": "Noam guardou um pedaço do seu pão até a fronteira."},
+					{"if": {"choice": "gr_line", "option": "place"}, "next": "Mirit nunca soube o seu nome, mas contou a história do lugar cedido."},
+					{"if": {"choice": "gr_line", "option": "asked"}, "next": "Hapu disse que foi pela ordem da fila. Ninguém acreditou."}
+				],
+				"unlock": [],
+				"next": "A família de Jacó desceu para o Egito (Gênesis 46). No Mapa das Escrituras (M), veja os outros caminhos abertos."
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Escrito pelo agente de IA com o texto da tradução carregada (bpm). Aguarda roteirista, verificador bíblico e revisão humana."
+			}
+		}
+	]
+}

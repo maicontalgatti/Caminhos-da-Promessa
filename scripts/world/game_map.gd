@@ -11,6 +11,8 @@ const ENV_SCENE := "res://scenes/environments/%s.tscn"
 const SPAWN_CLEARANCE := Rect2(-5, -6, 10, 7)
 ## Transição de luz quando uma flag muda a regra de "lighting" que vale.
 const LIGHT_FADE := 0.8
+## Intervalo entre ajustes da luz pelo relógio.
+const CLOCK_STEP := 2.0
 
 @export var region_id: String = ""
 @export var map_size_tiles := Vector2i(60, 40)
@@ -27,7 +29,10 @@ var lighting: CanvasModulate
 ## Enquanto uma cena dirigida controla a tinta, as regras da região esperam.
 var lighting_locked := false
 var _light_tween: Tween
+var _clock_left := CLOCK_STEP
 var _light_target := Color.WHITE
+## Moradores, clima e pequena vida do mapa (data/living).
+var living: LivingWorld
 
 
 func _ready() -> void:
@@ -146,9 +151,27 @@ func _build_runtime() -> void:
 		var area := MapArea.new()
 		area.setup(region_id, a)
 		_runtime.add_child(area)
+	living = LivingWorld.new()
+	living.setup(self)
 	_refresh_conditional()
+	add_child(living)
+	for h in r.get("herds", []):
+		var herd := Herd.new()
+		herd.setup(self, h)
+		_world.add_child(herd)
 	refresh_lighting(0.0)
 	_sync_night_lights()
+
+
+## A luz muda aos poucos dentro de cada fase, então acompanha o relógio.
+func _process(delta: float) -> void:
+	_clock_left -= delta
+	if _clock_left > 0.0 or lighting_locked:
+		return
+	_clock_left = CLOCK_STEP
+	# Se a cor de destino já é esta, há uma transição em curso: não a reinicia.
+	if _light_target != lighting_tint():
+		refresh_lighting(CLOCK_STEP)
 
 
 # --- Luz por estado --------------------------------------------------------------
@@ -212,7 +235,7 @@ func refresh_world() -> void:
 func _spawn_defs() -> Array:
 	var out: Array = []
 	var r := get_region()
-	for kind in ["npcs", "examinables", "pickups"]:
+	for kind in ["npcs", "examinables", "pickups", "decor"]:
 		for d in r.get(kind, []):
 			out.append({"kind": kind, "def": d})
 	return out
@@ -246,6 +269,7 @@ func _spawn(kind: String, d: Dictionary) -> Node2D:
 			npc.name = String(d.id).to_pascal_case()
 			npc.position = pos
 			npc.set("character_id", String(d.get("character", d.id)))
+			npc.set("schedule", d.get("schedule", {}))
 			_world.add_child(npc)
 			return npc
 		"pickups":
@@ -254,6 +278,16 @@ func _spawn(kind: String, d: Dictionary) -> Node2D:
 			p.position = pos
 			_world.add_child(p)
 			return p
+		"decor":
+			# Objeto só de cenário que depende do estado (sem interação).
+			var prop: Node2D = load(ENV_SCENE % String(d.prop)).instantiate()
+			for old in prop.find_children("*", "Interactable", true, false):
+				old.get_parent().remove_child(old)
+				old.free()
+			prop.name = "Decor_" + String(d.id).to_pascal_case()
+			prop.position = pos
+			_world.add_child(prop)
+			return prop
 		_:
 			return _spawn_examinable(d, pos)
 
@@ -320,7 +354,7 @@ func _sync_night_lights() -> void:
 	if r.get("day_cycle", true) == false and r.get("always_night", false) == true:
 		night = true
 	for n in _world.find_children("*", "StaticBody2D", true, false):
-		var is_fire := String(n.name).to_lower().contains("firepit")
+		var is_fire := String(n.name).to_lower().contains("firepit") or n.is_in_group("night_light")
 		if not is_fire:
 			for it in n.find_children("*", "Interactable", true, false):
 				if String(it.dialogue_id) == "firepit_examine" or String(it.dialogue_id) == "cr_campfire":
@@ -352,18 +386,24 @@ func _night_light_texture() -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
-## Portas/tendas do mapa gerado que apontam para interiores reais.
+## Portas/tendas do mapa gerado que apontam para interiores reais: pés da casa
+## (build_world: house_small em 768,216; house_wide em 608,152) -> porta.
+const VILLAGE_DOORS := [
+	{"at": Vector2(768, 216), "dialogue": "ezer_house_door", "prompt": "Porta da casa de Ezer"},
+	{"at": Vector2(608, 152), "dialogue": "adina_house_door", "prompt": "Porta da casa do tear"},
+]
+
+
 func _wire_special_doors() -> void:
 	if region_id != "canaan_village" or _world == null:
 		return
-	# Casa pequena junto a Ezer (build_world: house_small em 768,216).
-	var door_at := Vector2(768, 216)
 	for it in _world.find_children("*", "Interactable", true, false):
 		if String(it.dialogue_id) != "house_door":
 			continue
-		if it.global_position.distance_to(door_at) < 48.0:
-			it.dialogue_id = "ezer_house_door"
-			it.kind = Interactable.Kind.DOOR
-			it.prompt_text = "Porta da casa de Ezer"
-			break
+		for door in VILLAGE_DOORS:
+			if it.global_position.distance_to(door.at) < 48.0:
+				it.dialogue_id = door.dialogue
+				it.kind = Interactable.Kind.DOOR
+				it.prompt_text = door.prompt
+				break
 	# Tenda ao sul-oeste (build_world: tent em 200,400) já usa tent_examine com travel.

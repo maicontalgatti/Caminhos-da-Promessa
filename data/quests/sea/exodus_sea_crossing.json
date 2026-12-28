@@ -115,7 +115,7 @@
 					"As famílias e o acampamento são criações do jogo. O lugar exato do mar e a data da travessia são debatidos."
 				],
 				"unlock": [],
-				"next": "A caminhada pelo deserto continua a partir de Êxodo 15:22; essa parte não faz parte desta experiência. No Mapa das Escrituras (M), a próxima experiência liberada é \"Rute em Belém\"."
+				"next": "A caminhada pelo deserto continua a partir de Êxodo 15:22. No Mapa das Escrituras (M), abriu-se \"O pão da manhã\", com as mesmas famílias."
 			},
 			"verification": {"status": "pending_review", "reviewer": "", "notes": "Proposta do agente de IA com base em research_biblical.md, research_historical.md e four_experiences_decisions.md. Exige importação BPM dos versículos citados além de 14:21-22 e revisão humana (ver design.md §13)."}
 		}

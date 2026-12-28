@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/camp_mats.png" id="1_n7pem"]
+
+[node name="CampMats" type="StaticBody2D" unique_id=1852262340]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=583054316]
+texture = ExtResource("1_n7pem")
+centered = false
+offset = Vector2(-17, -13)

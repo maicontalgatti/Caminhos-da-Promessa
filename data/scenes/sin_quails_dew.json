@@ -1,0 +1,78 @@
+{
+	"_comment": "Êxodo 16:12-14: a tarde das codornizes e a manhã do orvalho, vistas do fogo do acampamento.",
+	"scenes": [
+		{
+			"id": "sin_quails_dew",
+			"region": "sin_desert",
+			"title": "A tarde e a manhã",
+			"classification": "recorded_event",
+			"classification_note": "Representação de Êxodo 16:13-14 num acampamento fictício. O maná aparece como o texto o descreve, sem brilho; a luz fraca no chão é o orvalho.",
+			"references": ["Exod 16:12-14"],
+			"skippable": true,
+			"on_end": {"set_flags": ["sin_manna_morning"], "unlock": ["quails_evening"], "phase": "morning"},
+			"steps": [
+				{"type": "tint", "color": "#ffc98f", "time": 1.5},
+				{"type": "caption", "text": "O sol encosta na areia. Tzvi quebra os galhos no joelho, um por um.", "kind": "narration", "wait": true},
+				{"type": "camera", "to": [448, 430], "time": 2.5, "zoom": 0.9, "wait": true},
+				{"type": "caption", "scripture": "Exod 16:12", "wait": true, "time": 9},
+				{"type": "actor", "id": "quail_0", "sprite": "silhouette_quail", "at": [960, 250], "facing": "left"},
+				{"type": "move", "actor": "quail_0", "path": [[450, 390], [330, 420]], "speed": 150},
+				{"type": "actor", "id": "quail_1", "sprite": "silhouette_quail", "at": [1010, 300], "facing": "left"},
+				{"type": "move", "actor": "quail_1", "path": [[660, 360], [540, 390]], "speed": 150},
+				{"type": "actor", "id": "quail_2", "sprite": "silhouette_quail", "at": [980, 360], "facing": "left"},
+				{"type": "move", "actor": "quail_2", "path": [[560, 510], [440, 540]], "speed": 150},
+				{"type": "actor", "id": "quail_3", "sprite": "silhouette_quail", "at": [1040, 330], "facing": "left"},
+				{"type": "move", "actor": "quail_3", "path": [[760, 440], [640, 470]], "speed": 150},
+				{"type": "caption", "text": "Um barulho de asas, baixo, vindo do lado do sol. Depois o chão inteiro se mexe.", "kind": "narration", "wait": true},
+				{"type": "actor", "id": "f1", "sprite": "silhouette_family", "at": [250, 470], "facing": "right"},
+				{"type": "actor", "id": "f2", "sprite": "silhouette_person", "at": [600, 430], "facing": "left"},
+				{"type": "move", "actor": "f1", "path": [[330, 440]], "speed": 26},
+				{"type": "move", "actor": "f2", "path": [[548, 404]], "speed": 26},
+				{"type": "wait", "time": 1.5},
+				{"type": "caption", "text": "(Êxodo 16:13: à tarde, codornizes cobriram o acampamento.)", "kind": "context", "wait": true},
+				{"type": "remove", "actor": "*"},
+				{"type": "tint", "color": "#39436f", "time": 4},
+				{"type": "camera", "to": [448, 470], "time": 3, "zoom": 1.0, "wait": true},
+				{
+					"type": "effect",
+					"effect": "light_glow",
+					"on": true,
+					"id": "fire",
+					"at": [448, 476],
+					"params": {"radius": 70, "intensity": 0.55, "color": "#f2a93b"}
+				},
+				{"type": "sfx", "id": "amb_insects"},
+				{
+					"type": "caption",
+					"text": "De noite, o fogo diminui. Beni dorme sentado. Ninguém tem coragem de dizer que está cheio.",
+					"kind": "narration",
+					"wait": true
+				},
+				{"type": "wait", "time": 1.5},
+				{"type": "tint", "color": "#8f97b8", "time": 4, "wait": true},
+				{"type": "camera", "to": [448, 300], "time": 3.5, "zoom": 0.9, "wait": true},
+				{
+					"type": "effect",
+					"effect": "light_glow",
+					"on": true,
+					"id": "dew",
+					"at": [448, 290],
+					"params": {"points": 26, "spread": [380, 90], "radius": 7, "intensity": 0.35, "color": "#e8f0f4", "time": 3}
+				},
+				{"type": "caption", "scripture": "Exod 16:13", "wait": true},
+				{"type": "tint", "color": "#ffe6c4", "time": 4},
+				{"type": "sfx", "id": "amb_bird"},
+				{"type": "effect", "effect": "light_glow", "id": "dew", "on": false, "params": {"time": 3}},
+				{"type": "effect", "effect": "light_glow", "id": "fire", "on": false, "params": {"time": 2}},
+				{"type": "caption", "scripture": "Exod 16:14", "wait": true},
+				{"type": "caption", "text": "As tendas começam a se abrir. Você continua sentado, e olha.", "kind": "narration", "wait": true},
+				{"type": "camera", "follow": "player", "time": 2.5, "wait": true}
+			],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Proposta do agente de IA, com legendas do texto bpm importado. Aguarda verificador bíblico, revisor histórico e revisão humana."
+			}
+		}
+	]
+}

@@ -16,6 +16,10 @@ extends RefCounted
 ##   "has_item": id (+ "count": n)   "lacks_item": id
 ##   "has_silver": n                 (prata da feira, ADR-030)
 ##   "day_phase": "morning"|"day"|"evening"|"night"  (ciclo dia/noite)
+##   "weather": estado de data/living/weather.json   "min_day": n (dias de viagem, 0 = o primeiro)
+##   "day_every": n + "day_at": k    (dia % n == k: quem só passa em certos dias)
+##   "mode": modo de jogo   "origin": origem do viajante
+##   "bond": personagem + "count": n (momentos vividos com ele)
 ##   "choice": id + "option": opção (sem "option": escolha ainda não feita)
 ##   "collectibles": conjunto + "count": n
 ##   "collectible": id   "region": região atual
@@ -75,6 +79,18 @@ static func check(cond: Variant) -> bool:
 	if c.has("has_silver") and Market.silver() < int(c.has_silver):
 		return false
 	if c.has("day_phase") and WorldClock.phase() != String(c.day_phase):
+		return false
+	if c.has("weather") and Weather.current() != String(c.weather):
+		return false
+	if c.has("min_day") and WorldClock.day_index() < int(c.min_day):
+		return false
+	if c.has("day_every") and posmod(WorldClock.day_index(), maxi(int(c.day_every), 1)) != int(c.get("day_at", 0)):
+		return false
+	if c.has("mode") and PlayMode.mode() != String(c.mode):
+		return false
+	if c.has("origin") and PlayMode.origin() != String(c.origin):
+		return false
+	if c.has("bond") and Bonds.level(String(c.bond)) < int(c.get("count", 1)):
 		return false
 	if c.has("choice") and GameState.get_flag(choice_flag(String(c.choice)), "") != String(c.get("option", "")):
 		return false

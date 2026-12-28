@@ -1,6 +1,8 @@
 class_name ScriptureMap
 extends CanvasLayer
-## Mapa das Escrituras (tecla M): experiências agrupadas por época. O jogador
+## Mapa das Escrituras (tecla M): experiências em caminhos que se abrem como
+## uma árvore ("tree": [coluna, linha] em data/world/experiences.json), cada
+## uma com a sua época. O jogador
 ## não caminha entre épocas; iniciar uma experiência mostra um cartão de
 ## passagem narrativa e então a registra (WorldManager.start_experience).
 ## Experiências exploradas com destino podem ser revisitadas. Experiências em
@@ -23,7 +25,12 @@ const ACTION_LABELS := {
 	"completed": "Revisitar",
 }
 
-var _columns: HBoxContainer
+const CELL := Vector2(86, 33)
+const CARD := Vector2(78, 21)
+const COLUMNS := 5
+const ROWS := 3
+
+var _tree: Control
 var _detail_title: Label
 var _detail_meta: Label
 var _detail_text: Label
@@ -84,40 +91,63 @@ func _input(event: InputEvent) -> void:
 
 
 func refresh() -> void:
-	for c in _columns.get_children():
+	for c in _tree.get_children():
 		c.queue_free()
 	var first := ""
+	var eras := {}
 	for era in WorldManager.eras_order:
-		var col := VBoxContainer.new()
-		col.add_theme_constant_override("separation", 2)
-		col.custom_minimum_size.x = 100
-		_columns.add_child(col)
-		col.add_child(UiStyle.label(String(era.label).to_upper(), 7, UiStyle.BROWN))
-		for xid in WorldManager.experience_order:
-			var x := WorldManager.experience(xid)
-			if String(x.get("era", "")) != String(era.id):
-				continue
-			var state := WorldManager.experience_state(xid)
-			var b := UiStyle.small_button("%s\n%s" % [x.title, STATE_LABELS[state]], 6, true)
-			b.toggle_mode = true
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.custom_minimum_size = Vector2(98, 20)
-			b.modulate = Color(1, 1, 1, 0.55) if state in ["planned", "locked"] else Color.WHITE
-			b.pressed.connect(select.bind(xid))
-			b.focus_entered.connect(select.bind(xid))
-			b.set_meta("xid", xid)
-			col.add_child(b)
-			if first == "" or state in ["available", "active"] and WorldManager.experience_state(first) not in ["available", "active"]:
-				first = xid
+		eras[String(era.id)] = String(era.label)
+	for xid in WorldManager.experience_order:
+		var x := WorldManager.experience(xid)
+		var state := WorldManager.experience_state(xid)
+		var at := _cell(xid)
+		var era := UiStyle.label(String(eras.get(String(x.get("era", "")), "")), 5, UiStyle.MUTED)
+		era.position = at - Vector2(-1, 8)
+		_tree.add_child(era)
+		var b := UiStyle.small_button(String(x.title), 6, true)
+		b.toggle_mode = true
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.position = at
+		b.custom_minimum_size = CARD
+		b.size = CARD
+		b.modulate = Color(1, 1, 1, 0.55) if state in ["planned", "locked"] else Color.WHITE
+		b.pressed.connect(select.bind(xid))
+		b.focus_entered.connect(select.bind(xid))
+		b.set_meta("xid", xid)
+		_tree.add_child(b)
+		if first == "" or state in ["available", "active"] and WorldManager.experience_state(first) not in ["available", "active"]:
+			first = xid
+	_tree.queue_redraw()
 	select(first if _selected == "" else _selected)
+
+
+## Canto do cartão de uma experiência na árvore.
+func _cell(xid: String) -> Vector2:
+	var t: Array = WorldManager.experience(xid).get("tree", [WorldManager.experience_order.find(xid) % COLUMNS, 0])
+	return Vector2(float(t[0]) * CELL.x + 2.0, float(t[1]) * CELL.y + 9.0)
+
+
+## Fios entre cada experiência e a que a abre.
+func _draw_tree() -> void:
+	for xid in WorldManager.experience_order:
+		var parent := WorldManager.experience_parent(xid)
+		if parent == "":
+			continue
+		var a := _cell(parent) + Vector2(CARD.x, CARD.y * 0.5)
+		var b := _cell(xid) + Vector2(0, CARD.y * 0.5)
+		var open := WorldManager.experience_state(xid) != "locked"
+		var c := UiStyle.GOLD if open else Color(UiStyle.MUTED, 0.5)
+		var mid := roundf((a.x + b.x) * 0.5)
+		_tree.draw_line(a, Vector2(mid, a.y), c, 1.0)
+		_tree.draw_line(Vector2(mid, a.y), Vector2(mid, b.y), c, 1.0)
+		_tree.draw_line(Vector2(mid, b.y), b, c, 1.0)
 
 
 func select(xid: String) -> void:
 	_selected = xid
-	for col in _columns.get_children():
-		for b in col.get_children():
-			if b is Button:
-				b.button_pressed = b.get_meta("xid", "") == xid
+	for b in _tree.get_children():
+		if b is Button:
+			b.button_pressed = b.get_meta("xid", "") == xid
 	var x := WorldManager.experience(xid)
 	if x.is_empty():
 		return
@@ -233,9 +263,10 @@ func _build() -> void:
 	close_btn.pressed.connect(close)
 	header.add_child(close_btn)
 	_main_box.add_child(HSeparator.new())
-	_columns = HBoxContainer.new()
-	_columns.add_theme_constant_override("separation", 6)
-	_main_box.add_child(_columns)
+	_tree = Control.new()
+	_tree.custom_minimum_size = Vector2(CELL.x * COLUMNS, CELL.y * ROWS - 2.0)
+	_tree.draw.connect(_draw_tree)
+	_main_box.add_child(_tree)
 	_main_box.add_child(HSeparator.new())
 	_detail_title = UiStyle.label("", 9, UiStyle.INK)
 	_detail_meta = UiStyle.label("", 6, UiStyle.MUTED)

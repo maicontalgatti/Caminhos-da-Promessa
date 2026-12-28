@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/empty_baskets.png" id="1_uuxgl"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vpjpc"]
+size = Vector2(22, 4)
+
+[node name="EmptyBaskets" type="StaticBody2D" unique_id=100519666]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=675211556]
+texture = ExtResource("1_uuxgl")
+centered = false
+offset = Vector2(-14, -13)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1972272900]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_vpjpc")

@@ -1,0 +1,91 @@
+{
+	"_comment": "Histórias dos caminhos novos (mundo vivo). Resumos próprios, escritos pelo agente de IA com o texto bpm. Aguardam revisão humana.",
+	"stories": [
+		{
+			"id": "gen_045_joseph_brothers",
+			"title": "José e os irmãos no Egito",
+			"summary": "Depois de sair da prisão e governar os anos de fartura, José vende cereal nos anos de fome. Os irmãos descem de Canaã e se prostram diante dele sem reconhecê-lo. Mais tarde, José chora em voz alta e diz quem é.",
+			"references": [
+				{"book": "Gen", "chapter_start": 41, "verse_start": 46, "chapter_end": 42, "verse_end": 8},
+				{"book": "Gen", "chapter_start": 45, "verse_start": 1, "chapter_end": 45, "verse_end": 28}
+			],
+			"characters": ["José", "Irmãos de José", "Jacó", "Faraó"],
+			"region": "Egito (cidade não identificada no texto)",
+			"era": {"label": "Época dos patriarcas", "certainty": "approximate_debated"},
+			"literary_category": "narrativa",
+			"content_classification": "recorded_event",
+			"possible_interactions": ["Conhecer um pátio de celeiros fictício", "Ver de longe o que o texto conta"],
+			"possible_activities": ["Guardar, medir e repartir cereal"],
+			"narrative_relevance": "core",
+			"depends_on": ["gen_039_joseph_prison"],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "exod_016_manna",
+			"title": "O maná",
+			"summary": "No deserto de Sim, o povo sente fome e murmura. À tarde vêm codornizes; de manhã, uma coisa pequena e redonda cobre o chão. Cada um colhe para o dia, e no sexto dia colhem em dobro.",
+			"references": [{"book": "Exod", "chapter_start": 16, "verse_start": 1, "chapter_end": 16, "verse_end": 36}],
+			"characters": ["Moisés", "Arão", "Povo de Israel"],
+			"region": "Deserto de Sim, entre Elim e o Sinai",
+			"era": {"label": "Êxodo", "certainty": "approximate_debated"},
+			"literary_category": "narrativa",
+			"content_classification": "recorded_event",
+			"possible_interactions": ["Passar uma noite num acampamento fictício", "Olhar o chão da manhã"],
+			"possible_activities": ["Ajudar famílias sem colher o maná"],
+			"narrative_relevance": "core",
+			"depends_on": ["exod_014_red_sea"],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "1sam_016_david",
+			"title": "Davi é chamado do pasto",
+			"summary": "Samuel vai a Belém, à casa de Jessé. Sete filhos passam diante dele, e o mais novo é buscado no pasto e ungido no meio dos irmãos. Depois, Davi conta como defendia o rebanho de leões e ursos.",
+			"references": [
+				{"book": "1Sam", "chapter_start": 16, "verse_start": 1, "chapter_end": 16, "verse_end": 13},
+				{"book": "1Sam", "chapter_start": 17, "verse_start": 12, "chapter_end": 17, "verse_end": 37}
+			],
+			"characters": ["Samuel", "Jessé", "Davi", "Saul"],
+			"region": "Belém de Judá",
+			"era": {"label": "Nos dias de Samuel e Saul", "certainty": "approximate_debated"},
+			"literary_category": "narrativa",
+			"content_classification": "recorded_event",
+			"possible_interactions": ["Ver de longe alguém buscar o caçula no pasto"],
+			"possible_activities": ["Guardar um rebanho por uma noite"],
+			"narrative_relevance": "core",
+			"depends_on": ["ruth_002_gleaning"],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "mark_004_storm",
+			"title": "A tempestade acalmada",
+			"summary": "Ao cair da tarde, Jesus e os discípulos atravessam o lago, e outros barquinhos vão junto. Um vendaval enche o barco enquanto Jesus dorme na popa. Ele repreende o vento, e há grande calmaria.",
+			"references": [{"book": "Mark", "chapter_start": 4, "verse_start": 35, "chapter_end": 4, "verse_end": 41}],
+			"characters": ["Jesus", "Discípulos"],
+			"region": "Mar da Galileia",
+			"era": {"label": "Ministério de Jesus", "certainty": "approximate_debated"},
+			"literary_category": "narrativa",
+			"content_classification": "recorded_event",
+			"possible_interactions": ["Ver a travessia de outro barco ou da margem"],
+			"possible_activities": ["Remendar redes"],
+			"narrative_relevance": "core",
+			"depends_on": [],
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		}
+	]
+}

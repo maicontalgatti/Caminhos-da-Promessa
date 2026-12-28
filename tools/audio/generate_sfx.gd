@@ -94,6 +94,12 @@ var recipes: Array = [
 	["ambience/caravan_road", "amb_cargo_creak", 2, _amb_cargo_creak, false],
 	["ambience/dothan", "amb_insects", 2, _amb_insects, false],
 	["ambience/dothan", "amb_water_cistern", 1, _amb_water_cistern, true],
+	# Tempo e lugares da v0.7
+	["ambience/weather", "amb_rain", 1, _amb_rain, true],
+	["ambience/weather", "amb_gale", 1, _amb_gale, true],
+	["ambience/weather", "amb_thunder", 2, _amb_thunder, false],
+	["ambience/common", "amb_lyre", 2, _amb_lyre, false],
+	["ambience/common", "amb_waves", 1, _amb_waves, true],
 ]
 
 
@@ -785,6 +791,61 @@ func _amb_water_well(_v: int) -> PackedFloat32Array:
 
 func _amb_water_cistern(_v: int) -> PackedFloat32Array:
 	return _water_loop(9.0, 1.1, 700.0, 1300.0, 0.12, 0.55)
+
+
+## Chuva: chiado de fundo e gotas próximas, sem ritmo marcado.
+func _amb_rain(_v: int) -> PackedFloat32Array:
+	var b := s.pink(14.0)
+	s.biquad(b, "hp", 700.0)
+	s.biquad(b, "lp", 5200.0)
+	s.wobble(b, 0.13, 0.25)
+	var drops := s.white(14.0)
+	s.grains(drops, 60.0, 0.004)
+	s.biquad(drops, "bp", 2600.0, 1.2)
+	s.mix(b, drops, 0, 0.55)
+	var low := s.brown(14.0)
+	s.biquad(low, "lp", 260.0)
+	s.mix(b, low, 0, 0.18)
+	b = s.loopify(b, 2.0)
+	return s.normalize_rms(b, 0.10, 0.6)
+
+
+func _amb_gale(_v: int) -> PackedFloat32Array:
+	return _wind(20.0, 520.0, 1300.0, 0.37, 0.15, 0.10)
+
+
+## Trovão distante: rolar grave e longo, sem estalo.
+func _amb_thunder(_v: int) -> PackedFloat32Array:
+	var b := s.brown(4.2)
+	s.biquad(b, "lp", 150.0)
+	s.wobble(b, j(2.4), 0.7)
+	s.env_ar(b, 0.5, 3.0)
+	return s.reverb(b, 0.4, 0.88, 1.2, 0.6)
+
+
+## Frase curta e solta de lira, ouvida de longe.
+func _amb_lyre(v: int) -> PackedFloat32Array:
+	var scale := [220.0, 246.9, 293.7, 329.6, 370.0, 440.0]
+	var phrase: Array = [[0, 2, 3, 2, 4, 3], [4, 3, 2, 3, 1, 0]][v % 2]
+	var b := s.silence(4.6)
+	for i in phrase.size():
+		s.mix(b, lyre(scale[phrase[i]], 1.6, 0.35), s.at(i * j(0.52, 0.06)), 0.8)
+	return s.reverb(b, 0.35, 0.86, 1.0, 0.4)
+
+
+## Água de lago batendo na praia: idas e vindas lentas.
+func _amb_waves(_v: int) -> PackedFloat32Array:
+	var sec := 16.0
+	var b := s.pink(sec)
+	s.biquad(b, "lp", 1500.0)
+	s.biquad(b, "hp", 120.0)
+	for i in b.size():
+		var t := float(i) / Synth.RATE
+		var a := 0.5 + 0.5 * sin(TAU * t / 4.0)
+		var c := 0.5 + 0.5 * sin(TAU * t / 5.33 + 1.7)
+		b[i] *= 0.12 + 0.6 * a * a * a + 0.4 * c * c * c
+	b = s.loopify(b, 2.0)
+	return s.normalize_rms(b, 0.10, 0.6)
 
 
 # --- Ambiente: eventos ocasionais -----------------------------------------------

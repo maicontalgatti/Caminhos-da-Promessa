@@ -5,7 +5,7 @@ extends Node2D
 ## Os alvos vêm de "targets" do objetivo (npc -> NPC.character_id; dialogue ->
 ## Interactable.dialogue_id; examinable, pickup, area, exit -> objetos da
 ## região). Se o objetivo fica em outra região, aponta para a saída da rota.
-## Fica oculto enquanto a interface está bloqueada.
+## Fica oculto enquanto a interface está bloqueada e nos modos sem seta (PlayMode).
 
 const MARGIN := 12.0
 const LIFT := 4.0
@@ -106,7 +106,7 @@ static func find_target(map: Node, type: String, id: String) -> Interactable:
 
 
 func is_showing() -> bool:
-	return (not _targets.is_empty() or not _points.is_empty()) and not GameState.is_ui_blocked() and not DialogueManager.is_active()
+	return PlayMode.shows_guide() and (not _targets.is_empty() or not _points.is_empty()) and not GameState.is_ui_blocked() and not DialogueManager.is_active()
 
 
 func _process(delta: float) -> void:

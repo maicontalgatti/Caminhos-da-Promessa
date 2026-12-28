@@ -1,0 +1,81 @@
+{
+	"_comment": "Caminhos novos (mundo vivo). Moer, assar e dar.",
+	"quests": [
+		{
+			"id": "granary_bread",
+			"title": "Pão para Noam",
+			"category": "side",
+			"description": "Noam espera na fila com fome. Moa a cevada, asse o pão e leve a ele.",
+			"type": "assist",
+			"classification": "plausible_fiction",
+			"classification_note": "Pessoas, objetos e lugar são criados para o jogo. Nada aqui muda ou acrescenta algo ao relato bíblico.",
+			"region": "egypt_granaries",
+			"place_id": "egypt",
+			"era_id": "patriarchs",
+			"references": ["Gen 41:55"],
+			"theme": "O trabalho que cabe num pão",
+			"people": [],
+			"fictional_characters": ["noam", "mirit"],
+			"intro": "A pedra de moer está parada, e o forno ainda guarda calor.",
+			"start": {"event": "custom", "id": "gr_noam_bread"},
+			"prerequisites": {"quests_completed": [], "flags": []},
+			"objectives": [
+				{
+					"id": "make_flour",
+					"type": "collect_item",
+					"text": "Moa um feixe de cevada na pedra do pátio.",
+					"detail": "Há feixes na beira da plantação.",
+					"complete_on": {"event": "condition", "id": "gr_flour", "condition": {"any": [{"has_item": "barley_flour"}, {"has_item": "barley_bread"}]}},
+					"targets": [{"type": "examinable", "id": "gr_quern"}, {"type": "pickup", "id": "gr_barley_1"}, {"type": "pickup", "id": "gr_barley_2"}],
+					"hints": [
+						"Pão começa de joelhos.",
+						"A pedra de moer fica no canto sudeste do pátio; os feixes, na plantação.",
+						"Pegue um feixe de cevada na plantação e examine a pedra de moer."
+					],
+					"log": "A cevada virou farinha."
+				},
+				{
+					"id": "bake_bread",
+					"type": "collect_item",
+					"text": "Asse o pão no forno do pátio.",
+					"detail": "O forno fica perto do muro leste.",
+					"complete_on": {"event": "inventory", "id": "barley_bread", "count": 1},
+					"targets": [{"type": "examinable", "id": "gr_oven"}],
+					"hints": [
+						"Fogo demais queima, fogo de menos não assa.",
+						"O forno está do lado leste do pátio.",
+						"Examine o forno com a farinha na bolsa e mantenha o calor na faixa clara."
+					],
+					"log": "O pão saiu do forno."
+				},
+				{
+					"id": "give_bread",
+					"type": "deliver_item",
+					"text": "Leve o pão a Noam.",
+					"detail": "Ele está na fila, do lado de fora do portão sul.",
+					"complete_on": {"event": "item_delivered", "id": "barley_bread"},
+					"targets": [{"type": "npc", "id": "noam"}],
+					"hints": ["Pão quente tem pressa.", "Noam está com a mãe, na fila.", "Converse com Noam com o pão na bolsa."],
+					"log": "Noam dividiu o pão com a mãe."
+				}
+			],
+			"rewards": {"flags": ["noam_fed"]},
+			"discoveries": ["bread_ovens"],
+			"completion": {
+				"title": "O pedaço maior",
+				"references": ["Gen 41:55"],
+				"summary": [
+					"Noam partiu o pão e deu o pedaço maior para a mãe.",
+					"Moer o grão do dia levava horas, e quase sempre era trabalho das mulheres da casa. Noam e Mirit são ficção do jogo."
+				],
+				"unlock": [],
+				"next": ""
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Escrito pelo agente de IA com o texto da tradução carregada (bpm). Aguarda roteirista, verificador bíblico e revisão humana."
+			}
+		}
+	]
+}

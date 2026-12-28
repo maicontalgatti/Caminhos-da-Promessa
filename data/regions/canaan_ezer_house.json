@@ -39,8 +39,8 @@
 			"examinables": [
 				{
 					"id": "ezer_wheel",
-					"x": 96, "y": 96,
-					"prop": "pots",
+					"x": 100, "y": 100,
+					"prop": "potter_wheel",
 					"kind": "examine",
 					"dialogue": "ezer_house_wheel",
 					"prompt": "Examinar a roda"

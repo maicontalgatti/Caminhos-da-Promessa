@@ -13,6 +13,19 @@ $g = ".\tools\godot\Godot_v4.7.2-stable_win64_console.exe"
 - **Não executado:** diga por quê.
 - **Resultado não verificável:** não há como conferir daqui (ex.: sensação de jogo, comportamento em outra máquina).
 
+## Tudo de uma vez, em paralelo
+```powershell
+.\tools\run_tests.ps1                    # 13 seções da suíte + fluxo, validação, fábrica e sons (cerca de 1 min)
+.\tools\run_tests.ps1 -Only quests,world # só o que interessa
+.\tools\run_tests.ps1 -Jobs 3            # máquina mais modesta
+```
+Cada processo usa um `user://` próprio (APPDATA isolado). Uma seção sozinha, sem o script:
+`& $g --headless --path . res://tests/test_runner.tscn -- --only=quests`.
+Seções da v0.7: `quests` (jogador automático leva as dez missões novas do começo ao fim só com o que há no mapa),
+`systems` (relógio, tempo, modos, laços, árvore) e `routines` (caminhos dos moradores e pastoreio nos mapas reais).
+
+**Último resultado (2026-12-28, Windows):** suíte 2839/2839, fluxo 31/31, validação e fábrica sem erros, 147 arquivos de som sem problemas; 55 s no total.
+
 ## Testes disponíveis
 
 | Teste | Comando | O que cobre | Último resultado |
@@ -24,6 +37,7 @@ $g = ".\tools\godot\Godot_v4.7.2-stable_win64_console.exe"
 | Fábrica | `& $g --headless --path . --script res://tools/factory.gd -- check` | catálogo, gates, referências, alvos por região, itens, conjuntos e escolhas das missões implementadas | 0 erros em 78 episódios (2026-10-14) |
 | Build + autoteste do exe | `.\criar_exe_atualizado.bat` ou `powershell -ExecutionPolicy Bypass -File tools\build_windows.ps1` | importação, testes, fluxo, validação, verificação da wiki (informativa), exportação, `-- --self-test` (inclui regiões, mapas, itens, colecionáveis, missões da v0.4 e os 131 arquivos de som), boot headless e com renderização, cópia para a raiz | 2026-10-14 15:12, checkpoint v0.5.0: todas as etapas aprovadas (o build das 15:11 reprovou, KI-17) |
 | Capturas de tela | `& $g --path . res://tools/screenshot/capture.tscn` e `res://tools/screenshot/capture_v04.tscn` | 21 telas da v0.2 e 10 da v0.4 (`docs/images/v04_*.png`; precisa de GPU; janela abre) | v0.4 conferidas visualmente em 2026-10-14 |
+| Capturas da v0.7 | `& $g --path . res://tools/screenshot/capture_v07.tscn -- --only=maps` (ou `weather`, `scenes_a`, `scenes_b`, `ui`) | mapas, tempo, cenas e telas novas (`docs/images/v07_*.png`) | conferidas visualmente em 2026-12-28 |
 | Wiki | `powershell -ExecutionPolicy Bypass -File tools\check_wiki.ps1` | arquivos obrigatórios, links, caminhos citados, campos do estado e da passagem de bastão, versão | OK em 2026-10-14; teste negativo confirmou a detecção de erros |
 
 A saída da suíte termina em `==== N passaram, M falharam ====`; o código de saída é 0 só sem falhas.
@@ -36,7 +50,7 @@ build do exe nem a verificação da wiki (PowerShell/Windows). Resultado: ver
 [Actions](https://github.com/maicontalgatti/Caminhos-da-Promessa/actions) e o [HANDOFF.md](HANDOFF.md).
 
 ## Teste manual (jogando)
-Roteiro respondível (poços + Dotã): [docs/game-design/PLAYTEST_ROTEIRO.md](../game-design/PLAYTEST_ROTEIRO.md). Roteiro curto antigo: [docs/quests.md](../quests.md#manual-roteiro-sugerido-cerca-de-10-minutos). **Ainda não foi executado por uma pessoa** (KNOWN_ISSUES KI-02).
+Roteiro respondível (poços + Dotã): [docs/game-design/PLAYTEST_ROTEIRO.md](../game-design/PLAYTEST_ROTEIRO.md). Roteiro curto antigo: [docs/quests.md](../quests.md#manual-roteiro-sugerido-cerca-de-10-minutos). **Nenhuma resposta registrada ainda** (KNOWN_ISSUES KI-02).
 Para rodar o jogo: `.\tools\godot\Godot_v4.7.2-stable_win64.exe --path .` (ou F5 no editor), ou o `CaminhosDaPromessa.exe` da raiz.
 
 ## Que teste rodar para cada mudança
@@ -50,7 +64,7 @@ Para rodar o jogo: `.\tools\godot\Godot_v4.7.2-stable_win64.exe --path .` (ou F5
 | Só documentação | `tools/check_wiki.ps1` |
 
 ## Cuidados conhecidos
-- Rode os comandos do Godot **um de cada vez**: suíte, fluxo e capturas compartilham o diretório de save de teste.
+- À mão, rode os comandos do Godot **um de cada vez**: suíte, fluxo e capturas compartilham o diretório de save de teste. Em paralelo, só com `APPDATA` separado, como faz `tools/run_tests.ps1`.
 - Erro de parse em script de teste pode deixar o Godot **travado** em vez de sair; se o comando não terminar, encerre o processo e rode com a saída completa para ver o erro.
 - Os testes de gameplay passam pelo prólogo e pausam os NPCs durante o teste de movimento (um NPC que passeia pode bloquear o jogador).
 - Os testes usam caminhos próprios de save e de configurações; não tocam o save nem os volumes do jogador.

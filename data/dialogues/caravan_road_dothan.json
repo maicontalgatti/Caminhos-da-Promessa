@@ -12,10 +12,15 @@
 				{"flag": "met_malik", "node": "hub"}
 			],
 			"nodes": {
+				"song": {"speaker": "malik", "text": "Isto? É a cantiga da estrada. Meu pai assobiava para o jumento não parar. O jumento nunca ligou, mas o meu pai andava melhor.", "next": "song2"},
+				"song2": {"speaker": "malik", "text": "São só cinco notas, e a última a gente segura até cansar. Quer aprender?", "choices": [{"text": "Quero. Devagar.", "next": "song_yes", "flags": {"malik_song": true}}, {"text": "Outra hora.", "next": "hub"}]},
+				"song_yes": {"speaker": "malik", "text": "Isso. ... Quase. A terceira é mais baixa. ... Pronto! Agora ela também é sua. Pague ensinando a alguém.", "next": "song_note"},
+				"song_note": {"speaker": "narrator", "text": "(Malik e a cantiga são ficção do jogo.)", "next": "hub"},
 				"greet": {"speaker": "malik", "text": "Paz, caminhante! Sente-se um pouco à sombra. Por esta estrada passa de tudo.", "next": "news", "set_flags": ["met_malik"]},
 				"news": {"speaker": "malik", "text": "Por esta estrada passam caravanas com cargas de resinas e perfumes, descendo para o Egito. A gente para onde há água e pasto para os animais.", "next": "news2", "event": "road_malik_news", "unlock": ["caravans_trade"]},
 				"news2": {"speaker": "malik", "text": "No fim desta estrada, depois das colinas, ficam os pastos de Dotã. Bom capim, dizem os pastores.", "next": "hub"},
 				"hub": {"speaker": "malik", "text": "Em que posso ajudar?", "choices": [
+					{"text": "Que melodia é essa que você assobia?", "next": "song", "if": {"all": [{"quest_completed": "road_supplies"}, {"not_flag": "malik_song"}]}},
 					{"text": "Você precisa de alguma coisa?", "next": "request", "if": {"not": {"quest_started": "road_supplies"}}},
 					{"text": "Ainda estou juntando a fibra e a lenha.", "next": "remind", "if": {"any": [{"objective": "road_supplies/talk_malik"}, {"objective": "road_supplies/find_resources"}, {"objective": "road_supplies/collect"}, {"objective": "road_supplies/deliver"}]}},
 					{"text": "Trocar 2 lenhas secas por um odre de água.", "next": "barter", "if": {"all": [{"quest_completed": "road_supplies"}, {"has_item": "dry_wood", "count": 2}, {"lacks_item": "water_skin"}]}, "take": [{"item": "dry_wood", "qty": 2}], "give": [{"item": "water_skin", "qty": 1}], "repeatable": true},

@@ -1,14 +1,17 @@
 {
-	"_comment": "Mapa das Escrituras: experiências jogáveis agrupadas por época. O jogador não caminha entre épocas; a passagem é narrativa e identificada. status 'planned' = em planejamento (aparece, mas não é jogável). Sem datas exatas para cronologias debatidas. Campos de destino (docs/quests.md): travel {region, entry, entry_if}, regions (onde 'Continuar' não viaja), stages [{id, if, travel, passage}], passage {title, lines}.",
+	"_comment": "Mapa das Escrituras: experiências jogáveis agrupadas por época. O jogador não caminha entre épocas; a passagem é narrativa e identificada. status 'planned' = em planejamento (aparece, mas não é jogável). Sem datas exatas para cronologias debatidas. tree = [coluna, linha] do cartão no mapa em árvore; requires = o que abre a experiência (aceita any/all). Campos de destino (docs/quests.md): travel {region, entry, entry_if}, regions (onde 'Continuar' não viaja), stages [{id, if, travel, passage}], passage {title, lines}.",
 	"eras": [
 		{"id": "patriarchs", "label": "Patriarcas", "chronology_era": "patriarchs"},
 		{"id": "exodus", "label": "Êxodo", "chronology_era": "exodus"},
 		{"id": "judges", "label": "Juízes", "chronology_era": "judges"},
-		{"id": "first_century", "label": "Nos dias de Herodes", "chronology_era": "roman_judea"}
+		{"id": "united_monarchy", "label": "Dias de Samuel e Saul", "chronology_era": "united_monarchy"},
+		{"id": "first_century", "label": "Nos dias de Herodes", "chronology_era": "roman_judea"},
+		{"id": "jesus_ministry", "label": "Junto ao lago", "chronology_era": "jesus_ministry"}
 	],
 	"experiences": [
 		{
 			"id": "isaac_wells",
+			"tree": [0, 1],
 			"era": "patriarchs",
 			"title": "Os poços de Isaque",
 			"references": ["Gen 26:18-22"],
@@ -21,6 +24,7 @@
 		},
 		{
 			"id": "joseph_dothan",
+			"tree": [1, 1],
 			"era": "patriarchs",
 			"title": "José em Dotã",
 			"references": ["Gen 37:12-17"],
@@ -30,7 +34,7 @@
 			"locked_text": "Explore primeiro \"Os poços de Isaque\" para abrir esta experiência.",
 			"completed_by": "joseph_dothan_road",
 			"travel": {"region": "canaan_village", "entry": "default"},
-			"regions": ["canaan_village", "caravan_road", "dothan"],
+			"regions": ["canaan_village", "caravan_road", "hill_path", "dothan"],
 			"summary": "Os irmãos de José levaram o rebanho para pastos distantes. Siga o caminho que leva até Dotã.",
 			"passage": {
 				"title": "OUTRO MOMENTO DA HISTÓRIA",
@@ -43,6 +47,7 @@
 		},
 		{
 			"id": "joseph_egypt",
+			"tree": [2, 1],
 			"era": "patriarchs",
 			"title": "José no Egito",
 			"references": ["Gen 37:25-28", "Gen 37:36", "Gen 39:1-6"],
@@ -83,6 +88,7 @@
 		},
 		{
 			"id": "exodus_sea",
+			"tree": [3, 1],
 			"era": "exodus",
 			"title": "A travessia do mar",
 			"references": ["Exod 14:19-31"],
@@ -110,20 +116,21 @@
 		},
 		{
 			"id": "ruth_bethlehem",
+			"tree": [1, 2],
 			"era": "judges",
 			"title": "Rute em Belém",
 			"references": ["Ruth 1:19-22", "Ruth 2:1-23"],
 			"place": "Belém · Campos de Boaz",
 			"status": "available",
-			"requires": {"quest_completed": "exodus_sea_crossing"},
-			"locked_text": "Explore primeiro as experiências anteriores para abrir esta.",
+			"requires": {"quest_completed": "canaan_wells"},
+			"locked_text": "Explore primeiro \"Os poços de Isaque\" para abrir esta experiência.",
 			"completed_by": "ruth_gleaning",
 			"travel": {"region": "bethlehem_fields", "entry": "from_scripture_map"},
 			"summary": "É o começo da colheita da cevada em Belém. Ajude num campo da aldeia e veja de longe a respiga de Rute na parte do campo que era de Boaz.",
 			"passage": {
 				"title": "OUTRO MOMENTO DA HISTÓRIA",
 				"lines": [
-					"Da travessia do mar, no Êxodo, para o tempo dos juízes (Rute 1:1), bem depois da entrada na terra de Canaã. O texto não dá ano para a história de Rute, e as datas do período dos juízes são aproximadas.",
+					"Dos dias dos patriarcas para o tempo dos juízes (Rute 1:1), bem depois do Êxodo e da entrada na terra de Canaã. As experiências podem ser vividas fora de ordem; o Mapa das Escrituras mostra onde cada uma fica na história. O texto não dá ano para a história de Rute, e as datas do período dos juízes são aproximadas.",
 					"Rute 1 conta que Noemi voltou de Moabe a Belém com a nora Rute, no começo da colheita da cevada (Rute 1:19-22). Você chega aos campos de Belém nesses dias, como viajante de passagem, e ajuda numa colheita sem mudar o que o relato conta.",
 					"O viajante, Ilan, Tova e os ceifeiros do campo de Ilan são fictícios. Rute, Noemi e Boaz não conversam com você: o que eles dizem e fazem está no texto bíblico, que você vê de longe e lê no diário."
 				]
@@ -131,22 +138,111 @@
 		},
 		{
 			"id": "shepherds_bethlehem",
+			"tree": [3, 2],
 			"era": "first_century",
 			"title": "Os pastores de Belém",
 			"references": ["Luke 2:8-20"],
 			"place": "Campos de Belém",
 			"status": "available",
-			"requires": {"quest_completed": "ruth_gleaning"},
-			"locked_text": "Explore primeiro \"Rute em Belém\" para abrir esta experiência.",
+			"requires": {"any": [{"quest_completed": "david_keeper"}, {"quest_started": "shepherds_night"}]},
+			"locked_text": "Explore primeiro \"O caçula no pasto\" para abrir esta experiência.",
 			"completed_by": "shepherds_night",
 			"travel": {"region": "bethlehem_night", "entry": "from_scripture_map"},
 			"summary": "Uma noite com pastores nos campos perto de Belém. Ajude a recolher o rebanho e a manter o fogo e, na vigília, acompanhe de longe o que Lucas 2 relata.",
 			"passage": {
 				"title": "OUTRO MOMENTO DA HISTÓRIA",
 				"lines": [
-					"De Rute a Lucas: muitos séculos depois, Belém continua uma pequena aldeia da Judeia, a \"cidade de Davi\" (Lucas 2:4). Agora a Judeia é governada por Herodes, rei aliado de Roma, no tempo do imperador Augusto (Lucas 2:1); Lucas situa estes relatos nos dias de Herodes (Lucas 1:5). A data exata é debatida, e o jogo não mostra ano.",
+					"Dos dias de Davi a Lucas: muitos séculos depois, Belém continua uma pequena aldeia da Judeia, a \"cidade de Davi\" (Lucas 2:4). Agora a Judeia é governada por Herodes, rei aliado de Roma, no tempo do imperador Augusto (Lucas 2:1); Lucas situa estes relatos nos dias de Herodes (Lucas 1:5). A data exata é debatida, e o jogo não mostra ano.",
 					"Lucas 2:1-7 conta que José subiu de Nazaré a Belém para se registrar, com Maria, e que ali ela deu à luz o filho e o deitou numa manjedoura. Você chega aos campos perto de Belém ao entardecer e ajuda pastores no fim do dia, sem mudar nada do que o relato conta.",
 					"O viajante, Tamir e Shai são personagens criados para o jogo. Os pastores do relato aparecem como representação (o texto não diz quantos eram), e ninguém do relato conversa com você. O que o texto conta, você verá de longe e poderá ler no diário."
+				]
+			}
+		},
+		{
+			"id": "joseph_famine",
+			"tree": [3, 0],
+			"era": "patriarchs",
+			"title": "Os anos de fartura e de fome",
+			"references": ["Gen 41:46-57", "Gen 42:1-8", "Gen 45:1-15"],
+			"place": "Egito · um pátio de celeiros",
+			"status": "available",
+			"requires": {"quest_completed": "joseph_potiphar_house"},
+			"locked_text": "Explore primeiro \"José no Egito\" para abrir esta experiência.",
+			"completed_by": "joseph_famine_years",
+			"travel": {"region": "egypt_granaries", "entry": "from_scripture_map", "entry_if": [{"if": {"flag": "gr_famine"}, "entry": "court"}]},
+			"summary": "Sete anos enchendo celeiros, sete anos de fila no portão. Trabalhe num pátio do Egito e, do lado de fora, acompanhe o reencontro de José com os irmãos.",
+			"passage": {
+				"title": "OUTRO MOMENTO DA HISTÓRIA",
+				"lines": [
+					"Da casa de Potifar (Gênesis 39) para os anos de fartura (Gênesis 41). No meio disso, José esteve preso e interpretou sonhos. Ele tinha dezessete anos em Gênesis 37:2 e trinta quando começou a servir ao faraó (41:46).",
+					"Gênesis 41 conta que o alimento de sete anos foi guardado nas cidades, e que depois veio a fome. Você chega a um pátio de celeiros num ano bom, trabalha por um tempo e vê os anos passarem, sem mudar o que o relato conta.",
+					"O pátio, o escriba Hapu, Teti, Mirit e Noam são criações do jogo. O texto não diz o nome do faraó nem em que cidades ficavam os celeiros. José e os irmãos aparecem só de longe, como silhuetas."
+				]
+			}
+		},
+		{
+			"id": "manna",
+			"tree": [4, 1],
+			"era": "exodus",
+			"title": "O pão da manhã",
+			"references": ["Exod 16:1-36"],
+			"place": "Deserto de Sim (localização debatida)",
+			"status": "available",
+			"requires": {"quest_completed": "exodus_sea_crossing"},
+			"locked_text": "Explore primeiro \"A travessia do mar\" para abrir esta experiência.",
+			"completed_by": "manna_morning",
+			"travel": {"region": "sin_desert", "entry": "arrival"},
+			"summary": "As famílias do acampamento chegaram ao deserto de Sim, e a comida acabou. Passe uma noite junto ao fogo e veja o que Êxodo 16 conta sobre a manhã seguinte.",
+			"passage": {
+				"title": "OUTRO MOMENTO DA HISTÓRIA",
+				"lines": [
+					"Da travessia do mar (Êxodo 14) para o deserto de Sim (Êxodo 16). O texto situa a chegada no décimo quinto dia do segundo mês depois da saída do Egito (16:1): cerca de um mês depois.",
+					"Êxodo 16 conta que o povo murmurou contra Moisés e Arão por causa da fome, e que vieram codornizes à tarde e o maná pela manhã. Você ajuda as famílias com o fogo e a sombra e, de manhã, olha o chão com elas.",
+					"O viajante não colhe nem prova o maná: o texto fala do pão dado ao povo. As famílias são as mesmas, fictícias, do acampamento junto ao mar."
+				]
+			}
+		},
+		{
+			"id": "david_shepherd",
+			"tree": [2, 2],
+			"era": "united_monarchy",
+			"title": "O caçula no pasto",
+			"references": ["1Sam 16:1-13", "1Sam 17:34-37"],
+			"place": "Colinas de Belém",
+			"status": "available",
+			"requires": {"quest_completed": "ruth_gleaning"},
+			"locked_text": "Explore primeiro \"Rute em Belém\" para abrir esta experiência.",
+			"completed_by": "david_keeper",
+			"travel": {"region": "bethlehem_hills", "entry": "from_scripture_map"},
+			"summary": "Cinco ovelhas espalhadas, uma cerca com falha e uma noite inteira pela frente. No pasto do alto, alguém vem buscar o filho mais novo de Jessé.",
+			"passage": {
+				"title": "OUTRO MOMENTO DA HISTÓRIA",
+				"lines": [
+					"De Rute para os dias de Samuel e Saul. O livro de Rute termina com esta família: Obede, filho de Rute, foi pai de Jessé, e Jessé foi pai de Davi (Rute 4:17, 22).",
+					"1 Samuel 16 conta que Samuel foi a Belém ungir um rei entre os filhos de Jessé, e que o mais novo estava no pasto com as ovelhas. Você chega às colinas nesse dia, para ajudar um guarda de rebanhos.",
+					"Hadar, Gadi e o aprisco são criações do jogo. Davi aparece só de longe. O que aconteceu dentro da casa de Jessé está no texto, e você poderá ler no diário."
+				]
+			}
+		},
+		{
+			"id": "galilee_storm",
+			"tree": [4, 2],
+			"era": "jesus_ministry",
+			"title": "Os outros barquinhos",
+			"references": ["Mark 4:35-41"],
+			"place": "Mar da Galileia",
+			"status": "available",
+			"requires": {"quest_completed": "shepherds_night"},
+			"locked_text": "Explore primeiro \"Os pastores de Belém\" para abrir esta experiência.",
+			"completed_by": "galilee_other_boats",
+			"travel": {"region": "galilee_shore", "entry": "from_scripture_map"},
+			"summary": "Marcos conta que outros barquinhos acompanhavam o de Jesus. Ajude uma família de pescadores a remendar a rede e escolha de onde ver a travessia: do lago ou da margem.",
+			"passage": {
+				"title": "OUTRO MOMENTO DA HISTÓRIA",
+				"lines": [
+					"Dos pastores de Belém (Lucas 2) para a Galileia (Marcos 4), cerca de três décadas depois. Lucas diz que Jesus tinha perto de trinta anos quando começou o seu ministério (Lucas 3:23).",
+					"Marcos 4 conta um dia inteiro de ensino junto ao lago e, ao cair da tarde, a travessia para o outro lado. Você passa essa tarde com uma família de pescadores.",
+					"Eitan, Dalia, Tovi e o barco deles são criações do jogo; o texto só diz que havia outros pequenos barcos (4:36). Jesus e os discípulos não conversam com você: aparecem de longe, e o que eles dizem é o que está no texto."
 				]
 			}
 		}

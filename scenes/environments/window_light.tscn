@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/window_light.png" id="1_y8pqt"]
+
+[node name="WindowLight" type="StaticBody2D" unique_id=2088533275]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=103582479]
+texture = ExtResource("1_y8pqt")
+centered = false
+offset = Vector2(-7, -34)

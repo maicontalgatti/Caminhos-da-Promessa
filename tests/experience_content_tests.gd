@@ -7,16 +7,25 @@ extends RefCounted
 const CHAIN := {
 	"joseph_egypt": "joseph_dothan_road",
 	"exodus_sea": "joseph_potiphar_house",
-	"ruth_bethlehem": "exodus_sea_crossing",
-	"shepherds_bethlehem": "ruth_gleaning",
+	"joseph_famine": "joseph_potiphar_house",
+	"manna": "exodus_sea_crossing",
+	"ruth_bethlehem": "canaan_wells",
+	"david_shepherd": "ruth_gleaning",
+	"shepherds_bethlehem": "david_keeper",
+	"galilee_storm": "shepherds_night",
 }
 const QUESTS := {
 	"joseph_egypt": ["joseph_caravan_watch", "joseph_potiphar_house", "egypt_granary_sacks", "egypt_house_life"],
 	"exodus_sea": ["exodus_sea_crossing", "sea_camp_flock", "sea_camp_water"],
 	"ruth_bethlehem": ["ruth_gleaning", "tova_gleaning", "bethlehem_harvest_signs"],
 	"shepherds_bethlehem": ["shepherds_night", "bn_fold_round", "bethlehem_night_signs"],
+	"joseph_famine": ["joseph_famine_years", "granary_bread"],
+	"manna": ["manna_morning", "sin_shade"],
+	"david_shepherd": ["david_keeper"],
+	"galilee_storm": ["galilee_other_boats"],
 }
-const SCENES := ["joseph_caravan_departs", "exodus_sea_crossing", "ruth_gleaning_meal", "shepherds_announcement", "shepherds_at_the_house"]
+const SCENES := ["joseph_caravan_departs", "exodus_sea_crossing", "ruth_gleaning_meal", "shepherds_announcement", "shepherds_at_the_house",
+	"egypt_years_pass", "egypt_brothers_bow", "egypt_weeping_heard", "sin_quails_dew", "david_called", "galilee_storm_boat", "galilee_storm_shore"]
 
 var r: Node
 
@@ -34,7 +43,9 @@ func test_experiences_available_and_chained() -> void:
 	for xid in CHAIN:
 		var x := WorldManager.experience(xid)
 		check(String(x.get("status", "")) == "available", "%s: status available" % xid)
-		check(x.get("requires") == {"quest_completed": CHAIN[xid]}, "%s: requer %s" % [xid, CHAIN[xid]])
+		var need: Dictionary = x.get("requires", {})
+		check(need == {"quest_completed": CHAIN[xid]} or {"quest_completed": CHAIN[xid]} in need.get("any", []), "%s: requer %s" % [xid, CHAIN[xid]])
+		check(WorldManager.experience_parent(xid) != "", "%s: ligada a outra experiência na árvore" % xid)
 		check(QuestManager.db.quests.has(String(CHAIN[xid])), "%s: missão exigida %s existe" % [xid, CHAIN[xid]])
 		var done := String(x.get("completed_by", ""))
 		check(done in QUESTS[xid] and QuestManager.db.quests.has(done), "%s: concluída por %s" % [xid, done])
@@ -93,7 +104,7 @@ func test_scenes() -> void:
 		var s: Dictionary = db.get_scene(sid)
 		check(SceneDatabase.validate(s).is_empty(), "cena %s: formato válido %s" % [sid, SceneDatabase.validate(s)])
 		check(String(s.verification.get("status", "")) == "pending_review", "cena %s: verificação pending_review" % sid)
-		var links := SceneDatabase.validate_links(s, catalog, GameData.characters, {String(s.region): {}}, sounds)
+		var links := SceneDatabase.validate_links(s, catalog, GameData.characters, GameData.regions, sounds)
 		check(links.is_empty(), "cena %s: legendas, figurantes, sons e descobertas válidos %s" % [sid, links])
 		check(GameData.regions.has(String(s.region)), "[região] cena %s: região %s existe" % [sid, s.region])
 

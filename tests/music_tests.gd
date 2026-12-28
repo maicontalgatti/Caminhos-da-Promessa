@@ -103,6 +103,9 @@ func test_resolution() -> void:
 	GameState.in_game = true
 	var old_region: String = AudioManager.region_id
 	AudioManager.region_id = "caravan_road"
+	# A missão acompanhada só manda na sua região: a do jogo precisa ser a mesma.
+	var old_here: String = QuestManager.current_region_id
+	QuestManager.current_region_id = "caravan_road"
 	check(QuestManager.primary_quest() == "", "música: jogo novo sem missão ativa")
 	check(m.resolve() == "region:caravan_road", "música: sem missão, vale a região")
 	QuestManager.start_quest("canaan_wells", true)
@@ -133,6 +136,7 @@ func test_resolution() -> void:
 	check(m.resolve() == "presentation:gen_026_wells", "música: apresentação bíblica tem trilha própria")
 	m.exit_context(pres)
 	pres.free()
+	QuestManager.current_region_id = old_here
 	AudioManager.region_id = old_region
 	GameState.in_game = was_in_game
 	m.reset()

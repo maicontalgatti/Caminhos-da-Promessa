@@ -63,8 +63,9 @@
 			"id": "oven_examine",
 			"start": "n1",
 			"nodes": {
+				"bake": {"speaker": "narrator", "text": "Você abre a massa com a palma da mão e a cola na parede quente do forno.", "next": "end", "action": {"craft": "flat_bread"}},
 				"n1": {"speaker": "narrator", "text": "Um forno de barro ainda morno. O cheiro de pão assado se espalha pela rua.", "next": "n2"},
-				"n2": {"speaker": "narrator", "text": "Fornos de barro como este eram usados para assar pão em muitas casas do antigo Oriente Próximo.", "next": "end", "unlock": ["bread_ovens"]}
+				"n2": {"speaker": "narrator", "text": "Fornos de barro como este eram usados para assar pão em muitas casas do antigo Oriente Próximo.", "unlock": ["bread_ovens"], "choices": [{"text": "Assar um pão com a sua farinha.", "next": "bake", "if": {"has_item": "barley_flour"}}, {"text": "Seguir caminho.", "next": "end"}]}
 			}
 		},
 		{
@@ -174,11 +175,22 @@
 				{"objective": "canaan_wells/water_trough", "node": "trough"},
 				{"objective": "canaan_wells/take_jar", "node": "trough"},
 				{"objective": "canaan_wells/meet_adina", "node": "water"},
+				{"objective": "adina_loom/tie_knot", "node": "loom_knot"},
+				{"if": {"all": [{"objective": "adina_loom/deliver_cloth"}, {"has_item": "wool_cloth"}]}, "node": "loom_done"},
+				{"if": {"quest_active": "adina_loom"}, "node": "loom_wait"},
 				{"if": {"all": [{"quest_completed": "canaan_wells"}, {"choice": "wells_reward", "option": "accepted"}]}, "node": "again_cheese"},
 				{"if": {"all": [{"quest_completed": "canaan_wells"}, {"choice": "wells_reward", "option": "declined"}]}, "node": "again_declined"},
 				{"flag": "met_adina", "node": "again"}
 			],
 			"nodes": {
+				"loom": {"speaker": "adina", "text": "É o pano da minha irmã. Ela vai se casar e morar longe, e as ovelhas não me deixam sentar para terminar.", "next": "loom2"},
+				"loom2": {"speaker": "adina", "text": "Falta a última parte. Três tufos de lã, uma tarde de paciência e alguém que não seja eu.", "choices": [{"text": "Eu termino o pano.", "next": "loom_yes", "event": "adina_asks_cloth"}, {"text": "Hoje não consigo.", "next": "end"}]},
+				"loom_yes": {"speaker": "adina", "text": "A porta está aberta: é a casa larga, ao norte da praça. O tear fica logo na entrada. Leve este tufo para começar; os outros ficam presos na cerca do curral.", "give": [{"item": "wool_tuft", "qty": 1}], "next": "end"},
+				"loom_wait": {"speaker": "adina", "text": "Não puxe o fio com raiva; ele se vinga na fileira seguinte. O tear está na minha casa, ao norte da praça.", "next": "end"},
+				"loom_done": {"speaker": "adina", "text": "Você terminou... Olhe esta trama! Ela vai achar que fui eu, e eu vou deixar por um minuto inteiro.", "next": "loom_knot", "take": [{"item": "wool_cloth", "qty": 1}]},
+				"loom_knot": {"speaker": "adina", "text": "Agora a ponta. Na minha família é assim: três voltas e uma laçada. Minha mãe fazia, a mãe dela fazia. Dê o seu nó.", "choices": [{"text": "Dar o nó igual ao dela.", "next": "loom_end", "decision": {"id": "adina_knot", "option": "same"}}, {"text": "Dar as três voltas e mais uma, sua.", "next": "loom_end_own", "decision": {"id": "adina_knot", "option": "own"}}]},
+				"loom_end": {"speaker": "adina", "text": "Igual. Agora tem mais uma pessoa no mundo que sabe. É assim que essas coisas não se perdem.", "next": "end"},
+				"loom_end_own": {"speaker": "adina", "text": "Quatro voltas? Minha mãe ia reclamar. E ia copiar no dia seguinte.", "next": "end"},
 				"greet": {"speaker": "adina", "text": "Paz, viajante! Cuidado para não assustar as ovelhas, elas acabaram de se acalmar.", "next": "ask", "set_flags": ["met_adina"]},
 				"water": {"speaker": "adina", "text": "Paz, viajante! Chegou num dia corrido: as ovelhas precisam beber antes de o sol esquentar.", "next": "water2", "set_flags": ["met_adina"]},
 				"water2": {"speaker": "adina", "text": "Sem água não há rebanho, nem pão, nem aldeia. E hoje o bebedouro do curral amanheceu seco.", "next": "water3"},
@@ -218,6 +230,7 @@
 				"again_cheese": {"speaker": "adina", "text": "O queijo ainda dura? As ovelhas bebem sossegadas desde que você encheu o bebedouro. Se trouxer lã, troco de novo — sem pesar prata.", "next": "post_hub", "set_flags": ["met_adina"]},
 				"again_declined": {"speaker": "adina", "text": "Você não quis o queijo, e mesmo assim as ovelhas lembram de quem trouxe a água. Por aqui, isso vale mais que um presente.", "next": "post_hub", "set_flags": ["met_adina"]},
 				"post_hub": {"speaker": "adina", "text": "Quer falar de outra coisa?", "choices": [
+					{"text": "Ouvi um tear na sua casa.", "next": "loom", "if": {"all": [{"quest_completed": "canaan_wells"}, {"not": {"quest_started": "adina_loom"}}]}},
 					{"text": "Como a aldeia evita briga no poço?", "next": "peace_turn", "if": {"flag": "wells_asked_dispute"}},
 					{"text": "Ari contou de um acordo das famílias.", "next": "peace_ari", "if": {"choice": "wells_ari_turns", "option": "asked"}},
 					{"text": "Trocar 2 tufos de lã por um queijo?", "next": "barter_ok", "if": {"has_item": "wool_tuft", "count": 2}, "take": [{"item": "wool_tuft", "qty": 2}], "give": [{"item": "sheep_cheese", "qty": 1}], "repeatable": true},
@@ -257,11 +270,22 @@
 			"start_if": [
 				{"objective": "canaan_wells/return_jar", "node": "disputes"},
 				{"objective": "canaan_wells/take_jar", "node": "lend"},
+				{"objective": "ezer_hands/choose_mark", "node": "hands_mark"},
+				{"if": {"all": [{"objective": "ezer_hands/deliver_bowl"}, {"has_item": "small_clay_bowl"}]}, "node": "hands_done"},
+				{"if": {"quest_active": "ezer_hands"}, "node": "hands_wait"},
 				{"if": {"all": [{"quest_completed": "canaan_wells"}, {"choice": "wells_reward", "option": "accepted"}]}, "node": "again_cheese"},
 				{"if": {"all": [{"quest_completed": "canaan_wells"}, {"choice": "wells_reward", "option": "declined"}]}, "node": "again_declined"},
 				{"flag": "met_ezer", "node": "again"}
 			],
 			"nodes": {
+				"hands": {"speaker": "ezer", "text": "Reparou, foi? Os dedos já não fecham como antes. Prometi uma tigela para um casamento, e o barro me escapa.", "next": "hands2"},
+				"hands2": {"speaker": "ezer", "text": "Trinta anos de roda, e agora a roda gira sem mim.", "choices": [{"text": "Eu moldo, se você me ensinar.", "next": "hands_yes", "event": "ezer_asks_hands"}, {"text": "Descanse. Eu volto outra hora.", "next": "end"}]},
+				"hands_yes": {"speaker": "ezer", "text": "A roda fica dentro de casa. Molhe as mãos, não aperte demais e deixe o barro subir sozinho. Ele sabe o caminho.", "next": "end"},
+				"hands_wait": {"speaker": "ezer", "text": "Já tentou? A primeira sempre cai. A segunda também. É na terceira que a gente para de brigar com o barro.", "next": "end"},
+				"hands_done": {"speaker": "ezer", "text": "Deixe ver. ... A borda está torta. Mas torta do lado certo.", "next": "hands_mark", "take": [{"item": "small_clay_bowl", "qty": 1}]},
+				"hands_mark": {"speaker": "ezer", "text": "Falta a marca no fundo. Todo oleiro faz a sua, para saberem de que mão veio. Qual vai ser a sua?", "choices": [{"text": "Uma folha.", "next": "hands_end", "decision": {"id": "ezer_mark", "option": "leaf"}}, {"text": "Um sol.", "next": "hands_end", "decision": {"id": "ezer_mark", "option": "sun"}}, {"text": "Uma onda.", "next": "hands_end", "decision": {"id": "ezer_mark", "option": "wave"}}]},
+				"hands_end": {"speaker": "ezer", "text": "Então é assim que esta casa vai lembrar de você. Barro cozido dura mais que oleiro, viajante. Dura mais que aldeia.", "next": "hands_end2"},
+				"hands_end2": {"speaker": "narrator", "text": "(Marcas riscadas em vasos antes do forno aparecem em cerâmica antiga do Levante; nem sempre se sabe para que serviam. A tigela e a marca são ficção do jogo.)", "next": "end", "unlock": ["pottery_jars"]},
 				"greet": {"speaker": "ezer", "text": "Ah, um rosto novo. Desculpe as mãos sujas de barro.", "next": "n2", "set_flags": ["met_ezer"]},
 				"n2": {"speaker": "ezer", "text": "Cada jarro começa como um punhado de terra. O barro precisa ser amassado, moldado, secar ao sol e depois ir ao forno.", "choices": [
 					{"text": "Para que servem tantos jarros?", "next": "use"},
@@ -273,6 +297,7 @@
 				"why_fight": {"speaker": "ezer", "text": "Porque sem poço não há aldeia. Em ano seco, cada família olha o balde da outra. Meu pai viu gritos assim — e isso aqui é só memória da nossa gente.", "next": "why_fight2", "set_flags": ["wells_asked_dispute"]},
 				"why_fight2": {"speaker": "narrator", "text": "(A memória do pai de Ezer é ficção do jogo. O relato bíblico de disputas por poços está em Gênesis 26:20-21, no diário ao lado do poço.)", "next": "hub", "decision": {"id": "wells_heard_local_dispute", "option": "ezer"}},
 				"hub": {"speaker": "ezer", "text": "O forno come pedra boa. Se tiver sílex, troco por pão sem pesar prata.", "choices": [
+					{"text": "As suas mãos doem?", "next": "hands", "if": {"all": [{"quest_completed": "canaan_wells"}, {"not": {"quest_started": "ezer_hands"}}]}},
 					{"text": "Trocar 1 sílex por um pão de cevada.", "next": "barter_ok", "if": {"has_item": "flint_stone"}, "take": [{"item": "flint_stone", "qty": 1}], "give": [{"item": "barley_bread", "qty": 1}], "repeatable": true},
 					{"text": "Para que servem tantos jarros?", "next": "use"},
 					{"text": "Por que a água gera tanta briga?", "next": "why_fight"},
@@ -335,6 +360,8 @@
 			"id": "ari_talk",
 			"start": "greet",
 			"start_if": [
+				{"objective": "ari_pebble/tell_ari", "node": "pebble_told"},
+				{"if": {"objective": "ari_pebble/place_pebble"}, "node": "pebble_wait"},
 				{"if": {"all": [{"quest_active": "canaan_wells"}, {"has_item": "clay_jar_full"}]}, "node": "carrying"},
 				{"if": {"all": [{"quest_active": "canaan_wells"}, {"not_flag": "met_ari"}]}, "node": "well"},
 				{"if": {"all": [{"quest_completed": "canaan_wells"}, {"choice": "wells_reward", "option": "accepted"}]}, "node": "again_cheese"},
@@ -342,6 +369,13 @@
 				{"flag": "met_ari", "node": "again"}
 			],
 			"nodes": {
+				"pebble": {"speaker": "ari", "text": "Uma pedra do fundo do poço! O vovô trouxe quando cavaram. É lisa, passa a mão.", "next": "pebble2"},
+				"pebble2": {"speaker": "ari", "text": "Ele conta que no alto da serra tem um monte de pedras, e quem passa põe uma. Eu queria pôr a minha, mas não me deixam ir tão longe.", "choices": [{"text": "Eu levo para você.", "next": "pebble_yes", "event": "ari_gives_pebble", "give": [{"item": "ari_pebble", "qty": 1}]}, {"text": "Um dia você vai.", "next": "end"}]},
+				"pebble_yes": {"speaker": "ari", "text": "Jura? Põe bem no alto! E olha a aldeia de lá e depois me conta se dá para ver o poço.", "next": "end"},
+				"pebble_wait": {"speaker": "ari", "text": "Já chegou na serra? A trilha sobe da estrada das caravanas. Foi o Yaron que disse.", "next": "end"},
+				"pebble_told": {"speaker": "ari", "text": "Você pôs? Lá no alto? Dá para ver o poço?", "choices": [{"text": "Dá para ver a aldeia inteira. A sua pedra é a mais lisa de todas.", "next": "pebble_end"}, {"text": "Não vi o poço. Mas a pedra está no alto.", "next": "pebble_end2"}]},
+				"pebble_end": {"speaker": "ari", "text": "Eu sabia! Então agora eu estou na serra um pouquinho.", "event": "ari_pebble_told", "next": "end"},
+				"pebble_end2": {"speaker": "ari", "text": "Tudo bem. A pedra vê por mim.", "event": "ari_pebble_told", "next": "end"},
 				"greet": {"speaker": "ari", "text": "Você é de onde? Nunca vi essas roupas por aqui!", "next": "n2", "set_flags": ["met_ari"]},
 				"n2": {"speaker": "ari", "text": "Meu avô diz que antigamente o poço secou e todo mundo teve que cavar mais fundo. Eu ajudei a carregar as pedras... bom, as pequenas.", "next": "share", "event": "wells_ari_well"},
 				"well": {"speaker": "ari", "text": "Veio ver o poço? Eu sei uma história dele! Foi o meu avô que contou.", "next": "well2", "set_flags": ["met_ari"]},
@@ -358,19 +392,93 @@
 					{"text": "Depois eu ouço. O bebedouro espera.", "next": "end"}
 				], "set_flags": ["met_ari"], "event": "wells_ari_well"},
 				"again": {"speaker": "ari", "text": "Aposto que você não me alcança! ...Tá bom, hoje não, estou cansado.", "choices": [
+					{"text": "O que você tem na mão?", "next": "pebble", "if": {"all": [{"quest_completed": "canaan_wells"}, {"not": {"quest_started": "ari_pebble"}}]}},
 					{"text": "Me conta de novo do acordo das famílias.", "next": "turns", "if": {"not_flag": "wells_asked_dispute"}},
 					{"text": "Como era o acordo da vez no poço?", "next": "turns_short", "if": {"flag": "wells_asked_dispute"}},
 					{"text": "Até logo, Ari!", "next": "end"}
 				]},
 				"again_cheese": {"speaker": "ari", "text": "Eu vi o pano do queijo! Adina só dá isso pra quem ela confia. Você cheira a ovelha e a estrada agora.", "choices": [
+					{"text": "O que você tem na mão?", "next": "pebble", "if": {"all": [{"quest_completed": "canaan_wells"}, {"not": {"quest_started": "ari_pebble"}}]}},
 					{"text": "E o acordo das famílias no poço?", "next": "turns_short"},
 					{"text": "Ha! Até logo, Ari.", "next": "end"}
 				], "set_flags": ["met_ari"]},
 				"again_declined": {"speaker": "ari", "text": "Adina falou que você não quis o queijo. Eu teria querido. Duas vezes!", "choices": [
+					{"text": "O que você tem na mão?", "next": "pebble", "if": {"all": [{"quest_completed": "canaan_wells"}, {"not": {"quest_started": "ari_pebble"}}]}},
 					{"text": "E o acordo das famílias no poço?", "next": "turns_short"},
 					{"text": "Guarda fome pra depois. Até logo!", "next": "end"}
 				], "set_flags": ["met_ari"]},
 				"turns_short": {"speaker": "ari", "text": "Você lembra: manhã pra uma casa, tarde pra outra. Eu ainda acho que a minha casa merecia as duas... brincadeira! Pergunta pra Adina — ela fala sério.", "next": "end"}
+			}
+		},
+		{
+			"id": "adina_house_door",
+			"start": "ask",
+			"nodes": {
+				"ask": {
+					"speaker": "narrator",
+					"text": "A porta da casa larga. Do lado de dentro, ouve-se o barulho de um tear.",
+					"choices": [
+						{
+							"text": "Entrar.",
+							"next": "enter",
+							"if": {"quest_completed": "canaan_wells"},
+							"action": {"travel": {"region": "canaan_adina_house", "entry": "from_village"}}
+						},
+						{"text": "Bater e esperar.", "next": "wait", "if": {"not": {"quest_completed": "canaan_wells"}}},
+						{"text": "Ficar do lado de fora.", "next": "end"}
+					]
+				},
+				"wait": {
+					"speaker": "narrator",
+					"text": "O tear para um instante e recomeça. Quem mora aqui está ocupado. (Talvez alguém da aldeia apresente você.)",
+					"next": "end"
+				},
+				"enter": {"speaker": "narrator", "text": "Você empurra a porta. Cheira a lã e a farinha.", "next": "end"}
+			}
+		},
+		{
+			"id": "adina_loom",
+			"start": "n1",
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "Um tear encostado na parede. Os fios descem retos, esticados por pesos de barro.", "next": "n2"},
+				"n2": {
+					"speaker": "narrator",
+					"text": "Metade de um pano está pronta. (Adina e esta casa são ficção do jogo.)",
+					"choices": [
+						{"text": "Tecer.", "next": "weave", "if": {"has_item": "wool_tuft", "count": 3}},
+						{"text": "Faltam três tufos de lã.", "next": "end", "if": {"lacks_item": "wool_tuft", "count": 3}},
+						{"text": "Só olhar.", "next": "end", "unlock": ["wool_dyes"]}
+					]
+				},
+				"weave": {"speaker": "narrator", "text": "Você se senta e passa o primeiro fio.", "next": "end", "action": {"craft": "wool_weaving"}}
+			}
+		},
+		{
+			"id": "adina_quern",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Uma pedra comprida, gasta no meio. O dia de muita gente começava ajoelhado aqui.",
+					"choices": [
+						{"text": "Moer um feixe de cevada.", "next": "grind", "if": {"has_item": "barley_sheaf"}},
+						{"text": "Não há cevada para moer.", "next": "end", "if": {"lacks_item": "barley_sheaf"}},
+						{"text": "Agora não.", "next": "end"}
+					]
+				},
+				"grind": {"speaker": "narrator", "text": "Você apoia o peso nos braços e empurra.", "next": "end", "action": {"craft": "grain_grinding"}}
+			}
+		},
+		{
+			"id": "adina_hearth",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "O fogo da casa, pequeno e bem cuidado. Uma panela de barro espera, com a tampa torta.",
+					"next": "end",
+					"unlock": ["bread_ovens"]
+				}
 			}
 		}
 	]

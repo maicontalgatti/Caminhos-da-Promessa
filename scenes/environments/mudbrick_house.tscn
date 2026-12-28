@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/mudbrick_house.png" id="1_o3hr2"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_77ri4"]
+size = Vector2(76, 22)
+
+[node name="MudbrickHouse" type="StaticBody2D" unique_id=1882112651]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=82548578]
+texture = ExtResource("1_o3hr2")
+centered = false
+offset = Vector2(-40, -59)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1595384536]
+position = Vector2(0, -13)
+shape = SubResource("RectangleShape2D_77ri4")

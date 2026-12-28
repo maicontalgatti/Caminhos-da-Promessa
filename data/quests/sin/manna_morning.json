@@ -1,0 +1,142 @@
+{
+	"_comment": "Caminhos novos (mundo vivo). Experiência \"O pão da manhã\" (Êxodo 16).",
+	"quests": [
+		{
+			"id": "manna_morning",
+			"title": "O pão da manhã",
+			"category": "main",
+			"description": "No deserto de Sim, passe uma noite com as famílias do acampamento e veja de perto uma manhã como a que Êxodo 16 descreve.",
+			"type": "story_witness",
+			"classification": "plausible_fiction",
+			"classification_note": "As famílias são criadas para o jogo. As codornizes e o maná aparecem como o texto os descreve; o viajante não colhe, não prova e não guarda o maná.",
+			"region": "sin_desert",
+			"place_id": "sin_desert",
+			"era_id": "exodus",
+			"references": ["Exod 16:1-36"],
+			"theme": "O bastante para hoje",
+			"people": ["moses", "aaron"],
+			"fictional_characters": ["sin_shira", "sin_beni", "sin_tzvi", "sin_nava"],
+			"intro": "O mar ficou para trás. À frente, o deserto de Sim, e a comida trazida do Egito acabou.",
+			"start": {"event": "experience_started", "id": "manna"},
+			"prerequisites": {"quests_completed": ["exodus_sea_crossing"], "flags": []},
+			"objectives": [
+				{
+					"id": "meet_shira",
+					"type": "talk_to_npc",
+					"text": "Procure Shira no acampamento.",
+					"detail": "A tenda dela fica do lado oeste.",
+					"complete_on": {"event": "custom", "id": "sin_shira_hungry"},
+					"targets": [{"type": "npc", "id": "sin_shira"}],
+					"hints": ["Você já conhece alguém aqui.", "Shira está perto de uma tenda, a oeste do fogo.", "Siga para leste a partir da chegada e converse com Shira."],
+					"log": "Shira contou que a comida acabou e que o povo murmura (Êxodo 16:2-3)."
+				},
+				{
+					"id": "gather_brush",
+					"type": "collect_item",
+					"text": "Junte 3 feixes de galhos secos.",
+					"detail": "O mato seco cresce perto das pedras, ao norte.",
+					"complete_on": {"event": "inventory", "id": "brushwood", "count": 3},
+					"targets": [
+						{"type": "pickup", "id": "sin_brush_1"},
+						{"type": "pickup", "id": "sin_brush_2"},
+						{"type": "pickup", "id": "sin_brush_3"},
+						{"type": "pickup", "id": "sin_brush_4"}
+					],
+					"hints": [
+						"No deserto, fogo começa longe da tenda.",
+						"Procure ao norte do acampamento e nas laterais.",
+						"Pegue 3 feixes de galhos (E) na areia aberta, ao norte."
+					],
+					"log": "Você juntou galhos para a noite."
+				},
+				{
+					"id": "give_tzvi",
+					"type": "deliver_item",
+					"text": "Leve os galhos a Tzvi.",
+					"detail": "Ele cuida do fogo do meio.",
+					"complete_on": {"event": "item_delivered", "id": "brushwood"},
+					"targets": [{"type": "npc", "id": "sin_tzvi"}],
+					"hints": ["O fogo do meio é de todos.", "Tzvi está junto ao fogo, no centro do acampamento.", "Converse com Tzvi com os 3 feixes."],
+					"log": "Tzvi alimentou o fogo."
+				},
+				{
+					"id": "night_fire",
+					"type": "observe_scene",
+					"text": "Sente-se junto ao fogo e espere.",
+					"detail": "A noite vem chegando.",
+					"complete_on": {"event": "scene_finished", "id": "sin_quails_dew"},
+					"targets": [{"type": "examinable", "id": "sin_fire"}],
+					"hints": ["Há coisas que só se veem esperando.", "O fogo fica no meio do acampamento.", "Examine o fogo do acampamento."],
+					"log": "À tarde vieram codornizes; de manhã, o orvalho (Êxodo 16:13)."
+				},
+				{
+					"id": "see_ground",
+					"type": "interact_with_object",
+					"text": "Olhe o chão fora do acampamento.",
+					"detail": "Alguma coisa cobre a areia, ao norte das tendas.",
+					"complete_on": {"event": "custom", "id": "sin_ground_seen"},
+					"targets": [{"type": "examinable", "id": "sin_ground"}],
+					"hints": ["O chão está diferente.", "Ao norte das tendas, na areia aberta.", "Vá até o chão claro ao norte do fogo e examine."],
+					"log": "Uma coisa pequena e redonda cobria o chão, e o povo perguntou: \"O que é isso?\" (Êxodo 16:14-15)."
+				},
+				{
+					"id": "measure",
+					"type": "interact_with_object",
+					"text": "Veja Shira e Nava medirem o que colheram.",
+					"detail": "As vasilhas estão junto da tenda de Shira.",
+					"complete_on": {"event": "custom", "id": "sin_measured"},
+					"targets": [{"type": "examinable", "id": "sin_vessels"}],
+					"hints": ["Uma colheu muito, a outra colheu pouco.", "Shira chamou você para perto das vasilhas.", "Examine as vasilhas ao lado da tenda de Shira."],
+					"log": "Quem colheu muito não teve sobra, e quem colheu pouco não teve falta (Êxodo 16:18)."
+				},
+				{
+					"id": "beni_leftover",
+					"type": "make_choice",
+					"text": "Converse com Beni.",
+					"detail": "Ele está quieto demais, no chão aberto.",
+					"complete_on": {"event": "choice_made", "id": "sin_leftover"},
+					"targets": [{"type": "npc", "id": "sin_beni_dawn"}],
+					"hints": ["Quem passou fome guarda.", "Beni ficou na areia, ao norte do fogo.", "Converse com Beni e responda ao que ele contar."],
+					"log": "Beni contou que guardou um pouco para o dia seguinte."
+				},
+				{
+					"id": "read_story",
+					"type": "read_scripture",
+					"text": "Leia no diário o relato de Êxodo 16.",
+					"detail": "O texto inteiro do maná.",
+					"complete_on": {"event": "presentation_finished", "id": "exod_016_manna"},
+					"targets": [{"type": "examinable", "id": "sin_vessels"}],
+					"hints": [
+						"O nome do pão é uma pergunta.",
+						"Examine de novo as vasilhas, ou abra o diário (J).",
+						"Examine as vasilhas junto da tenda de Shira e leia até o fim."
+					],
+					"log": "Você leu Êxodo 16."
+				}
+			],
+			"rewards": {"flags": ["manna_seen"]},
+			"discoveries": ["desert_of_sin", "quails_evening", "manna_bread", "omer_measure"],
+			"completion": {
+				"title": "O bastante",
+				"references": ["Exod 16:13-21", "Exod 16:31"],
+				"summary": [
+					"Êxodo 16 conta que o povo recebeu codornizes à tarde e, de manhã, um pão que não conhecia. Cada um colhia para o dia.",
+					"O que alguns guardaram estragou; no sexto dia, a porção dobrada se conservou para o sábado.",
+					"Shira, Beni, Tzvi e Nava são criações do jogo."
+				],
+				"variants": [
+					{"if": {"choice": "sin_leftover", "option": "tell"}, "next": "Beni contou à mãe. Ela também tinha pensado em guardar."},
+					{"if": {"choice": "sin_leftover", "option": "word"}, "next": "Beni não guardou mais. Dormiu mal por três noites e bem na quarta."},
+					{"if": {"choice": "sin_leftover", "option": "listen"}, "next": "Beni ainda sonha com a panela da avó, e agora conta o sonho a alguém."}
+				],
+				"unlock": [],
+				"next": "A história continua no caminho para o Sinai (Êxodo 17 em diante)."
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Escrito pelo agente de IA com o texto da tradução carregada (bpm). Aguarda roteirista, verificador bíblico e revisão humana."
+			}
+		}
+	]
+}
