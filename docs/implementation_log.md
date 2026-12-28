@@ -1,5 +1,21 @@
 # Histórico de implementação
 
+## 2026-12-28 — Versão 3D: passada (Claude, branch `feature/3d-migration`)
+
+### Pedido
+O criador apontou que o personagem anda abrindo as pernas.
+
+### Causa e correção
+- A perna guardava a pose aberta do modelo base (tornozelos a 34 cm, pés para fora): a cinemática só trabalhava no plano do passo. `Pose.leg()` (`bl_people.py`) agora resolve em três dimensões, com a distância à linha do meio e o giro do quadril. Passo um pouco mais curto (1,50 × perna), igual em `actor3d.gd`. Os 15 corpos foram refeitos.
+- Antebraço dobrado vinha para o lado na corrida; agora vem para a frente.
+- Achados nas fotos: o corpo entrava no poço (`BASE` em `view3d.gd`) e a grade de caminhos dos moradores ignorava as paredes 3D ao trocar de 2D para 3D na partida (`LivingWorld.rebuild_nav`).
+
+### Verificado
+- Suíte 3192/3192, fluxo 31/31. O teste da passada foi visto falhar com os corpos antigos. Fotos no jogo, de costas, de frente e no poço.
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; executável; `check_wiki.ps1` (sem PowerShell).
+
 ## 2026-12-28 — Versão 3D: gestos das mãos e todos os mapas (Claude, branch `feature/3d-migration`)
 
 ### Pedido

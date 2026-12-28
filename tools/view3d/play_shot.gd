@@ -189,6 +189,19 @@ func _shot_andando() -> void:
 	hold("move_up", false)
 
 
+## Passada em quatro instantes, de costas e de frente (é onde se vê se as pernas abrem).
+func _shot_passada() -> void:
+	for front: bool in [false, true]:
+		await put(30, 24.0, 0.0, 12.0, 3.4)
+		hold("move_down" if front else "move_up")
+		await wait(0.7)
+		for i in 4:
+			await wait(0.16)
+			await snap("passada_%s_%d" % ["frente" if front else "costas", i])
+		hold("move_down" if front else "move_up", false)
+		await wait(0.3)
+
+
 func _shot_correndo() -> void:
 	await put(34, 20.0, -0.9, 18.0, 4.2)
 	hold("move_up")

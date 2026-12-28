@@ -104,7 +104,7 @@ func test_sun_matches_bakes() -> void:
 
 ## Joelho dobra para trás e cotovelo para a frente, em todas as animações das pessoas.
 func test_joints_bend_like_people() -> void:
-	for id in ["traveler", "adina", "ezer", "yaron", "ari", "malik", "ozi", "rafi", "talia", "oren", "naama", "lavi", "keren"]:
+	for id in ["traveler", "adina", "ezer", "yaron", "ari", "malik", "ozi", "rafi", "talia", "oren", "naama", "lavi", "keren", "hapu", "shai"]:
 		var root: Node3D = (load("res://assets/3d/people/%s.glb" % id) as PackedScene).instantiate()
 		r.add_child(root)
 		var anim: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0]
@@ -134,6 +134,18 @@ func test_joints_bend_like_people() -> void:
 		check(worst_knee > -3.0 and worst_elbow > -3.0, "%s: nenhuma junta dobra ao contrário (joelho %.0f°, cotovelo %.0f°)" % [id, worst_knee, worst_elbow])
 		check(knee.get("walk", 0.0) > 45.0 and knee.get("run", 0.0) > 90.0 and elbow.get("run", 0.0) > 70.0,
 			"%s: joelhos e cotovelos dobram ao andar e correr (%.0f°, %.0f°, %.0f°)" % [id, knee.get("walk", 0.0), knee.get("run", 0.0), elbow.get("run", 0.0)])
+		# andando e correndo, os pés pisam perto da linha do meio
+		var apart := 0.0
+		for a in ["walk", "run"]:
+			anim.play(a)
+			for i in 12:
+				anim.seek(anim.get_animation(a).length * i / 12.0, true)
+				anim.advance(0.0)
+				var ankle := {}
+				for s in [".L", ".R"]:
+					ankle[s] = sk.get_bone_global_pose(sk.find_bone("foot" + s)).origin.x
+				apart = maxf(apart, absf(ankle[".L"] - ankle[".R"]))
+		check(apart < 0.16, "%s: anda e corre sem abrir as pernas (tornozelos a até %.0f cm)" % [id, apart * 100.0])
 		root.queue_free()
 
 
@@ -216,12 +228,14 @@ func test_travel() -> void:
 	check(view.active and view.scene.interior and not view.sky.sun.visible, "a tenda abre em 3D como interior, sem sol lá dentro")
 	await _go(game, "caravan_road", "from_dothan")
 	check(view.active and not view.scene.interior and view.sky.sun.visible != Graphics3D.one_pass(), "ao sair da tenda o céu volta")
-	for region: String in ["canaan_tent", "canaan_ezer_house", "canaan_adina_house", "bethlehem_hills", "bethlehem_fields", "bethlehem_night",
+	for region: String in ["canaan_village", "caravan_road", "dothan", "hill_path", "canaan_tent", "canaan_ezer_house", "canaan_adina_house", "bethlehem_hills", "bethlehem_fields", "bethlehem_night",
 			"galilee_shore", "sea_camp", "sin_desert", "egypt_house", "egypt_granaries"]:
 		await _go(game, region, "default")
 		check(view.active and view.map.region_id == region, "%s abre em 3D" % region)
 		if view.active:
 			await _whole_map(view, region)
+			if region == "canaan_village":
+				await _well_edge(view)
 	game.queue_free()
 	await wait(3)
 	GameState.new_game()
@@ -270,6 +284,25 @@ func _whole_map(view: View3D, region: String) -> void:
 	for n: NPC in r.get_tree().get_nodes_in_group("npc"):
 		if view.map.is_ancestor_of(n) and _near(open, n.global_position) and not _near(closed, n.global_position):
 			lost.append(n.character_id)
+	# moradores: a grade de caminhos conhece as paredes 3D e leva cada um às suas paradas
+	var nav := view.map.living.nav
+	for i in 60:
+		if nav.ready:
+			break
+		await wait(2)
+	var stray := []
+	for n: NPC in r.get_tree().get_nodes_in_group("npc"):
+		if not view.map.is_ancestor_of(n):
+			continue
+		var sched: Dictionary = n.schedule if not n.schedule.is_empty() else n.data.get("schedule", {})
+		for key in sched:
+			var at: Array = sched[key].get("at", []) if sched[key] is Dictionary else []
+			if at.size() == 2:
+				var to := Vector2(float(at[0]), float(at[1]))
+				var way := nav.path(n.home, to)
+				if way.is_empty() or way[-1].distance_to(to) > 14.0:
+					stray.append("%s/%s" % [n.character_id, key])
+	check(nav.ready and stray.is_empty(), "%s: os moradores chegam às paradas entre as paredes 3D %s" % [region, stray])
 	check(open.size() > 60 and closed.size() > open.size() * 0.75, "%s: dá para andar pelo mapa (%d de %d pontos)" % [region, closed.size(), open.size()])
 	check(lost.is_empty(), "%s: as paredes 3D não trancam nada %s" % [region, lost])
 
@@ -295,6 +328,18 @@ func _near(seen: Dictionary, at: Vector2) -> bool:
 			if seen.has(c + Vector2i(x, y)):
 				return true
 	return false
+
+
+## O viajante para na borda do poço, sem entrar nas pedras.
+func _well_edge(view: View3D) -> void:
+	view.player.global_position = Vector2(30, 24) * 16.0
+	Input.action_press("move_up")
+	await wait(110)
+	Input.action_release("move_up")
+	var z := view.player.global_position.y / 16.0
+	check(z > 22.1 and z < 22.7, "o viajante para na borda do poço (z = %.2f m)" % z)
+	check(view.player.detector.focused != null, "e de lá alcança o poço")
+	await wait(3)
 
 
 ## Trilha da serra: gente, objetos, subida de verdade e a ovelha que se perde.

@@ -31,7 +31,7 @@ Depois disso, as cenas dirigidas em 3D (a travessia do mar, a noite dos pastores
 - Os 15 mapas jogáveis em 3D, terceira e primeira pessoa, com a v0.7 do 2D sincronizada. Gestos das mãos nas interações.
 - O criador começou a jogar no 3D em 2026-12-28; os cinco primeiros apontamentos dele estão resolvidos (abaixo).
 - Testes desta data: ver a última entrada de [implementation_log](../implementation_log.md).
-- Na branch `feature/3d-migration`: enviado até a trilha da serra; gestos e mapas novos commitados só neste computador. Sem pull request; nada na `main`.
+- Na branch `feature/3d-migration`, com gestos e mapas novos enviados. Sem pull request; nada na `main`.
 - Falta exportar o executável de teste: o último só tem a aldeia.
 
 ## Feito
@@ -45,6 +45,7 @@ Depois disso, as cenas dirigidas em 3D (a travessia do mar, a noite dos pastores
 - [x] Trilha da serra em 3D, com Naama, Lavi e Keren, a nascente com água, o pouso e a ovelha perdida (`herds`)
 - [x] Gestos das mãos em terceira e primeira pessoa: corda do poço, cocho, beber, colher, entregar e receber, moer, amassar, ceifar
 - [x] Belém (colinas, campos de Boaz, noite dos pastores), Galileia, acampamento do mar, deserto de Sim, casa egípcia e celeiros em 3D, com água, barcos, multidão, cão, gato, gansos e gado
+- [x] Passada refeita: pés perto da linha do meio, cotovelos para a frente; poço, barco na areia e silos não deixam mais entrar no corpo deles
 - [x] Interiores em 3D: tenda, casa de Ezer, casa de Adina
 - [x] Apontamentos do criador ao jogar: joelhos e cotovelos, sensibilidade do mouse, tamanho das caixas de texto, nível da água no bebedouro, queda para o 2D ao sair da aldeia
 
@@ -52,7 +53,7 @@ Depois disso, as cenas dirigidas em 3D (a travessia do mar, a noite dos pastores
 ### Prioridade alta
 - [ ] **Testar numa máquina com Intel HD 4400 (ou parecida) e numa com UHD 630.** Sem isso não dá para prometer compatibilidade.
 - [ ] **Jogar no 3D do começo ao fim** da missão dos poços e a viagem até Dotã. O criador jogou só trechos até agora.
-- [ ] **Jogar as regiões novas no 3D**, com as rotinas dos moradores: os testes só garantem que nada fica trancado pelas paredes, não como as pessoas andam entre elas.
+- [ ] **Jogar as regiões novas no 3D**. Os testes garantem que nada fica trancado e que há caminho até cada parada dos moradores, não como isso fica na tela.
 - [ ] Cenas dirigidas em 3D.
 
 ### Prioridade média

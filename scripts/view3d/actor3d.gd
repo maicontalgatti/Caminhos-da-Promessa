@@ -151,7 +151,7 @@ func setup(id: String, node: Node2D, region: RegionScene3D, character := "") -> 
 			_neck = b
 		elif bn.begins_with("thigh") or bn.begins_with("upf"):
 			var leg := skeleton.get_bone_global_rest(b).origin.y
-			_stride = {"walk": leg * 1.25, "run": leg * 2.0} if animal else {"walk": (leg - 0.08) * 1.62, "run": (leg - 0.08) * 3.0}
+			_stride = {"walk": leg * 1.25, "run": leg * 2.0} if animal else {"walk": (leg - 0.08) * 1.50, "run": (leg - 0.08) * 3.0}
 	_colors.assign(colors_for(character, id).map(func(h: String) -> Color: return Color(h)))
 	_push_colors()
 	_variant = fposmod(node.get_instance_id() * 0.6180339, 1.0) if node else 0.0

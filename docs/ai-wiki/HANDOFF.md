@@ -45,8 +45,8 @@ O criador já confirmou o vulto no barco (ADR-036) e os ecos entre épocas (ADR-
 
 ## Versão 3D (branch `feature/3d-migration`)
 Frente paralela, com passagem própria em [docs/3d/TASKS_3D.md](../3d/TASKS_3D.md): **comece por lá** para continuar em outro computador.
-- **Última tarefa (2026-12-28):** gestos das mãos e os 11 mapas que faltavam (oito regiões e três interiores); agora os 15 abrem em 3D.
-- **Testes nesta branch:** `tools/run_tests.sh` (Linux) 3140/3140 em 14 seções, fluxo 31/31, validação, fábrica e sons sem erros.
+- **Última tarefa (2026-12-28):** gestos das mãos e os 11 mapas que faltavam (oito regiões e três interiores); agora os 15 abrem em 3D. Depois, a pedido do criador, a passada (as pernas abriam para os lados).
+- **Testes nesta branch:** `tools/run_tests.sh` (Linux) 3192/3192 em 14 seções, fluxo 31/31, validação, fábrica e sons sem erros.
 - **Não feito:** executável com as regiões novas; regiões novas jogadas por uma pessoa (só fotos e testes); cenas dirigidas em 3D; `check_wiki.ps1` (sem PowerShell nesta máquina); teste nas máquinas-alvo (HD 4400 e UHD 630).
-- **Git:** enviado até a trilha da serra; os commits dos gestos e dos mapas novos estão só no computador Linux, à espera do envio. A seção "Git" acima fala da pasta do 2D, que continua sem commit.
+- **Git:** gestos e mapas novos enviados; o commit da passada foi feito no computador Linux (confira com `git status` se já foi enviado). A seção "Git" acima fala da pasta do 2D, que continua sem commit.
 - **Próxima ação:** jogar as dez experiências no 3D; depois, as cenas dirigidas.

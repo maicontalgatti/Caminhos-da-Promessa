@@ -56,6 +56,8 @@ const SOLID := {
 	"cave_mouth": {"half": 2.5, "depth": 3.3, "height": 3.2, "wall": 2.4},
 	"village_gate": {"half": 1.7, "depth": 0.6, "height": 2.7},
 }
+## O corpo 3D destes passa da colisão do 2D: área fechada em metros, a partir do ponto do objeto (a frente já desconta o corpo de quem anda).
+const BASE := {"well": Rect2(-0.95, -1.25, 1.9, 1.68), "boat_beached": Rect2(-2.2, -1.45, 4.4, 1.83), "granary_silos": Rect2(-2.3, -2.2, 4.6, 2.44)}
 const SYNC_EVERY := 0.3
 ## Grupo que representa a multidão: (x, z, giro em graus, quem) de cada pessoa.
 const CROWDS := {
@@ -152,6 +154,8 @@ func attach(m: GameMap) -> bool:
 	add_child(overlay)
 	_load_props()
 	_read_solids()
+	if m.living:
+		m.living.rebuild_nav()
 	traveler = Actor3D.new()
 	add_child(traveler)
 	traveler.setup("traveler", player, scene)
@@ -204,6 +208,8 @@ func detach() -> void:
 		if is_instance_valid(b):
 			b.queue_free()
 	_bodies.clear()
+	if is_instance_valid(map) and map.living:
+		map.living.rebuild_nav.call_deferred()
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -373,6 +379,8 @@ func _read_solids() -> void:
 			_add_crowd(id, n as Node2D, n)
 		if id.begins_with("mudbrick_wall"):
 			_low_wall(p, id.ends_with("_h"))
+		if BASE.has(id):
+			_block(n as Node2D, BASE[id])
 		if not SOLID.has(id):
 			continue
 		var s: Dictionary = SOLID[id]
@@ -408,17 +416,19 @@ func _add_crowd(id: String, at: Node2D, owner_node: Node) -> void:
 
 ## Fundo e lados das casas: no 2D só a faixa da frente tinha colisão.
 func _add_wall(house: Node2D, s: Dictionary) -> void:
+	_block(house, Rect2(-s.half, -s.depth, s.half * 2.0, s.depth - 0.25))
+
+
+func _block(house: Node2D, area: Rect2) -> void:
 	var body := StaticBody2D.new()
 	body.name = "View3DWall"
 	body.collision_layer = 1
 	body.collision_mask = 0
 	var cs := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
-	var from: float = -s.depth * PX
-	var to: float = -0.25 * PX
-	shape.size = Vector2(s.half * 2.0 * PX, to - from)
+	shape.size = area.size * PX
 	cs.shape = shape
-	cs.position = Vector2(0, (from + to) * 0.5)
+	cs.position = area.get_center() * PX
 	body.add_child(cs)
 	body.position = house.position
 	house.get_parent().add_child(body)

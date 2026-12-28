@@ -18,6 +18,7 @@ static var bark_errors := PackedStringArray()
 
 var map: GameMap
 var nav: MapNav
+var _nav_size := Vector2.ZERO
 var fx: WeatherFx
 var life: AmbientLife
 var _rng := RandomNumberGenerator.new()
@@ -47,7 +48,8 @@ func setup(m: GameMap) -> void:
 	map = m
 	name = "Living"
 	_rng.randomize()
-	nav = MapNav.new(Vector2(m.map_size_tiles * m.tile_size))
+	_nav_size = Vector2(m.map_size_tiles * m.tile_size)
+	rebuild_nav()
 
 
 func _ready() -> void:
@@ -206,3 +208,8 @@ func _clear_balloon() -> void:
 	if _balloon != null and is_instance_valid(_balloon):
 		_balloon.queue_free()
 	_balloon = null
+
+
+## Refaz a grade de caminhos: as paredes mudam ao entrar no 3D e ao sair dele.
+func rebuild_nav() -> void:
+	nav = MapNav.new(_nav_size)

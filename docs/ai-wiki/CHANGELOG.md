@@ -3,6 +3,12 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-28 — Versão 3D: passada (branch `feature/3d-migration`)
+- **Andar e correr:** as pernas não abrem mais para os lados; os pés pisam quase na mesma linha e os cotovelos ficam junto do corpo. Vale para todas as pessoas.
+- **Poço, barco na areia e silos:** o viajante para na borda, em vez de entrar nas pedras.
+- **Moradores:** a grade de caminhos é refeita ao ligar e desligar o 3D, então eles contornam as paredes também quando se troca no meio da partida.
+- Suíte 3192/3192, fluxo 31/31.
+
 ## 2026-12-28 — Versão 3D: todos os mapas e gestos das mãos (branch `feature/3d-migration`)
 - **Os 15 mapas em 3D:** Belém (colinas, campos de Boaz, noite dos pastores), margem da Galileia, acampamento do mar, deserto de Sim, casa egípcia, celeiros e os três interiores.
 - **Gestos das mãos** em terceira e primeira pessoa: puxar a corda do poço, encher o cocho, beber, colher, entregar e receber, moer, amassar, ceifar.

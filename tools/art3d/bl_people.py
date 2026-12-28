@@ -1013,20 +1013,30 @@ class Pose:
         r["forearm" + S] = q1.inverted() @ q2
         r["hand" + S] = q2.inverted() @ q3
 
-    def leg(self, S, foot_y, foot_z, hips, pitch=0.0, hip_x=0.0):
-        """Cinemática inversa no plano do passo: ângulos de coxa, canela e pé para pôr o tornozelo no alvo."""
-        J = self.J
-        h, k, a = J["thigh"], J["knee"], J["ankle"]
-        l1, l2 = math.hypot(k[1] - h[1], k[2] - h[2]), math.hypot(a[1] - k[1], a[2] - k[2])
-        ty, tz = a[1] + foot_y - (h[1] + hips[1]), a[2] + foot_z - (h[2] + hips[2])
-        d = min(math.hypot(ty, tz), (l1 + l2) * .9995)
-        base = math.atan2(ty, -tz)                         # 0 = para baixo, + = para trás (y+)
-        c1 = math.acos(max(-1, min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
-        c2 = math.acos(max(-1, min(1, (l2 * l2 + d * d - l1 * l1) / (2 * l2 * d))))
-        r1, r2 = math.atan2(k[1] - h[1], -(k[2] - h[2])), math.atan2(a[1] - k[1], -(a[2] - k[2]))
-        t1, t2 = base - c1, base + c2                      # joelho dobra para a frente (y-)
-        th, sh = math.degrees(t1 - r1), math.degrees(t2 - r2)
-        return {"thigh" + S: [(X, th)], "shin" + S: [(X, sh - th)], "foot" + S: [(X, pitch - sh)]}
+    def leg(self, S, foot_y, foot_z, hips, pitch=0.0, wide=None, toe=6.0, pelvis=None):
+        """Cinemática inversa: coxa, canela e pé para pôr o tornozelo no alvo.
+        wide = distância do tornozelo à linha do meio do corpo (o modelo base tem os pés afastados; andando,
+        eles pisam quase na mesma linha); toe = graus que a ponta do pé vira para dentro em relação ao
+        modelo; pelvis = giro do quadril, que a perna compensa para o pé continuar onde deve."""
+        k = -1 if S == ".R" else 1
+        J = {a: Vector((self.J[a][0] * k, self.J[a][1], self.J[a][2])) for a in ("thigh", "knee", "ankle")}
+        c = Vector(self.J["hips"])
+        qh = pelvis or Quaternion()
+        hip = c + Vector(hips) + qh @ (J["thigh"] - c)
+        x = abs(J["ankle"].x) * .74 if wide is None else wide
+        to = Vector((x * k + (hips[0] if wide is None else 0), J["ankle"].y + foot_y, J["ankle"].z + foot_z)) - hip
+        l1, l2 = (J["knee"] - J["thigh"]).length, (J["ankle"] - J["knee"]).length
+        d = min(to.length, (l1 + l2) * .9995)
+        u = to.normalized()
+        ahead = Vector((0, -1, 0))                         # o joelho dobra para a frente
+        ahead = (ahead - u * ahead.dot(u)).normalized()
+        a = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)
+        knee = u * (l1 * a) + ahead * (l1 * math.sqrt(max(0, 1 - a * a)))
+        q1 = (J["knee"] - J["thigh"]).rotation_difference(knee)
+        shin = J["ankle"] - J["knee"]
+        q2 = (q1 @ shin).rotation_difference(u * d - knee) @ q1
+        q3 = Quaternion(X, math.radians(pitch)) @ Quaternion(Z, math.radians(-toe * k))
+        return {"thigh" + S: qh.inverted() @ q1, "shin" + S: q1.inverted() @ q2, "foot" + S: q2.inverted() @ q3}
 
 
 def animate(arm, J, c):
@@ -1053,13 +1063,15 @@ def animate(arm, J, c):
 
     size = leg / .83
 
-    def gait(D, duty, push, lift, bob, low, swing, elbow, leanf, crouch):
+    def gait(D, duty, push, lift, bob, low, swing, elbow, leanf, crouch, wide):
         """Passo com apoio sem deslizar: o pé recua na velocidade do corpo. D = metros por ciclo;
         push/lift = altura do tornozelo ao sair do chão e no recolhimento; low = instante
         (fração do ciclo) em que o quadril está mais baixo: é o que dobra o joelho de apoio."""
         def fn(t):
             hips = [0.014 * math.sin(2 * math.pi * t), 0, -crouch - bob * math.cos(4 * math.pi * (t - low))]
-            r = {}
+            s = math.cos(2 * math.pi * t)
+            r = {"hips": [(Z, 5.5 * s), (Y, 2.4 * math.sin(2 * math.pi * t)), (X, 0)]}
+            pelvis = ps.turn(r["hips"])
             for S, ph in ((".L", 0.0), (".R", .5)):
                 p = (t + ph) % 1
                 half = D * duty / 2
@@ -1074,30 +1086,29 @@ def animate(arm, J, c):
                     y = half - 2 * half * (q * q * (3 - 2 * q))
                     z = push * (1 - q) ** 2 + lift * math.sin(math.pi * q ** .66)
                     pitch = 44 * (1 - smooth(0, .62, q)) - 14 * smooth(.62, 1, q)
-                r.update(ps.leg(S, y - .02, z, hips, float(pitch)))
-            s = math.cos(2 * math.pi * t)
-            r["hips"] = [(Z, 5.5 * s), (Y, 2.4 * math.sin(2 * math.pi * t)), (X, 0)]
-            # a perna herda o giro do quadril; o tronco compensa
+                r.update(ps.leg(S, y - .02, z, hips, float(pitch), wide * size, 14, pelvis))
+            # o tronco compensa o giro do quadril
             r["spine"] = [(X, leanf + lean * .6), (Z, -5.0 * s)]
             r["chest"] = [(Z, -5.5 * s), (X, lean * .6)]
             r["neck"] = [(X, -leanf * .4 - lean * .5), (Z, 3.0 * s)]
             r["head"] = [(X, -leanf * .5 - lean * .3), (Z, 2.0 * s)]
             # braço oposto à perna; dobra mais quando vem à frente
             r.update(arms(-swing * s, swing * s, elbow * (1 - .35 * s), elbow * (1 + .35 * s)))
+            # o antebraço dobrado vem para a frente do corpo, não para o lado
+            r["forearm.L"].append((Z, -24))
+            r["forearm.R"].append((Z, 24))
             return r, hips
         return fn
-    D = leg * 1.62
-    action("walk", 24, gait(D * (.84 if old else 1), .62, .075 * size, .125 * size, .020 * size, .06, 18 if not old else 10, 11, 2.5, (.024 if not old else .034) * size))
-    action("run", 16, gait(leg * 3.0, .36, .10 * size, .34 * size, .035 * size, .20, 32, 66, 10.0, .075 * size))
+    D = leg * 1.50
+    action("walk", 24, gait(D * (.84 if old else 1), .60, .075 * size, .125 * size, .020 * size, .06, 18 if not old else 10, 11, 2.5, (.024 if not old else .034) * size, .058))
+    action("run", 16, gait(leg * 3.0, .36, .10 * size, .34 * size, .035 * size, .20, 32, 66, 10.0, .075 * size, .040))
 
     def idle(t):
         w = 2 * math.pi * t
         h = [.016 * math.sin(w), .003 * math.sin(w * 2), -.006 + .0022 * math.sin(2 * w)]
         r = {}
         for S, s in ((".L", 1), (".R", -1)):
-            r.update(ps.leg(S, -.012 * s, 0, h))
-            r["thigh" + S].append((Y, -h[0] / leg * 57))
-            r["foot" + S].append((Y, h[0] / leg * 57))
+            r.update(ps.leg(S, -.012 * s, 0, h, wide=J["ankle"][0] * .74))
         b = math.sin(2 * w)
         r["spine"] = [(X, lean + .9 * b), (Y, -1.2 * math.sin(w))]
         r["chest"] = [(X, lean * .5 + 1.1 * b), (Y, .8 * math.sin(w))]
