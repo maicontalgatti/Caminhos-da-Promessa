@@ -14,7 +14,7 @@ A3D = os.path.join(ROOT, "assets", "3d")
 KIND = {"texture": "Texturas", "model": "Modelos (fotografados ou medidos para gerar a vegetação)", "hdri": "Céus"}
 MADE_BY = {
     "nature": "`tools/art3d/bl_plants.py`", "people": "`tools/art3d/bl_people.py`", "props": "`tools/art3d/bl_loose.py`",
-    "textures": "`tools/art3d/make_textures.py`", "village": "`tools/art3d/bl_region.py`", "road": "`tools/art3d/bl_region.py`", "dothan": "`tools/art3d/bl_region.py`",
+    "textures": "`tools/art3d/make_textures.py`", "village": "`tools/art3d/bl_region.py`", "road": "`tools/art3d/bl_region.py`", "dothan": "`tools/art3d/bl_region.py`", "ridge": "`tools/art3d/bl_region.py`",
 }
 SPECIAL = {
     "donkey.glb": "`tools/art3d/bl_animals.py`", "goat.glb": "`tools/art3d/bl_animals.py`", "sheep.glb": "`tools/art3d/bl_animals.py`",

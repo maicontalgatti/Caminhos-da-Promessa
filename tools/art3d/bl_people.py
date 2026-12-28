@@ -35,6 +35,9 @@ PEOPLE = {
     "rafi": dict(sex="male", hem=.27, sleeve=.72, head="keffiyeh", beard=2, mantle=False, hair=True, old=True, seed=8),
     "talia": dict(sex="female", hem=.25, sleeve=.76, head="veil", beard=0, mantle=False, hair=True, seed=9, girth=1.05),
     "oren": dict(sex="male", hem=.32, sleeve=.62, head="keffiyeh", beard=1, mantle=False, hair=True, seed=10),
+    "naama": dict(sex="female", hem=.27, sleeve=.72, head="veil", beard=0, mantle=False, hair=True, seed=11),
+    "lavi": dict(sex="male", hem=.30, sleeve=.70, head="keffiyeh", beard=1, mantle=False, hair=True, bag=True, seed=12, girth=1.08),
+    "keren": dict(sex="female", hem=.23, sleeve=.84, head="veil", beard=0, mantle=False, hair=True, old=True, seed=13, girth=1.04),
 }
 
 

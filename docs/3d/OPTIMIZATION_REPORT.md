@@ -57,6 +57,23 @@ Mesmo método, seis pontos por região. A aldeia foi medida de novo na mesma ses
 - O Médio encosta no limite de 150 desenhos: a próxima região precisa juntar mais objetos soltos.
 - RAM de 527 a 658 MB (pico de 766 MB); memória de vídeo de 240 a 256 MB; entrada de 2,4 a 3,8 s.
 
+### Trilha da serra (outro computador, Linux, 2026-12-28)
+Intel UHD de 13ª geração (Raptor Lake-P), Debian 13, Mesa 25.0.7. **Não compare com as tabelas acima:** a máquina é mais nova e mais rápida.
+Dotã foi medida na mesma sessão, como referência. Uma rodada, 1 s por ponto; em "1080p" a janela ficou com 1920×1011.
+
+| Região | Tamanho | Nível | FPS | ms | Pior 1% (ms) | Desenhos | Triângulos (+ sombra) |
+|---|---|---|---|---|---|---|---|
+| Serra | 720p | Baixo | 175,7 | 5,69 | 12,5 | 105 | 124 mil |
+| | 720p | Médio | 185,4 | 5,39 | 11,5 | 149 | 146 mil (+87 mil) |
+| | 1080p | Baixo | 133,6 | 7,49 | 15,7 | 105 | 129 mil |
+| | 1080p | Médio | 117,2 | 8,53 | 16,7 | 151 | 148 mil (+89 mil) |
+| Dotã | 720p | Baixo | 178,9 | 5,59 | 11,4 | 100 | 113 mil |
+| | 720p | Médio | 176,4 | 5,67 | 11,8 | 152 | 137 mil (+75 mil) |
+| | 1080p | Baixo | 129,4 | 7,73 | 15,0 | 103 | 116 mil |
+| | 1080p | Médio | 119,9 | 8,34 | 16,7 | 154 | 145 mil (+75 mil) |
+
+A serra custa o mesmo que Dotã, dentro do ruído.
+
 ### NVIDIA MX230, 1920×1080 (só depois)
 | Nível | FPS | ms | Pior 1% (ms) | Desenhos |
 |---|---|---|---|---|

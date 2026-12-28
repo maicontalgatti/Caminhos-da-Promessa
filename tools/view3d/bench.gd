@@ -16,6 +16,10 @@ const SPOTS := {"canaan_village": [
 	["entrada", 6.0, 20.5, -1.2, 22.0, 7.2, false], ["acampamento", 27.0, 10.5, 0.1, 24.0, 7.2, false],
 	["curral", 35.5, 28.5, 0.3, 26.0, 7.2, false], ["cisterna", 49.0, 17.0, 0.2, 20.0, 7.2, false],
 	["bosque_sul", 16.0, 34.0, 0.3, 22.0, 7.2, false], ["acampamento_1a_pessoa", 28.0, 12.0, 0.1, 27.0, 7.2, true],
+], "hill_path": [
+	["entrada", 5.0, 31.5, -1.2, 22.0, 7.2, false], ["nascente", 19.5, 22.0, 0.2, 24.0, 7.2, false],
+	["pouso", 24.0, 30.0, 0.2, 24.0, 7.2, false], ["alto", 41.0, 11.0, 3.0, 14.0, 7.2, false],
+	["bosque_sul", 17.0, 36.0, 0.3, 22.0, 7.2, false], ["alto_1a_pessoa", 41.0, 11.0, 3.0, 27.0, 7.2, true],
 ]}
 var view: View3D
 var player: Player

@@ -1,5 +1,30 @@
 # Histórico de implementação
 
+## 2026-12-28 — Versão 3D: trilha da serra (Claude, branch `feature/3d-migration`)
+
+### Pedido
+Preparar o projeto em outro computador (Linux) e continuar a versão 3D a partir de `docs/3d/TASKS_3D.md`.
+
+### Entregue
+- `tools/art3d/regions.py` (`Ridge`), `bl_region.py` (lajedo, pouso, rego e patamares) e `assets/3d/ridge/`; `view3d_layout.gd` passa a exportar `Rock`, `Camp` e `Green` (os hashes das outras três regiões não mudam).
+- Peças em `bl_props.py`: crista, abrigo de pedra, cabana de ramos, esteiras, fogueira do pouso, espinheiro, nascente, mirante e ervas. `props.glb` refeito com quatro objetos a mais.
+- `naama`, `lavi` e `keren` em `bl_people.py`; `hp_donkey` usa `donkey.glb`.
+- `scripts/view3d/spring3d.gd`: água da nascente, com o shader do bebedouro.
+- `tools/run_tests.sh`; pontos da serra em `bench.gd`; momentos `fala=` e `flag=` em `play_shot.gd`.
+
+### Problemas encontrados e corrigidos
+- `View3D._partner()` testava o tipo de um nó já liberado: erro a cada quadro quando Keren sai do mapa durante a conversa. Teste novo, visto falhar antes da correção.
+- O Godot importava `tools/blender/` e `tools/art3d/cache/`, e a importação do jogo parava no meio: precisa de `.gdignore` nas duas (locais, fora do Git).
+- `drystone()` deixa as pontas do muro ocas; na serra, onde se chega perto, pedras de amarração as fecham.
+
+### Testes
+- `tools/run_tests.sh`: suíte 2987/2987 em 14 seções (`view3d` 148), fluxo 31/31, validação, fábrica e sons sem erros, 18 s.
+- Regiões prontas refeitas à parte com o gerador novo. Estrada e Dotã: chão, relevo, árvores e capim idênticos; muda só ruído de assamento e a cor das serras do fundo (outro sistema e outra versão das bibliotecas). Aldeia: chão e relevo idênticos; a vegetação difere, como já registrado na entrada abaixo. O jogo usa as versões originais.
+- Fotos conferidas de manhã em Baixo e Médio, e à noite só no Médio. Desempenho medido em outra máquina: ver OPTIMIZATION_REPORT.
+
+### Não verificado
+- Serra jogada por uma pessoa; fotos em primeira pessoa (só medida no teste de desempenho); chuva e neblina na serra em 3D; executável; Intel HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
 ## 2026-12-28 — Versão 3D: apontamentos do criador, estrada e Dotã (Claude, branch `feature/3d-migration`)
 
 ### Pedido

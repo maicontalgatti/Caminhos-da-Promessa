@@ -20,12 +20,15 @@ const LOOKS := {
 	"rafi": ["93603F", "8F7B5C", "6E5138", "D6CBB6", "5A3B24", "CFC6B4", "5C3A20", "5A3B24", "E8E2D6", "2A1A10", "7C4436", "6B4A2C"],
 	"talia": ["AE7E5C", "98573E", "7A4632", "CFB184", "75853C", "2A1C14", "5C3A20", "75853C", "E8E2D6", "2A1A10", "8E4C3E", "6B4A2C"],
 	"oren": ["A5714F", "6C7E48", "4F5D36", "87582E", "B07052", "2A1C14", "5C3A20", "2E2118", "E8E2D6", "2A1A10", "84483A", "6B4A2C"],
+	"naama": ["AC7C5A", "78885A", "5E6B45", "D9CAA3", "5E3C26", "2A1C14", "5C3A20", "9A5A36", "E8E2D6", "2A1A10", "8E4C3E", "6B4A2C"],
+	"lavi": ["99643F", "A35A38", "6E5138", "50688A", "DCCFB2", "2A1C14", "5C3A20", "A8772E", "E8E2D6", "2A1A10", "7E4436", "6B4A2C"],
+	"keren": ["A8795A", "6A5674", "8A7858", "CDC5B1", "93804E", "BDB5A6", "5C3A20", "6A5674", "E8E2D6", "2A1A10", "86503F", "6B4A2C"],
 	"sheep": ["4A3A2E", "D8CDB6", "C9BDA6", "8A3A2C", "000000", "4A3A2E", "2A211B", "3A2C24", "E8E2D6", "120C08", "000000", "000000"],
 	"goat": ["2A221E", "2E2622", "2E2622", "8A3A2C", "000000", "2A221E", "1E1814", "2A211C", "E8E2D6", "1A1008", "000000", "000000"],
 	"donkey": ["8A7A6A", "83756A", "D9CFC0", "7E3B2A", "000000", "3A302A", "2A231E", "B7A48A", "E8E2D6", "120C08", "000000", "000000"],
 }
 ## Personagem do jogo -> modelo. Quem não está aqui não tem corpo 3D próprio.
-const MODELS := {"adina": "adina", "ezer": "ezer", "yaron": "yaron", "ari": "ari", "malik": "malik", "ozi": "ozi", "rafi": "rafi", "talia": "talia", "oren": "oren", "sheep": "sheep", "ram": "sheep", "goat": "goat", "donkey": "donkey"}
+const MODELS := {"adina": "adina", "ezer": "ezer", "yaron": "yaron", "ari": "ari", "malik": "malik", "ozi": "ozi", "rafi": "rafi", "talia": "talia", "oren": "oren", "naama": "naama", "lavi": "lavi", "keren": "keren", "hp_donkey": "donkey", "sheep": "sheep", "ram": "sheep", "goat": "goat", "donkey": "donkey"}
 const SKINS := ["C99F80", "B08564", "875E44", "5C4032"]
 const RUN_AT := 3.1
 

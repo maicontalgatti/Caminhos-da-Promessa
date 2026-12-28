@@ -99,7 +99,7 @@ func test_sun_matches_bakes() -> void:
 
 ## Joelho dobra para trás e cotovelo para a frente, em todas as animações das pessoas.
 func test_joints_bend_like_people() -> void:
-	for id in ["traveler", "adina", "ezer", "yaron", "ari", "malik", "ozi", "rafi", "talia", "oren"]:
+	for id in ["traveler", "adina", "ezer", "yaron", "ari", "malik", "ozi", "rafi", "talia", "oren", "naama", "lavi", "keren"]:
 		var root: Node3D = (load("res://assets/3d/people/%s.glb" % id) as PackedScene).instantiate()
 		r.add_child(root)
 		var anim: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0]
@@ -196,6 +196,10 @@ func test_travel() -> void:
 		check(view.trough == null, "o cocho da aldeia não veio junto")
 		var y := view.scene.height_at(32.0, 10.0) - view.scene.height_at(6.0, 17.0)
 		check(y > 1.2, "o trecho alto da estrada é alto (%.1f m)" % y)
+	await _go(game, "hill_path", "from_road")
+	check(view.active and view.map.region_id == "hill_path", "a trilha da serra abre em 3D")
+	if view.active:
+		await _ridge(view)
 	await _go(game, "dothan", "from_caravan_road")
 	check(view.active and view.map.region_id == "dothan", "Dotã abre em 3D")
 	if view.active:
@@ -213,6 +217,66 @@ func test_travel() -> void:
 	await wait(3)
 	GameState.new_game()
 	Graphics3D.force_headless = false
+
+
+## Trilha da serra: gente, objetos, subida de verdade e a ovelha que se perde.
+func _ridge(view: View3D) -> void:
+	var who := {}
+	for a in view.actors:
+		who[a.model] = int(who.get(a.model, 0)) + 1
+	check(who.has("naama") and who.has("lavi") and who.has("keren") and who.has("donkey"), "quem está na serra tem corpo 3D %s" % [who.keys()])
+	for id in ["hp_spring", "hp_channel", "hp_cairn", "hp_lookout", "hp_sign"]:
+		check(view._props.has("examinables:" + id), "%s está no 3D" % id)
+	check(view._props.has("pickups:hp_herbs_1"), "as ervas do campo estão no 3D")
+	check(view._warned.is_empty(), "nada da serra ficou sem modelo %s" % [view._warned.keys()])
+	var low := view.scene.height_at(2.0, 31.0)
+	var spring := view.scene.height_at(19.0, 20.5)
+	var top := view.scene.height_at(41.0, 11.0)
+	check(spring > low + 1.2 and top > spring + 1.5, "a trilha sobe da entrada à nascente e ao alto (%.1f, %.1f, %.1f m)" % [low, spring, top])
+	var steep := 0.0
+	for p: Array in [[1, 31, 12, 31], [13, 30, 13, 22], [14, 21, 29, 21], [30, 20, 30, 12], [31, 11, 55, 11]]:
+		var from := Vector2(p[0], p[1])
+		var to := Vector2(p[2], p[3])
+		var n := int(from.distance_to(to))
+		for i in n:
+			var q := from.lerp(to, float(i) / n)
+			var w := from.lerp(to, float(i + 1) / n)
+			steep = maxf(steep, absf(view.scene.height_at(w.x, w.y) - view.scene.height_at(q.x, q.y)) / q.distance_to(w))
+	check(steep < 0.45, "nenhum trecho da trilha é íngreme demais para o passo (%.2f)" % steep)
+	# Keren muda de lugar no meio da conversa: o nó dela sai do mapa com a fala aberta
+	for n: NPC in r.get_tree().get_nodes_in_group("npc"):
+		if n.character_id == "keren" and view.map.is_ancestor_of(n):
+			n.interactable.interact(view.player)
+			break
+	check(DialogueManager.is_active() and view._partner() != null, "a conversa com Keren enquadra os dois")
+	var talker: Node2D = view._partner().source if view._partner() else null
+	if talker:
+		talker.free()
+	view._process(0.05)
+	check(view._partner() == null, "quem sai do mapa no meio da conversa não derruba o 3D")
+	DialogueManager._end()
+	await wait(4)
+	var before := int(who.get("sheep", 0))
+	GameState.set_flag("hp_sheep_lost", true)
+	await wait(4)
+	view._sync()
+	var lost: Actor3D = null
+	var sheep := 0
+	for a in view.actors:
+		if a.model == "sheep":
+			sheep += 1
+			if a.source is HerdSheep:
+				lost = a
+	check(sheep == before + 1 and lost != null, "a ovelha perdida aparece no 3D (%d para %d)" % [before, sheep])
+	if lost:
+		view.traveler.source.global_position = lost.source.global_position + Vector2(20, 0)
+		var from := lost.source.global_position
+		for i in 40:
+			await r.get_tree().physics_frame
+		view._process(0.05)
+		view._tick_actors(0.05, null)
+		check(lost.source.global_position.distance_to(from) > 4.0, "a ovelha foge de quem chega perto, também no 3D")
+		check(Vector2(lost.position.x, lost.position.z).distance_to(lost.source.global_position / 16.0) < 0.5, "o corpo 3D acompanha a ovelha")
 
 
 func _go(game: Node, region: String, entry: String) -> void:

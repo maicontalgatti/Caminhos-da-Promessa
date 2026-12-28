@@ -8,15 +8,16 @@ signal changed(on: bool)
 
 const PX := 16.0
 ## Região -> pasta em assets/3d.
-const REGIONS := {"canaan_village": "village", "caravan_road": "road", "dothan": "dothan"}
+const REGIONS := {"canaan_village": "village", "caravan_road": "road", "dothan": "dothan", "hill_path": "ridge"}
 const FLAT_NOTICE := "Este lugar ainda não tem versão 3D: aqui o jogo segue em 2D."
 ## Passo humano (m/s x 16): no 2D os valores são de RPG visto de cima.
 const WALK := 34.0
 const RUN := 84.0
 const PROPS := "res://assets/3d/props/props.glb"
 ## Objeto do mapa -> malha solta de props.glb.
-const PROP_MESH := {"water_trough": "trough", "water_trough_full": "trough", "boundary_stone": "boundary_stone", "firepit": "ashes", "sacks": "sacks", "jar": "jar", "cairn": "cairn", "cistern": "cistern", "rock_big": "rock"}
-const ITEM_MESH := {"clay_jar": "jar", "wool_tuft": "wool", "almonds": "almonds", "plant_fiber": "fiber", "dry_wood": "wood", "flint_stone": "flint"}
+const PROP_MESH := {"water_trough": "trough", "water_trough_full": "trough", "boundary_stone": "boundary_stone", "firepit": "ashes", "sacks": "sacks", "jar": "jar", "cairn": "cairn", "cistern": "cistern", "rock_big": "rock",
+	"rock_small": "rock_small", "spring_rocks": "spring", "lookout_rock": "lookout"}
+const ITEM_MESH := {"clay_jar": "jar", "wool_tuft": "wool", "almonds": "almonds", "plant_fiber": "fiber", "dry_wood": "wood", "flint_stone": "flint", "wild_herbs": "herbs"}
 ## Meia largura, profundidade e altura do que tapa a câmera e, nas casas, do que
 ## também precisa de colisão atrás (no 2D o telhado era só desenho).
 const SOLID := {
@@ -26,6 +27,9 @@ const SOLID := {
 	"tent_plain": {"half": 2.6, "depth": 2.9, "height": 2.2},
 	"stall_produce": {"half": 1.5, "depth": 1.7, "height": 2.35},
 	"stall_textiles": {"half": 1.5, "depth": 1.7, "height": 2.35},
+	"branch_shelter": {"half": 1.4, "depth": 1.7, "height": 2.2},
+	"rock_shelter": {"half": 2.5, "depth": 3.3, "height": 3.2},
+	"rock_crest": {"half": 1.5, "depth": 1.3, "height": 1.3, "wall": 1.3},
 }
 const SYNC_EVERY := 0.3
 
@@ -311,7 +315,7 @@ func _read_solids() -> void:
 			continue
 		var id: String = n.scene_file_path.get_file().get_basename()
 		var p := to_3d((n as Node2D).global_position, scene)
-		if id == "firepit":
+		if id in ["firepit", "firepit_out"]:
 			fx.add_fire(p)
 		elif id == "oven":
 			fx.add_oven(p + Vector3(0, 0, -0.45))
@@ -411,6 +415,8 @@ func _sync_props() -> void:
 			mi.position = at
 			mi.rotation.y = fposmod(float(hash(key)) * 0.001, TAU) if s.kind == "pickups" else 0.0
 			add_child(mi)
+			if mesh_id == "spring":
+				mi.add_child(Spring3D.new())
 			_props[key] = mi
 	if trough:
 		# partida carregada: sem encenação, só o nível certo
@@ -503,7 +509,7 @@ func _partner() -> Actor3D:
 	if not DialogueManager.is_active():
 		return null
 	for a in actors:
-		if a.source is NPC and is_instance_valid(a.source) and (a.source as NPC).is_talking():
+		if is_instance_valid(a.source) and a.source is NPC and (a.source as NPC).is_talking():
 			return a
 	return null
 

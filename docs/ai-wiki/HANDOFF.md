@@ -45,8 +45,8 @@ O criador já confirmou o vulto no barco (ADR-036) e os ecos entre épocas (ADR-
 
 ## Versão 3D (branch `feature/3d-migration`)
 Frente paralela, com passagem própria em [docs/3d/TASKS_3D.md](../3d/TASKS_3D.md): **comece por lá** para continuar em outro computador.
-- **Última tarefa (2026-12-28):** cinco apontamentos do criador ao jogar em 3D; Caminho das Caravanas e Dotã em 3D.
-- **Testes nesta branch:** `tools/run_tests.ps1` 2957/2957 em 14 seções, fluxo 31/31, validação, fábrica e sons sem erros.
-- **Não feito:** executável com as regiões novas; teste nas máquinas-alvo (HD 4400 e UHD 630).
-- **Git:** commitado e enviado nesta branch, a pedido do criador, junto com o retrato da v0.7 do 2D que ela contém. A seção "Git" acima fala da pasta do 2D, que continua sem commit.
-- **Próxima ação:** trilha da serra (`hill_path`) em 3D.
+- **Última tarefa (2026-12-28):** trilha da serra (`hill_path`) em 3D, feita no Linux.
+- **Testes nesta branch:** `tools/run_tests.sh` (Linux) 2987/2987 em 14 seções, fluxo 31/31, validação, fábrica e sons sem erros.
+- **Não feito:** executável com as regiões novas; serra jogada por uma pessoa; `check_wiki.ps1` (sem PowerShell nesta máquina); teste nas máquinas-alvo (HD 4400 e UHD 630).
+- **Git:** tudo commitado e enviado nesta branch, com a trilha da serra, a pedido do criador, junto com o retrato da v0.7 do 2D que ela contém. A seção "Git" acima fala da pasta do 2D, que continua sem commit.
+- **Próxima ação:** jogar da aldeia a Dotã, pela estrada e pela serra; depois, a próxima região ou os interiores.

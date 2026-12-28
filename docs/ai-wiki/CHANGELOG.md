@@ -3,6 +3,12 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-28 — Versão 3D: trilha da serra (branch `feature/3d-migration`)
+- **Trilha da serra em 3D:** subida de verdade até o alto, de onde se veem os vales; nascente com água, pouso dos pastores, abrigo de pedra, muros de terraço. Da aldeia a Dotã, nenhum dos dois caminhos cai mais para o 2D.
+- **Naama, Lavi e Keren** com corpo 3D; a ovelha perdida aparece e foge em 3D.
+- **Correção:** erro a cada quadro quando quem conversa sai do mapa no meio da fala (Keren).
+- `tools/run_tests.sh`: os testes em paralelo no Linux. Suíte 2987/2987, fluxo 31/31.
+
 ## 2026-12-28 — Versão 3D: estrada, Dotã e ajustes de quem jogou (branch `feature/3d-migration`)
 - **Caminho das Caravanas e pastos de Dotã em 3D**, com Malik, Ozi, Rafi, Talia e Oren: da aldeia até Dotã sem cair para o 2D. Lugar sem 3D agora avisa na tela.
 - **Personagens:** joelhos e cotovelos dobram para o lado certo ao andar e correr; mãos relaxadas.

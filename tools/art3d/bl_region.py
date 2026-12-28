@@ -147,7 +147,7 @@ def control():
     trail = np.zeros_like(gx)
     if not VILLAGE:
         # aqui a estrada curva de verdade; os blocos do 2D só alargam os cantos
-        paths = np.maximum(paths * .45, smooth(1.75, .55, np.abs(lat) + n3 * .35))
+        paths = np.maximum(paths * .45, smooth(*R.wide, np.abs(lat) + n3 * .35))
         trail = smooth(.80, .22, R.trail.dist(gx, gz) + n1 * .22 + n2 * .10)
     # a beira do caminho se perde no campo ao longo de quase um metro
     dirt = np.maximum(smooth(.12, .74, paths + n2 * .13 + n1 * .12), trail * .9)
@@ -162,11 +162,12 @@ def control():
         zz = q["y"] - (1.7 if i.startswith("house") else .4 if not i.startswith("tent") else 1.3)
         d = np.hypot(gx - q["x"], gz - zz)
         r = {"house_small": 3.6, "house_wide": 4.2, "tent": 3.3, "tent_plain": 3.0, "stall_produce": 2.5, "stall_textiles": 2.5, "well": 2.6, "oven": 1.5, "firepit": 1.7,
-             "journal": 1.0, "boundary_stone": .7, "firewood": 1.0, "pots": 1.2, "sacks": .9}.get(i)
+             "journal": 1.0, "boundary_stone": .7, "firewood": 1.0, "pots": 1.2, "sacks": .9,
+             "firepit_out": 1.8, "branch_shelter": 2.1, "camp_mats": 1.4, "rock_shelter": 2.5}.get(i)
         if r:
             trod = np.maximum(trod, smooth(r * 1.10, r * .50, d + n1 * .95 + n2 * .25))
-        if i in ("firepit", "oven"):
-            soot = np.maximum(soot, smooth(1.3, .15, np.hypot(gx - q["x"], gz - q["y"] + (.1 if i == "firepit" else -.35)) + n1 * .5 + n2 * .2))
+        if i in ("firepit", "firepit_out", "oven"):
+            soot = np.maximum(soot, smooth(1.3, .15, np.hypot(gx - q["x"], gz - q["y"] + (-.35 if i == "oven" else .1)) + n1 * .5 + n2 * .2))
         if i == "well":
             damp = np.maximum(damp, smooth(2.1, .7, d + n1 * .8 + n2 * .25))
         if i.startswith("tree"):
@@ -179,6 +180,15 @@ def control():
         fz = np.maximum(np.abs(gz - pz) - ph, 0)
         pen = smooth(1.6, .0, np.hypot(fx, fz) + n1 * 1.1 + n2 * .3)
     trod = np.maximum(trod, .95 * pen * (.66 + .55 * n1))
+    crag = np.zeros_like(gx)
+    if R.ground_layers:
+        # pouso pisado e o lajedo onde a rocha aflora
+        trod = np.maximum(trod, .95 * smooth(.25, .75, field(tiles("Camp"), 1.1) + n1 * .3))
+        crag = smooth(.30, .80, field(tiles("Rock"), 1.3, 1.1) + n1 * .35 + n2 * .15)
+        trod = np.maximum(trod, crag * (.46 + .5 * n2))
+        near = np.maximum(near, .9 * field(tiles("Green"), 1.8, 1.2))
+    if R.spring:
+        damp = np.maximum(damp, smooth(2.3, .9, np.hypot(gx - R.spring[0], (gz - R.spring[1]) * 1.25) + n1 * .6 + n2 * .2))
     # clareiras de terra nua pelo campo e o pisado rente às cercas e muros
     bare = smooth(.20, .46, n3 * .8 + n1 * .30 + n2 * .10) * .72
     dirt = np.clip(np.maximum(np.maximum(dirt, trod * .97), bare * (1 - near)), 0, 1)
@@ -199,6 +209,13 @@ def control():
     foot = smooth(.62, 1.0, blur(paths[::4, ::4], 3).repeat(4, 0).repeat(4, 1)[:hh, :w]) * (1 - onroad)
     foot = np.maximum(foot, trail * .8)
     micro -= foot * .035
+    if R.channel:
+        # rego da nascente: fundo e úmido em cima, seco e raso morro abaixo
+        q = R.channel.dist(gx, gz) + n2 * .07
+        run = smooth(R.spring[1] + 14, R.spring[1] + 1, gz)
+        micro -= np.exp(-(q / .17) ** 2) * .085 * run
+        micro += np.exp(-((q - .38) / .10) ** 2) * .024 * run
+        damp = np.maximum(damp, smooth(.42, .12, q) * smooth(R.spring[1] + 4.5, R.spring[1] + 1.2, gz))
     # pegadas e cascos
     turn = R.road_angle(gx, gz)
     r = np.random.default_rng(31)
@@ -223,7 +240,7 @@ def control():
     # ------------------------------------------------ cascalho e cor
     edge = np.clip(dirt * (1 - dirt) * 4, 0, 1)
     gravel = np.clip(smooth(.05, .42, n1 * .55 + n3 * .55 + n2 * .25) * .75 * smooth(.15, .6, dirt) + edge * smooth(-.15, .35, n2 + n1 * .5) * .55 + smooth(.86, 1.0, rill) * .7 * dirt
-                     - onroad * np.exp(-((np.abs(lat) - .68) / .16) ** 2) * .8, 0, 1) * (1 - pen * .7)
+                     - onroad * np.exp(-((np.abs(lat) - .68) / .16) ** 2) * .8 + crag * .55, 0, 1) * (1 - pen * .7)
     sand = smooth(.05, .40, -n1 * .5 - n3 * .5 + n2 * .1) * dirt
     c = np.ones(gx.shape + (3,))
     def dye(k, rgb):
@@ -235,6 +252,7 @@ def control():
     dye(foot * .8 + soft_road * .35, (.95, .94, .93))
     dye(smooth(-.012, -.045, micro - blur(micro, 6)), (.74, .72, .70))   # fundo dos sulcos
     dye(smooth(.006, .02, micro - blur(micro, 6)), (1.10, 1.10, 1.08))
+    dye(crag * (.6 + n1 * .5), (1.16, 1.15, 1.12))   # lajedo claro
     dye(soot, (.40, .39, .40))
     dye(damp * (1 - pave * .3), (.72, .72, .74))
     dye(pen * smooth(-.1, .5, n1 + n2 * .4), (.78, .72, .64))            # esterco e palha pisada
@@ -279,7 +297,7 @@ def build_static(ground, gravel):
             v.put(P.tent(plain=True), x, z)
         elif i.startswith("stall"):
             v.put(P.stall(i[6:], 1 if "prod" in i else 2), x, z)
-        elif i in ("oven", "pots", "firepit", "firewood", "journal"):
+        elif i in ("oven", "pots", "firepit", "firewood", "journal", "firepit_out", "branch_shelter", "camp_mats", "rock_shelter"):
             v.put(getattr(P, i)(), x, z)
         elif i == "sacks":
             v.put(P.sacks(k * 3), x, z, .2 * k)
@@ -289,10 +307,23 @@ def build_static(ground, gravel):
             v.put(P.basket(.27, .26, ("fig", "olive")[k % 2], k), x, z, k)
         elif i == "boundary_stone":
             v.put(P.boundary_stone(k), x, z, .15 * (-1) ** k)
+        elif i == "rock_crest":
+            v.put(P.rock_crest(k), x, z, .12 * (-1) ** k, .92 + .06 * (k % 4), h1(x, z - .5) - .06)
+        elif i == "thorn_bush":
+            v.put(P.thorn_bush(k), x, z, k * 1.9, .85 + .1 * (k % 4))
+        elif i == "terrace_wall":
+            split(v, P.drystone([(x - 1.5 + t * .5, z - .22 + .05 * math.sin(t * 1.3 + k)) for t in range(7)], .72, 50 + k, h1))
+            for e in (-1, 1):   # pedras de amarração fecham as pontas
+                ends = Geo()
+                for j, (dz, y, s_) in enumerate(((-.17, .10, .29), (.17, .12, .27), (0, .42, .27), (.05, .66, .20))):
+                    stone(ends, (0, y, dz), s_, "limestone", seed=760 + k * 9 + j + (4 if e > 0 else 0), squash=(.85, .85, 1), sub=2, dirt=.3 if j < 2 else .1)
+                v.put(ends, x + e * 1.5, z - .22)
     if VILLAGE:
         fold(v)
     elif R.folder == "dothan":
         dothan_fold(v)
+    if R.ground_layers:
+        outcrops(v)
     walls(v)
     pebbles(v, ground, gravel)
     return v
@@ -338,6 +369,24 @@ def dothan_fold(v):
     v.put(straw(), 37.8, 28.4)
 
 
+def outcrops(v):
+    """Lajes baixas de calcário onde o 2D pinta rocha: rentes ao chão, porque se anda por cima."""
+    t = tiles("Rock")
+    r = np.random.default_rng(57)
+    n = tries = 0
+    while n < 210 and tries < 6000:
+        tries += 1
+        x, z = r.uniform(.5, W - .5), r.uniform(.5, H - .5)
+        if not t[int(z), int(x)] or R.trail.dist(x, z) < 1.7 or min(math.hypot(x - p["x"], z - p["y"]) for p in props) < 1.0:
+            continue
+        s = float(np.clip(r.gamma(5, .085), .16, .85))
+        g = Geo()
+        stone(g, (0, .0, 0), s, "limestone", seed=700 + n, squash=(1.35, .20 if s > .4 else .32, .95), sub=2 if s > .45 else 1, rough=.45, dirt=.25)
+        low = min(h1(x + dx * s, z + dz * s) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (0, 0)))
+        v.put(g, x, z, r.uniform(0, 6.28), 1.0, low - .02)
+        n += 1
+
+
 def walls(v):
     """Muros de pedra seca fora da área jogável: terraços e beira da estrada."""
     if VILLAGE:
@@ -348,6 +397,10 @@ def walls(v):
     elif R.folder == "dothan":
         runs = (([(20 + t * 3.0, -2.8 - .7 * math.sin(t * .7)) for t in range(14)], .7), ([(66.0 + .6 * math.sin(t), 6 + t * 2.3) for t in range(9)], .8),
                 ([(6 + t * 3.1, 42.4 + .7 * math.sin(t * .8)) for t in range(16)], .7))
+    elif R.folder == "ridge":
+        # restos de terraço na encosta sul e a oeste da subida
+        runs = (([(20 + t * 2.9, 43.4 + .7 * math.sin(t * .8)) for t in range(9)], .7), ([(-3.4 + .5 * math.sin(t), 12 + t * 2.2) for t in range(7)], .75),
+                ([(59.2 + .5 * math.sin(t), 17 + t * 2.3) for t in range(8)], .75))
     else:
         # terraços abandonados: trechos curtos, sem fechar a passagem de ninguém
         runs = (([(-8 + t * 2.9, -2.6 - .7 * math.sin(t * .7)) for t in range(10)], .75), ([(33 + t * 3.0, -3.0 + .8 * math.sin(t * .6 + 1)) for t in range(12)], .85),
@@ -573,7 +626,7 @@ def vegetation(ctrl, wet):
             trees.append([sp[int(r.integers(len(sp)))], x, z, yaw, round(age(), 3)])
         elif i == "bush":
             bushes.append([f"bush_{'abcd'[int(r.integers(4))]}", x, z, yaw, round(float(r.uniform(.85, 1.35)), 3)])
-        elif i.startswith("rock"):
+        elif i in ("rock_big", "rock_small"):
             rocks.append([f"{i}_{int(r.integers(3))}", x, z, yaw, round(float(r.uniform(.85, 1.1)), 3)])
     # nas colinas: bosque nas ravinas e encostas frescas, olival plantado nos terraços baixos
     n = tries = 0
@@ -623,6 +676,10 @@ def vegetation(ctrl, wet):
     # ao pé de pedras, muros e cercas, e nunca nasce no calçamento
     solid = [(p["x"] - w, p["x"] + w, p["y"] - d, p["y"] + .1) for p in houses for w, d in [((2.6, 4.4) if p["id"] == "house_small" else (3.4, 4.6))]]
     solid += [(p["x"] - 2.5, p["x"] + 2.5, p["y"] - 2.8, p["y"] + .2) for p in props if p["id"].startswith("tent")] if not VILLAGE else [(10.0, 15.0, 22.2, 25.2)]
+    if R.ground_layers:
+        half = {"rock_shelter": (2.2, 2.9), "camp_mats": (1.0, 1.6), "rock_crest": (1.3, 1.3)}
+        solid += [(p["x"] - half[p["id"]][0], p["x"] + half[p["id"]][0], p["y"] - half[p["id"]][1], p["y"] + .1) for p in props if p["id"] in half]
+        solid.append((R.spring[0] - 1.2, R.spring[0] + 1.2, R.spring[1] - .8, R.spring[1] + .6))
     shelter = [(q[1], q[2], .9) for q in rocks + bushes]
     if VILLAGE:
         shelter += [(25.5, 30.8 + i, .5) for i in range(8)] + [(35.5, 30.8 + i, .5) for i in range(8)] + [(25.5 + i, 37.8, .5) for i in range(11)]

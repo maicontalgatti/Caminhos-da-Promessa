@@ -2,6 +2,7 @@ extends Node
 ## Abre a partida de verdade em 3D e fotografa momentos do jogo.
 ##   godot --path . res://tools/view3d/play_shot.tscn -- <pasta> [momentos] [preset] [LxA] [região]
 ## Um momento também pode ser um ponto: "x:z:giro:inclinação:distância" (metros e graus).
+## Também vale "fala=<personagem>" (conversa) e "flag=<nome>" (liga uma marca da história).
 ## Rode com APPDATA apontando para uma pasta descartável: a ferramenta cria uma partida.
 var game: Node
 var out := "user://"
@@ -44,12 +45,30 @@ func _ready() -> void:
 	for s: String in wanted:
 		if has_method("_shot_" + s):
 			await call("_shot_" + s)
+		elif s.begins_with("fala="):
+			await _talk_to(s.trim_prefix("fala="))
+		elif s.begins_with("flag="):
+			GameState.set_flag(s.trim_prefix("flag="), true)
+			await wait(0.6)
 		elif ":" in s:
 			var p := s.split_floats(":")
 			view.force_progress = p[5] if p.size() > 5 else 0.35
 			await put(p[0], p[1], deg_to_rad(p[2]), p[3], p[4])
 			await snap(s.replace(":", "_").replace("-", "m"))
 	get_tree().quit()
+
+
+## Conversa com qualquer personagem da região, em terceira pessoa.
+func _talk_to(who: String) -> void:
+	for n: NPC in get_tree().get_nodes_in_group("npc"):
+		if n.character_id == who and n.visible:
+			await put(n.global_position.x / 16.0 + 0.2, n.global_position.y / 16.0 + 1.2)
+			n.interactable.interact(player)
+			await wait(1.6)
+			await snap("fala_" + who)
+			await _finish_talk()
+			return
+	push_error("play_shot: ninguém chamado %s nesta região" % who)
 
 
 func wait(t: float) -> void:

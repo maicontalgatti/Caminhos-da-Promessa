@@ -27,6 +27,7 @@ View3D ── RegionScene3D (terreno, cenário, plantas, capim)
 | `scripts/view3d/perf_overlay.gd` | Painel de desempenho (F4, só em desenvolvimento) |
 | `scripts/view3d/portraits3d.gd` | Retratos dos diálogos |
 | `scripts/view3d/trough3d.gd` | Bebedouro do curral: nível da água por cântaro e o gesto de despejar |
+| `scripts/view3d/spring3d.gd` | Água da nascente da serra (poça e fio que cai) |
 | `scripts/view3d/mouse_speed_row.gd` | Controle deslizante da sensibilidade do mouse (Controles e Gráficos) |
 
 Região sem pasta em `assets/3d/` fica em 2D, com um aviso na tela na primeira visita. Cena dirigida suspende o 3D e o devolve no fim.
@@ -100,7 +101,7 @@ Espere o Blender terminar antes de importar: importar no meio mistura chão anti
 
 ## Uma região nova
 1. Exportar a disposição: `export_layout.gd -- <região>`.
-2. Descrever em `tools/art3d/regions.py` o que o mapa 2D não diz: o traçado da estrada (pontos; os cantos são arredondados), as saídas, onde o chão sobe, as clareiras planas e o jeito dos morros.
+2. Descrever em `tools/art3d/regions.py` o que o mapa 2D não diz: o traçado da estrada (pontos; os cantos são arredondados), as saídas, onde o chão sobe (`swell`), os patamares (`shelves`), as clareiras planas e o jeito dos morros. Com `ground_layers = True`, as camadas `Rock`, `Camp` e `Green` do 2D viram lajedo, chão pisado e verde úmido.
 3. Rodar `make_hills.py <região>`, `bl_region.py -- <região>`, `--import`, `copy_import.py <pasta>` (compressão e mipmaps iguais aos da aldeia) e `--import` de novo. Prop sem peça 3D precisa de uma função em `tools/art3d/bl_props.py`.
 4. Registrar a pasta em `REGIONS` (`scripts/view3d/view3d.gd`) e, se houver gente nova, o corpo em `bl_people.py` e as cores em `actor3d.gd`.
 5. Acrescentar pontos de medição em `tools/view3d/bench.gd`. Os testes `view3d` e o autoteste do executável cobrem toda região registrada.

@@ -12,7 +12,8 @@ from bl_common import OUT, bake_vertex_ao, export, reset
 
 reset()
 loose = {"trough": P.trough(), "jar": P.jar(2, 1.05), "wool": P.wool_tuft(), "almonds": P.almonds(), "sack": P.sack(1), "basket": P.basket(.27, .25, "grain", 3),
-         "boundary_stone": P.boundary_stone(1), "ashes": P.firepit(2, cold=True), "sacks": P.sacks(4), "cairn": P.cairn(), "fiber": P.plant_fiber(), "wood": P.dry_wood(), "flint": P.flint(), "cistern": P.cistern(), "rock": P.rock(44, .62, True)}
+         "boundary_stone": P.boundary_stone(1), "ashes": P.firepit(2, cold=True), "sacks": P.sacks(4), "cairn": P.cairn(), "fiber": P.plant_fiber(), "wood": P.dry_wood(), "flint": P.flint(), "cistern": P.cistern(), "rock": P.rock(44, .62, True),
+         "rock_small": P.rock(61, .33, False), "spring": P.spring_rocks(), "lookout": P.lookout_rock(), "herbs": P.wild_herbs()}
 obs = [g.to_object(k) for k, g in loose.items()]
 for o in obs:  # cada um assado sozinho sobre um chão
     for q in obs:

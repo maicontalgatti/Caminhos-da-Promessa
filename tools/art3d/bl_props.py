@@ -338,6 +338,10 @@ def trough(full=False):
     return g
 
 
+def firepit_out(seed=0):
+    return firepit(seed)
+
+
 def firepit(seed=0, cold=False):
     """`cold`: só o que sobrou de um pouso antigo, sem panela nem armação."""
     g = Geo()
@@ -634,7 +638,158 @@ def rock(seed=0, r=.55, big=True):
     return g
 
 
+def rock_crest(seed=0):
+    """Afloramento da crista: bancos de calcário empilhados em degraus, com blocos caídos."""
+    g = Geo()
+    rng = R(500 + seed)
+    y = -.12
+    for i, (r, h, n) in enumerate(((.98, .50, 2), (.82, .46, 2), (.66, .42, 1))):
+        for k in range(n):
+            x = (k - (n - 1) / 2) * r * 1.15 + rng.uniform(-.14, .14) + (.22 if seed % 2 else -.22) * i
+            stone(g, (x, y + r * h * .45, -.62 - .10 * i + rng.uniform(-.06, .06)), r, "limestone", seed=520 + seed * 11 + i * 3 + k, squash=(1.08, h, .72), sub=2, rough=.42, dirt=.30 if i == 0 else .05)
+        y += r * h * .92
+    for i in range(6):
+        a = rng.uniform(0, 6.28)
+        stone(g, (math.cos(a) * rng.uniform(1.1, 1.6), .0, -.5 + math.sin(a) * rng.uniform(.6, .85)), rng.uniform(.10, .26), "limestone", seed=560 + seed * 7 + i, squash=(1.1, .7, .9), sub=1, dirt=.35)
+    return g
+
+
+def rock_shelter(seed=0):
+    """Abrigo sob a rocha: laje larga em balanço, paredão ao fundo e sinais de quem já dormiu ali."""
+    g = Geo()
+    # cada pedra é levada à altura pedida (base, topo): a laje apoia no paredão, sem fresta
+    def slab(x, z, r, sq, low, high, seed, sub=2):
+        q = Geo()
+        stone(q, (0, 0, 0), r, "limestone", seed=seed, squash=sq, sub=sub, rough=.38, dirt=.12)
+        v = q.v[0]
+        a, b = v[:, 1].min(), v[:, 1].max()
+        v[:, 1] = low + (v[:, 1] - a) / (b - a) * (high - low)
+        g.merge(q, (x, 0, z))
+    for i, (x, z, r, sq, top) in enumerate(((-1.25, -2.55, 1.35, (.95, 1, .62), 2.75), (.05, -2.75, 1.45, (1.0, 1, .62), 2.90), (1.35, -2.52, 1.35, (.95, 1, .62), 2.70),
+                                            (-1.95, -1.80, 1.05, (.58, 1, .95), 2.45), (2.00, -1.78, 1.05, (.58, 1, .92), 2.50))):
+        slab(x, z, r, sq, -.25, top, 610 + i)
+    slab(0, -1.55, 2.75, (1.06, .3, .74), 1.98, 2.92, 623, 3)
+    slab(-.35, -2.15, 1.85, (1.08, .3, .72), 2.62, 3.30, 627)
+    slab(.95, -2.6, 1.25, (1.1, .3, .75), 2.55, 3.12, 629)
+    for i, (x, z, r) in enumerate(((-2.2, -.6, .26), (2.25, -.75, .30), (2.0, .05, .16), (-1.9, .15, .13))):
+        stone(g, (x, .02, z), r, "limestone", seed=640 + i, sub=1, dirt=.4)
+    lathe(g, [(.42, -.01), (.22, .025), (0, .035)], "gravel", 10, (.75, 0, -1.15), pal="ash", bumps=.25, seed=3)
+    lathe(g, [(.72, -.02), (.50, .05), (0, .07)], "straw", 12, (-.65, 0, -1.25), bumps=.25, seed=6, squash=.62)
+    return g
+
+
+def branch_shelter(seed=0):
+    """Cabana de galhos do pouso: esteios tortos, varas e cobertura de ramos ainda verdes."""
+    g = Geo()
+    rng = R(41)
+    w, z0, z1, hf, hb = 1.22, -.10, -1.45, 1.98, 1.78
+    for i, (x, z, h) in enumerate(((-w, z0, hf), (w, z0, hf), (-w, z1, hb), (w, z1, hb))):
+        tube(g, [(x, -.3, z), (x + rng.uniform(-.05, .05), h * .5, z + rng.uniform(-.04, .04)), (x, h, z)], [.066, .056, .046], "wood", 7, wobble=.20, seed=70 + i, dirt=.2, cap_pal="wood_light")
+    for z, h in ((z0, hf), (z1, hb)):
+        tube(g, [(-w - .22, h, z), (0, h - .03, z), (w + .22, h + .01, z)], .042, "wood", 6, wobble=.16, seed=int(h * 9))
+    for i in range(7):
+        x = -w + i * w / 3 + rng.uniform(-.05, .05)
+        tube(g, [(x, hf + .06, z0 + .28), (x + rng.uniform(-.06, .06), hb + .06, z1 - .25)], .026, "bark", 5, wobble=.2, seed=80 + i, cap_pal="wood_light")
+    # miolo da cobertura e, por cima, ramos soltos que passam da beira
+    y = lambda x, z: hb + .09 + (hf - hb) * (z - z1) / (z0 - z1)
+    cloth(g, lambda u, v: ((u - .5) * 2 * (w + .20), y(0, z1 - .22 + v * (z0 - z1 + .46)) + .06 + .17 * min(1, 5 * min(u, 1 - u)) * min(1, 4 * min(v, 1 - v)) + nz(u * 9, v * 7, 2, 1, 3) * .07, z1 - .22 + v * (z0 - z1 + .46)), 22, 14, "straw", "green_dye", uv_size=(2.8, 1.8), fade=lambda u, v: .2 + .3 * nz(u * 5, v * 5, 1, 1, 8))
+    for i in range(210):
+        x, z = rng.uniform(-w - .22, w + .22), rng.uniform(z1 - .24, z0 + .28)
+        if i % 5 < 3:   # a beira, de onde os ramos pendem
+            x, z = ((-w - .22, z), (w + .22, z), (x, z0 + .30), (x, z1 - .26))[i % 4]
+        a, s, t = rng.uniform(0, 6.28), rng.uniform(.22, .48), rng.uniform(.04, .075)
+        dx, dz = math.cos(a), math.sin(a)
+        q = y(x, z) + rng.uniform(.12, .20)
+        tip = q - (rng.uniform(-.03, .05) if i % 3 else rng.uniform(.05, .30))
+        g.add([(x - dz * t, q, z + dx * t), (x + dz * t, q, z - dx * t), (x + dx * s, tip, z + dz * s)], [(0, 1, 2)], "straw", pal=("green_dye", "green_dye", "olive", "green_dye", "none")[i % 5], uv=[(0, 0), (.1, 0), (.05, s)], double=True)
+    # banco de tronco rachado
+    block(g, (0, .36, -.62), (1.25, .10, .30), "planks", seed=9, rough=.10, dirt=.1)
+    for x in (-.42, .42):
+        stone(g, (x, .10, -.62), .19, "limestone", seed=int(x * 9) + 90, sub=1, squash=(1, .9, .9), dirt=.35)
+    return g
+
+
+def camp_mats(seed=0):
+    """Duas esteiras de dormir, uma com a manta dobrada."""
+    g = Geo()
+    for i, (x, layer, pal, yaw) in enumerate(((-.52, "straw", "none", .06), (.50, "goathair", "wood_light", -.09))):
+        m = Geo()
+        cloth(m, lambda u, v: ((u - .5) * .78, .022 + .006 * math.sin(v * 34) + .03 * max(0, abs(v - .5) - .44) * 9 + nz(u * 4, v * 6, i, 1, 2) * .008, (v - .5) * 1.75), 6, 12, layer, pal, uv_size=(.8, 1.75), soil=lambda u, v: .30 + .3 * nz(u * 3, v * 4, i, 1, 5))
+        block(m, (0, .085, -.70), (.44, .13, .24), "linen", .05, seed=14 + i, rough=.25, pal=("cream", "madder")[i])
+        g.merge(m, (x, 0, -.62), yaw)
+    block(g, (.52, .075, -.12), (.60, .09, .40), "linen", -.12, seed=21, rough=.16, pal="indigo")
+    return g
+
+
+def thorn_bush(seed=0):
+    """Moita de espinhos: varas secas arqueadas saindo da mesma cepa, com farpas."""
+    g = Geo()
+    rng = R(900 + seed)
+    for i in range(17):
+        a, reach, h = i * 2.4 + rng.uniform(-.3, .3), rng.uniform(.28, .62), rng.uniform(.28, .66)
+        dx, dz = math.cos(a), math.sin(a)
+        pts = [(dx * .05, -.05, dz * .05), (dx * reach * .45, h * .72, dz * reach * .45), (dx * reach, h * rng.uniform(.75, 1.05), dz * reach)]
+        tube(g, pts, [.015, .010, .004], "bark", 3, seed=seed * 20 + i, caps=False, pal="wood_dark" if i % 3 else "olive")
+        for k in range(4):
+            t = .35 + .16 * k
+            p = np.array(pts[1]) * (1 - t) + np.array(pts[2]) * t
+            b = a + rng.choice([-1, 1]) * rng.uniform(.7, 1.4)
+            s = rng.uniform(.10, .20)
+            q = p + [math.cos(b) * s, rng.uniform(.0, .12), math.sin(b) * s]
+            g.add([p + [0, .007, 0], p - [0, .007, 0], q], [(0, 1, 2)], "bark", pal="wood_dark" if k % 2 else "olive", uv=[(0, 0), (.03, 0), (.01, s)], double=True)
+    return g
+
+
+def spring_rocks(seed=0):
+    """Nascente: a água sai por uma fresta entre as pedras e enche uma poça rasa."""
+    g = Geo()
+    for i, (x, z, r, sq) in enumerate(((-1.22, -.72, .46, (1, .80, .85)), (-.55, -1.08, .60, (1, .92, .75)), (.42, -1.12, .66, (1, .98, .72)), (1.20, -.74, .50, (1, .78, .85)),
+                                       (-.05, -1.42, .62, (1.2, 1.15, .7)))):
+        stone(g, (x, r * sq[1] * .36, z), r, "limestone", seed=660 + i, squash=sq, sub=2, rough=.40, dirt=.22)
+    # fundo da poça; a água é do jogo (scripts/view3d/spring3d.gd)
+    rim = [(math.cos(a) * 1.02 * (1 + .07 * math.sin(a * 3 + 1)), .030, -.36 + math.sin(a) * .56 * (1 + .06 * math.sin(a * 4))) for a in np.linspace(0, 2 * math.pi, 25)[:-1]]
+    g.add(rim, [tuple(range(len(rim)))[::-1]], "gravel", pal="wood_dark", dirt=.5)
+    r = R(66)
+    for i in range(17):
+        a = i / 17 * 2 * math.pi
+        if 1.15 < a < 1.55:   # por aqui a água passa para o rego
+            continue
+        stone(g, (math.cos(a) * 1.08, .015, -.36 + math.sin(a) * .62), float(r.uniform(.10, .19)), "limestone", seed=680 + i, squash=(1.2, .62, .9), sub=1, dirt=.35)
+    for i in range(26):
+        s = -1 if i % 2 else 1
+        x, z, h = s * r.uniform(.98, 1.32), r.uniform(-.55, .22), r.uniform(.22, .50)
+        b = r.uniform(-.13, .13, 2)
+        g.add([(x - .012, 0, z), (x + .012, 0, z), (x + b[0], h, z + b[1])], [(0, 1, 2)], "straw", pal="green_dye" if i % 3 else "olive", uv=[(0, 0), (.03, 0), (.01, h)], double=True)
+    return g
+
+
+def lookout_rock(seed=0):
+    """Laje larga do alto da serra, em dois degraus baixos, boa para subir e olhar longe."""
+    g = Geo()
+    stone(g, (-.10, .12, -.72), 1.58, "limestone", seed=701, squash=(1.02, .24, .56), sub=3, rough=.30, dirt=.18)
+    stone(g, (-.50, .42, -.86), 1.02, "limestone", seed=704, squash=(1.05, .27, .58), sub=2, rough=.32, dirt=.05)
+    stone(g, (1.05, .22, -.62), .72, "limestone", seed=707, squash=(1.05, .42, .75), sub=2, rough=.34, dirt=.12)
+    for i, (x, z, r) in enumerate(((-1.55, -.2, .20), (1.65, -.15, .17), (.45, .10, .12), (-.7, .12, .10))):
+        stone(g, (x, .0, z), r, "limestone", seed=710 + i, sub=1, dirt=.4)
+    return g
+
+
 # ---------------------------------------------------------------- itens no chão
+
+def wild_herbs():
+    """Pé de ervas do campo: folhas finas e miolos claros."""
+    g = Geo()
+    rng = R(33)
+    for i in range(30):
+        a, h, s = i * 2.4, rng.uniform(.13, .27), rng.uniform(.04, .13)
+        x, z = math.cos(a), math.sin(a)
+        t = .013
+        m = (x * s * .5, h * .62, z * s * .5)
+        g.add([(-z * t * .5, 0, x * t * .5), (z * t * .5, 0, -x * t * .5), (m[0] + z * t, m[1], m[2] - x * t), (m[0] - z * t, m[1], m[2] + x * t), (x * s, h, z * s)], [(0, 1, 2, 3), (3, 2, 4)], "straw", pal="green_dye" if i % 4 else "olive", uv=[(0, 0), (.02, 0), (.03, .1), (0, .1), (.01, .2)], double=True)
+        if i % 5 == 0:
+            stone(g, (x * s, h, z * s), .017, "wool", seed=i, sub=1, pal="cream")
+    return g
+
 
 def wool_tuft():
     g = Geo()

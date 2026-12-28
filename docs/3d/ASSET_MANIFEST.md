@@ -98,7 +98,10 @@ Ferramenta: Blender 4.5.18 LTS portátil (GPL; só gera a arte, não acompanha o
 | `assets/3d/people/donkey.glb` | 1 malha(s). 2.006 triângulos, 4 animações | 0.2 MB | `tools/art3d/bl_animals.py` |
 | `assets/3d/people/ezer.glb` | 1 malha(s). 9.373 triângulos, 7 animações | 1.0 MB | `tools/art3d/bl_people.py` |
 | `assets/3d/people/goat.glb` | 1 malha(s). 1.546 triângulos, 4 animações | 0.2 MB | `tools/art3d/bl_animals.py` |
+| `assets/3d/people/keren.glb` | 1 malha(s). 7.555 triângulos, 7 animações | 0.9 MB | `tools/art3d/bl_people.py` |
+| `assets/3d/people/lavi.glb` | 1 malha(s). 8.458 triângulos, 7 animações | 1.0 MB | `tools/art3d/bl_people.py` |
 | `assets/3d/people/malik.glb` | 1 malha(s). 8.293 triângulos, 7 animações | 1.0 MB | `tools/art3d/bl_people.py` |
+| `assets/3d/people/naama.glb` | 1 malha(s). 7.556 triângulos, 7 animações | 0.9 MB | `tools/art3d/bl_people.py` |
 | `assets/3d/people/oren.glb` | 1 malha(s). 8.292 triângulos, 7 animações | 1.0 MB | `tools/art3d/bl_people.py` |
 | `assets/3d/people/ozi.glb` | 1 malha(s). 8.461 triângulos, 7 animações | 1.0 MB | `tools/art3d/bl_people.py` |
 | `assets/3d/people/rafi.glb` | 1 malha(s). 8.292 triângulos, 7 animações | 1.0 MB | `tools/art3d/bl_people.py` |
@@ -106,7 +109,17 @@ Ferramenta: Blender 4.5.18 LTS portátil (GPL; só gera a arte, não acompanha o
 | `assets/3d/people/talia.glb` | 1 malha(s). 7.556 triângulos, 7 animações | 0.9 MB | `tools/art3d/bl_people.py` |
 | `assets/3d/people/traveler.glb` | 1 malha(s). 8.237 triângulos, 7 animações | 1.0 MB | `tools/art3d/bl_people.py` |
 | `assets/3d/people/yaron.glb` | 1 malha(s). 8.819 triângulos, 7 animações | 1.0 MB | `tools/art3d/bl_people.py` |
-| `assets/3d/props/props.glb` | 15 malha(s). 8.374 triângulos | 0.7 MB | `tools/art3d/bl_loose.py` |
+| `assets/3d/props/props.glb` | 19 malha(s). 10.108 triângulos | 0.8 MB | `tools/art3d/bl_loose.py` |
+| `assets/3d/ridge/control.png` | 1520×1200 RGBA | 3.1 MB | `tools/art3d/bl_region.py` |
+| `assets/3d/ridge/ground.png` | 1520×1200 RGBA | 2.5 MB | `tools/art3d/bl_region.py` |
+| `assets/3d/ridge/hills.png` | 2048×2048 RGBA | 11.1 MB | `tools/art3d/make_hills.py` |
+| `assets/3d/ridge/hills_n.png` | 1024×1024 RGB | 1.7 MB | `tools/art3d/make_hills.py` |
+| `assets/3d/ridge/hills_sun.png` | 512×512 RGBA | 0.3 MB | `tools/art3d/make_hills.py` |
+| `assets/3d/ridge/relief.png` | 1520×1200 RGB | 2.5 MB | `tools/art3d/bl_region.py` |
+| `assets/3d/ridge/ridge.json` | dados | 0.4 MB | `tools/art3d/bl_region.py` |
+| `assets/3d/ridge/ridge_static.glb` | 36 malha(s). 42.210 triângulos | 4.0 MB | `tools/art3d/bl_region.py` |
+| `assets/3d/ridge/sun_mask.png` | 1520×1200 RGBA | 4.2 MB | `tools/art3d/bl_region.py` |
+| `assets/3d/ridge/terrain.glb` | 38 malha(s). 37.824 triângulos | 1.0 MB | `tools/art3d/bl_region.py` |
 | `assets/3d/road/control.png` | 1680×1080 RGBA | 3.0 MB | `tools/art3d/bl_region.py` |
 | `assets/3d/road/ground.png` | 1680×1080 RGBA | 2.2 MB | `tools/art3d/bl_region.py` |
 | `assets/3d/road/hills.png` | 2048×2048 RGBA | 11.4 MB | `tools/art3d/make_hills.py` |
@@ -142,7 +155,7 @@ Ferramenta: Blender 4.5.18 LTS portátil (GPL; só gera a arte, não acompanha o
 | `assets/3d/village/village.json` | dados | 0.4 MB | `tools/art3d/bl_region.py` |
 | `assets/3d/village/village_static.glb` | 36 malha(s). 83.278 triângulos | 7.7 MB | `tools/art3d/bl_region.py` |
 
-Total: 155 MB. Na placa, as texturas ficam comprimidas (S3TC/BC7), com mipmaps.
+Total: 189 MB. Na placa, as texturas ficam comprimidas (S3TC/BC7), com mipmaps.
 
 O panorama do céu tem 4096 px de largura porque cobre 360°: são 11 px por grau, a única textura do jogo acima
 de 2048 px visíveis de uma vez. Os arrays `surface_*` são folhas com 28 materiais de 1024 ou 512 px cada.

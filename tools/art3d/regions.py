@@ -89,6 +89,12 @@ class Region:
     trail_x = None
     # a estrada continua para leste, fora do mapa?
     east = True
+    # meia largura da terra batida (onde some, onde é cheia)
+    wide = (1.75, .55)
+    # nascente (x, z) e o rego que sai dela
+    spring = channel = None
+    # camadas "Rock", "Camp" e "Green" do 2D contam na pintura do chão
+    ground_layers = False
 
     def __init__(self, name):
         self.name = name
@@ -199,7 +205,49 @@ class Dothan(Region):
         return 2.1 * np.exp(-((x - 5.0) / 6.0) ** 2 - ((z - 9.5) / 5.0) ** 2) + .5 * np.exp(-((x - 52) / 10.0) ** 2 - ((z - 30) / 9.0) ** 2)
 
 
-REGIONS = {"canaan_village": Village, "caravan_road": Caravan, "dothan": Dothan}
+class Ridge(Region):
+    """Trilha da serra: sobe do vale até a nascente, segue pela encosta e passa pelo alto da serra."""
+    folder = "ridge"
+    rect = (-10, -10, 66, 50)
+    # os morros em volta começam baixos: do alto se veem os dois vales
+    rise, open, seed = (8, 26), 46, 1100
+    exits = (31, 11)
+    wide = (1.30, .35)
+    spring = (19, 18.55)
+    ground_layers = True
+    flat = [(19, 18.9, 3.4), (23, 27.6, 4.6), (41, 9.2, 2.8), (47, 25.4, 2.8)]
+    # patamares na encosta: nascente, pouso, alto da serra e abrigo de pedra
+    shelves = [(19, 19.4, 3.8), (23, 27.6, 4.4), (41, 9.6, 3.2), (47, 25.4, 2.8)]
+
+    def __init__(self, name):
+        super().__init__(name)
+        self.line = Line([(-14, 31.2), (0, 31), (8, 31), (12.6, 30.4), (13.2, 26), (12.8, 22.4), (15.5, 21), (21, 21.1), (27, 20.8), (30, 19.6), (29.8, 14), (30.8, 11.2), (35, 10.8), (42, 11.1), (56, 11), (70, 11.2)], self.rect)
+        self.trail = Paths([self.line, Line([(23.8, 21), (24.2, 23.5), (23.6, 27.2)], self.rect)])
+        self.channel = Line([(19.2, 19.1), (19.5, 20.1), (18.4, 21.6), (17.2, 24.5), (17.6, 28.5), (16.2, 33)], self.rect)
+
+    def road_h(self, x, z):
+        return self.line.lat(x, z)
+
+    road_c = road_h
+
+    def road_angle(self, x, z):
+        return self.line.angle(x, z)
+
+    def road_mask(self, x, z):
+        # trilha de pé e de casco: sem sulco de carroça
+        return np.zeros_like(x)
+
+    def swell(self, x, z):
+        def raw(x, z):
+            return 5.6 * np.exp(-((x - 42) / 17.0) ** 2 - ((z - 7) / 12.0) ** 2) + 2.6 * np.exp(-((x - 18) / 12.0) ** 2 - ((z - 16) / 10.0) ** 2)
+        s = raw(x, z)
+        for cx, cz, r in self.shelves:
+            k = 1 - smooth(r * .7, r * 1.7, np.hypot(x - cx, z - cz))
+            s = s * (1 - k) + raw(cx, cz) * k
+        return s
+
+
+REGIONS = {"canaan_village": Village, "caravan_road": Caravan, "dothan": Dothan, "hill_path": Ridge}
 
 
 def chosen(argv=None):

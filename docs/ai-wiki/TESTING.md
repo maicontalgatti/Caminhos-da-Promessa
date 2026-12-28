@@ -25,7 +25,9 @@ Seções da v0.7: `quests` (jogador automático leva as dez missões novas do co
 `systems` (relógio, tempo, modos, laços, árvore) e `routines` (caminhos dos moradores e pastoreio nos mapas reais).
 Versão 3D: `view3d` (cenário bate com o mapa 2D, viagem aldeia → estrada → Dotã → interior, juntas dos personagens, bebedouro, tamanho da interface, sensibilidade do mouse, níveis, variantes de shader, entrar e sair do 3D, primeira pessoa, save intacto). Desempenho é medido à parte: [OPTIMIZATION_REPORT](../3d/OPTIMIZATION_REPORT.md).
 
-**Na branch do 3D (2026-12-28, Windows):** suíte 2957/2957 em 14 seções (`view3d` 118), fluxo 31/31, validação, fábrica e sons sem erros; 58 s no total.
+**Na branch do 3D, com a trilha da serra (2026-12-28, Linux, `tools/run_tests.sh`):** suíte 2987/2987 em 14 seções (`view3d` 148), fluxo 31/31, validação, fábrica e sons sem erros; 18 s no total.
+
+**Na branch do 3D, antes da serra (2026-12-28, Windows):** suíte 2957/2957 em 14 seções (`view3d` 118), fluxo 31/31, validação, fábrica e sons sem erros; 58 s no total.
 **Último resultado (2026-12-28, Windows):** suíte 2839/2839, fluxo 31/31, validação e fábrica sem erros, 147 arquivos de som sem problemas; 55 s no total.
 
 ## Testes disponíveis
