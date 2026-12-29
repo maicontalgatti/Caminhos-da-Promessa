@@ -271,6 +271,7 @@ func apply_quality() -> void:
 	get_window().content_scale_size = Graphics3D.ui_base()
 	rig.far = Graphics3D.far_plane()
 	fx.density = clampf(Graphics3D.vegetation, 0.4, 1.0)
+	fx.shafts = not Graphics3D.one_pass()
 	scene.update_view(rig, true)
 
 
@@ -389,6 +390,9 @@ func _read_solids() -> void:
 			fx.add_fire(p, scene.interior, id.begins_with("firepit"))
 		elif id in ["oven", "oven_plain"]:
 			fx.add_oven(p + Vector3(0, 0, -0.45))
+		elif id == "window_light" and scene.interior:
+			# o vão está na parede do fundo (bl_room.py: z0 = 2,96)
+			fx.windows.append(Vector3(p.x, 1.9, 2.98))
 		elif CROWDS.has(id):
 			_add_crowd(id, n as Node2D, n)
 		if id.begins_with("mudbrick_wall"):
@@ -650,6 +654,7 @@ func _process(delta: float) -> void:
 	if stage:
 		fx.scene_dust.assign(stage.dust())
 	fx.update(delta, _weather(), sky.night_amount, sky.wind_strength(), actors, sky.casts(), _progress(), sky.wetness(), traveler.position if rig.stage_zoom <= 0.0 or not pan.is_finite() else pan)
+	fx.update_shafts(delta, sky.shaft_amount(), SkyLight3D.sun_dir(SkyLight3D.PHASES[sky.phase_weight.max_axis_index()]), rig.global_position, _progress())
 	_update_overlay(delta)
 
 

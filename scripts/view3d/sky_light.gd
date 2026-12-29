@@ -242,5 +242,12 @@ func wind_strength() -> float:
 	return float(_w[4])
 
 
+## Quanto os feixes de luz entre as copas aparecem: sol baixo e céu aberto.
+func shaft_amount() -> float:
+	if interior or phase_weight.x + phase_weight.z < 0.5:
+		return 0.0
+	return clampf(sun_energy / 1.5, 0.0, 1.0) * smoothstep(0.6, 0.95, float(_w[0]))
+
+
 func wetness() -> float:
 	return float(_w[5])

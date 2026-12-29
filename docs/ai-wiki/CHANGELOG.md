@@ -3,6 +3,10 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-29 — Versão 3D: feixes de luz (branch `feature/3d-migration`)
+- **Novo:** sol entre as copas de manhã e à tarde, e luz entrando pelas janelas das casas. Só do nível Médio para cima.
+- Suíte 3345/3345, fluxo 31/31. Custo de uns 2% do FPS no Médio, só de manhã e à tarde.
+
 ## 2026-12-29 — Versão 3D: partículas e vapor (branch `feature/3d-migration`)
 - **Novo:** fagulhas e vapor nas fogueiras e fornos, pó no passo (viajante e animais), gotas batendo no chão e na água, bruma baixa de manhã.
 - **Correção:** as pegadas do viajante em 3D não apareciam; agora aparecem.

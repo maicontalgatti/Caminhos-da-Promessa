@@ -41,6 +41,8 @@ Todas em `effects3d.gd`, um `MultiMesh` por tipo, com `puff.gdshader`. Contagem 
 - **Chuva:** anel e respingo no chão e na água (`RegionScene3D.water_level`), em volta do viajante.
 - **Bruma:** cartas largas nas partes mais baixas do terreno, só no começo da manhã e sem vento, chuva ou areia.
 
+- **Feixes de luz** (`shaft.gdshader`, do Médio para cima): três por árvore, nas 14 mais próximas, de manhã e à tarde com sol; nos interiores, dois por janela, de dia. Soma direta na tela: a luz passa por `tone()` antes.
+
 **Armadilha:** shader que escreve `POSITION` em um ramo tem de escrever em todos; foi o que escondia as pegadas.
 
 ## Cenas dirigidas

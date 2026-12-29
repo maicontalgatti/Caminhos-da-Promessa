@@ -235,6 +235,12 @@ func test_travel() -> void:
 		check(view.active and view.map.region_id == region, "%s abre em 3D" % region)
 		if view.active:
 			await _whole_map(view, region)
+			if region in ["canaan_ezer_house", "canaan_adina_house"]:
+				view.fx.shafts = true
+				view.fx.update_shafts(0.1, 0.0, Vector3.UP, view.traveler.position, 0.35)
+				check(view.fx._shaft.visible_instance_count == view.fx.windows.size() * 2 and not view.fx.windows.is_empty(), "%s: entra luz por toda janela" % region)
+				view.fx.update_shafts(0.1, 0.0, Vector3.UP, view.traveler.position, 0.9)
+				check(view.fx._shaft.visible_instance_count == 0, "%s: à noite não entra sol pela janela" % region)
 			scenes += await _scenes(view, game, region)
 			if region == "canaan_village":
 				await _well_edge(view)
@@ -648,9 +654,32 @@ func _particles(view: View3D) -> void:
 	run.call("wind", 0.0, 0.02, 0.0, 6.0)
 	check(fx._bank.visible_instance_count == 0, "o vento leva a bruma")
 	run.call("clear", 0.0, 0.35, 0.0, 6.0)
+	_shafts(view)
 	# as cartas deitadas (pegada e anel) precisam escrever POSITION como as outras
 	var code := FileAccess.get_file_as_string(Materials3D.SHADERS + "puff.gdshader")
 	check(code.count("POSITION = ") == 2, "pegada e anel também escrevem POSITION")
+
+
+## Feixes de luz: só com sol baixo e céu aberto, e nunca nos níveis de uma passada.
+func _shafts(view: View3D) -> void:
+	var sky := SkyLight3D.new()
+	r.add_child(sky)
+	var got := {}
+	for c in [["manha", 0.02, "clear"], ["dia", 0.35, "clear"], ["tarde", 0.62, "clear"], ["noite", 0.88, "clear"], ["chuva", 0.62, "rain"]]:
+		sky.update_sky(c[1], c[2], 0.0, true)
+		got[c[0]] = sky.shaft_amount()
+	sky.queue_free()
+	check(got.manha > 0.3 and got.tarde > 0.3 and got.dia == 0.0 and got.noite == 0.0 and got.chuva == 0.0, "feixes só de manhã e à tarde, com sol %s" % [got])
+	var fx := view.fx
+	var before := fx.shafts
+	var trees := view.scene.trees_near(view.traveler.position, 30.0, 14)
+	fx.shafts = true
+	fx.update_shafts(1.0, 1.0, SkyLight3D.sun_dir("evening"), view.traveler.position, 0.62)
+	check(not trees.is_empty() and fx._shaft.visible_instance_count == trees.size() * Effects3D.SHAFTS, "cada árvore próxima tem seus feixes")
+	fx.shafts = false
+	fx.update_shafts(1.0, 1.0, SkyLight3D.sun_dir("evening"), view.traveler.position, 0.62)
+	check(fx._shaft.visible_instance_count == 0, "sem a opção não há feixe")
+	fx.shafts = before
 
 
 func test_shader_variants() -> void:

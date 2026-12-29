@@ -229,6 +229,18 @@ func _build_plants(list: Array, shrubs: Array) -> void:
 	apply_distance()
 
 
+## Árvores (não arbustos) mais perto de um ponto: [pé, tamanho, número].
+func trees_near(at: Vector3, reach: float, most: int) -> Array:
+	var got := []
+	for i in _tree_pos.size():
+		if _tree_sp[i] < TREES:
+			var d := at.distance_squared_to(_tree_pos[i])
+			if d < reach * reach:
+				got.append([d, i])
+	got.sort()
+	return got.slice(0, most).map(func(g: Array) -> Array: return [_tree_pos[g[1]], _tree_xf[g[1]].basis.y.length(), g[1]])
+
+
 ## Põe a planta como foto: duas vistas por espécie, escolhidas pela posição.
 func _photo(mm: MultiMesh, slot: int, xf: Transform3D, sp: int, seed_value: int) -> void:
 	var bush := sp >= TREES

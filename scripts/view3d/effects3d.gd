@@ -15,6 +15,9 @@ const DROPS := 150
 const BANKS := 16
 const KICK_LIFE := 1.4
 const DROP_LIFE := 0.42
+## Feixes de luz: árvores que os têm ao mesmo tempo e quantos em cada uma.
+const SHAFT_TREES := 14
+const SHAFTS := 3
 
 var scene: RegionScene3D
 var life: AmbientLife
@@ -56,6 +59,13 @@ var _banks: Array[Dictionary] = []
 var _mist := 0.0
 ## Chão molhado (0..1): o passo não levanta pó.
 var _wet := 0.0
+## Feixes ligados (só do nível Médio para cima).
+var shafts := true
+var windows: Array[Vector3] = []
+var _shaft: MultiMesh
+var _shaft_mat: ShaderMaterial
+var _shaft_left := 0.0
+var _shaft_at: Array = []
 
 
 func setup(region: RegionScene3D, ambient: AmbientLife) -> void:
@@ -76,6 +86,13 @@ func setup(region: RegionScene3D, ambient: AmbientLife) -> void:
 	_splash = _cards("Splashes", 7, DROPS)
 	_steam = _cards("Steam", 8, 32)
 	_bank = _cards("ValleyMist", 9, BANKS)
+	var ray := QuadMesh.new()
+	_shaft_mat = ShaderMaterial.new()
+	_shaft_mat.shader = Materials3D.shader("shaft")
+	_shaft_mat.set_shader_parameter("noise", Materials3D.texture("macro.png"))
+	_shaft_mat.set_shader_parameter("indoor", 1.0 if region.interior else 0.0)
+	ray.material = _shaft_mat
+	_shaft = _multi("Shafts", ray, SHAFT_TREES * SHAFTS)
 	_find_banks()
 	_print_t.resize(PRINTS)
 	_print_t.fill(-1000.0)
@@ -356,6 +373,38 @@ func _steams(from: int, at: Vector3, count: int, strength: float, wind: float) -
 		_steam.set_instance_custom_data(from, Color(k, strength * sin(k * PI) * (1.0 - k * 0.5), 0.14 + k * 0.42, i * 0.31))
 		from += 1
 	return from
+
+
+## Feixes de sol entre as copas (`amount` vem de SkyLight3D.shaft_amount) e pela janela.
+func update_shafts(delta: float, amount: float, sun: Vector3, eye: Vector3, progress: float) -> void:
+	var n := 0
+	if shafts and scene.interior:
+		var day := 1.0 - smoothstep(0.68, 0.78, progress)
+		for w in windows:
+			for i in 2:
+				if day <= 0.01 or n >= _shaft.instance_count:
+					break
+				# do vão da janela para o chão do cômodo
+				var up := Vector3(-0.16 + 0.10 * i, 0.80, -0.62).normalized()
+				var reach := (w.y + 0.1) / up.y
+				_shaft.set_instance_transform(n, Transform3D(Basis(Vector3.RIGHT, up, Vector3.BACK), w - up * reach))
+				_shaft.set_instance_custom_data(n, Color(0.95 - 0.25 * i, reach, 0.42 * day, 0.31 + i * 0.27))
+				n += 1
+	elif shafts and amount > 0.01:
+		_shaft_left -= delta
+		if _shaft_left <= 0.0:
+			_shaft_left = 0.6
+			_shaft_at = scene.trees_near(eye, 30.0, SHAFT_TREES)
+		for t: Array in _shaft_at:
+			for i in SHAFTS:
+				var a: float = float(t[2]) * 1.9 + i * 2.1
+				# passa pela copa e desce do lado da sombra
+				var top: Vector3 = t[0] + Vector3(cos(a) * 1.3, 2.9, sin(a) * 1.3) * float(t[1])
+				var reach := minf(7.0, 2.7 * float(t[1]) / maxf(sun.y, 0.2))
+				_shaft.set_instance_transform(n, Transform3D(Basis(Vector3.RIGHT, sun, Vector3.BACK), top - sun * reach))
+				_shaft.set_instance_custom_data(n, Color(1.1 + 0.9 * fposmod(a, 1.0), reach + 0.8, 0.40 * amount, fposmod(a * 0.37, 1.0)))
+				n += 1
+	_shaft.visible_instance_count = n
 
 
 func _update_kicks(wind: float) -> void:

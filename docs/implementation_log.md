@@ -1,5 +1,23 @@
 # Histórico de implementação
 
+## 2026-12-29 — Versão 3D: feixes de luz (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 4 (B4).
+
+### O que mudou
+- `shaft.gdshader`, `Effects3D.update_shafts()`, `SkyLight3D.shaft_amount()` e `RegionScene3D.trees_near()`. Ver "Partículas" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md).
+- O feixe da janela sai de `window_light` do mapa 2D; `bl_room.py` não mudou.
+- `play_shot`: momento `feixes`.
+
+### Verificado
+- Suíte 3345/3345 (`view3d` 506), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos: aldeia (Médio) e Dotã (Médio e Alto), de manhã e à tarde, contra o sol e de lado; casas de Ezer e de Adina (Médio), uma delas em primeira pessoa. O Baixo não tem feixes e não foi fotografado.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; 1080p; HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
 ## 2026-12-29 — Versão 3D: partículas e vapor (Claude, branch `feature/3d-migration`)
 
 ### Pedido

@@ -341,6 +341,28 @@ func _shot_particulas() -> void:
 	view.force_progress = 0.35
 
 
+## Feixes entre as copas: contra o sol e a favor, de manhã e à tarde, no ponto com mais árvores.
+func _shot_feixes() -> void:
+	var best := Vector3.ZERO
+	var most := -1
+	for t: Array in view.scene.trees_near(view.traveler.position, 45.0, 60):
+		var n := view.scene.trees_near(t[0], 9.0, 20).size()
+		if n > most:
+			most = n
+			best = t[0]
+	for p: float in [0.05, 0.62]:
+		view.force_progress = p
+		var sun := SkyLight3D.sun_dir("morning" if p < 0.3 else "evening")
+		var yaw := atan2(-sun.x, -sun.z)
+		await put(best.x - sun.x * 5.0, best.z - sun.z * 5.0, yaw + 0.25, 10.0, 5.5)
+		await wait(1.2)
+		await snap("feixes_%s_contra" % ("manha" if p < 0.3 else "tarde"))
+		await put(best.x - sun.x * 5.0, best.z - sun.z * 5.0, yaw + PI * 0.55, 14.0, 7.0)
+		await wait(1.0)
+		await snap("feixes_%s_lado" % ("manha" if p < 0.3 else "tarde"))
+	view.force_progress = 0.35
+
+
 ## A primeira fogueira da região, de perto, de dia e à noite.
 func _shot_brasa() -> void:
 	if view.fx.fires.is_empty():

@@ -119,6 +119,12 @@ Aldeia, 1280×720, tempo limpo, duas rodadas de cada.
 | | Médio | 314 e 317 | 310 e 313 | 2,51 | 2,53 | 5,4 |
 | 3. Manhã com bruma | Baixo | 430 | 413 | 1,67 | 1,74 | 4,4 |
 | | Médio | 315 | 304 | 2,54 | 2,66 | 5,1 |
+| 4. Feixes de luz, manhã | Baixo (sem feixes) | 424 e 412 | 412 (e 406 a 419 em quatro repetições) | 1,74 | 1,74 | 4,5 |
+| | Médio | 301 e 303 | 293 e 298 | 2,66 | 2,72 | 5,8 |
+| 4. De dia (sem feixes) | Baixo | 423 | 424 | 1,67 | 1,67 | 4,3 |
+| | Médio | 318 | 316 | 2,50 | 2,50 | 5,3 |
+
+Na etapa 4 uma rodada do Baixo deu 200 FPS, com travadas de 46 ms. Repetida quatro vezes não voltou: tratada como interferência da máquina.
 
 Na etapa 3 o "antes" é o commit da etapa 2, medido na mesma sessão. Dia e manhã tiveram uma rodada só.
 Desenhos no Médio (pico, não média): 148 → 150 de dia, 147 → 151 com chuva, 158 → 161 de manhã. A meta é menos de 150; de manhã o pico já passava antes.

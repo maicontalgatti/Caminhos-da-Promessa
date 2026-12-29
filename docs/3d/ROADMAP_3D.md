@@ -22,7 +22,7 @@ Fazer uma por vez, na ordem, com commit no fim de cada uma. As etapas 1, 3, 4 e 
 | 1 | Nuvens em movimento com sombra no chão | B1 | [x] 2026-12-29 |
 | 2 | Cenas dirigidas em 3D: base e as cenas simples | A1 a A4 | [x] 2026-12-29 |
 | 3 | Partículas novas e vapor | B2, B3 | [x] 2026-12-29 |
-| 4 | Raios de luz | B4 | [ ] |
+| 4 | Raios de luz | B4 | [x] 2026-12-29 |
 | 5 | Ondas e reflexo do céu na água | B5, B6 | [ ] |
 | 6 | Cenas com efeito: pastores, deserto, Galileia e mar | A5 | [ ] |
 | 7 | Cidade ao fundo e lente das cenas | B7, B8 | [ ] |
@@ -117,7 +117,7 @@ A lista "Fora do projeto" do [PERFORMANCE_BUDGET](PERFORMANCE_BUDGET.md) continu
 | Nuvens volumétricas | Adaptar | B1 |
 | Simulação de partículas | Feito | B2 |
 | Vapor volumétrico | Feito em cartas | B3 |
-| Raios de luz | Adaptar | B4 |
+| Raios de luz | Feito em cartas | B4 |
 | Espectro de ondas | Ampliar | B5 |
 | Reflexos com ray tracing | Adaptar | B6 |
 | Cidade procedural | Adaptar | B7 |
@@ -148,9 +148,9 @@ Padrão da casa em `scripts/view3d/effects3d.gd`: um `MultiMesh` por tipo, uma c
 - [ ] (Etapa 6) A coluna de nuvem do Êxodo (A5) usa a mesma técnica.
 
 ### B4. Raios de luz
-- [ ] Feixes de cartas translúcidas entre as copas, na direção de `v3_sun_dir`, só de manhã e à tarde e com sol. Força conforme o ângulo entre a câmera e o sol.
-- [ ] Interiores: feixe das janelas. `tools/art3d/bl_room.py` conhece cada `window_light`.
-- [ ] Só do Médio para cima. O bosque já cai para 43 FPS no Baixo em 1080p, e cartas sobrepostas custam justamente ali.
+- [x] Feixes de cartas translúcidas entre as copas, na direção de `v3_sun_dir`, só de manhã e à tarde e com sol. Força conforme o ângulo entre a câmera e o sol.
+- [x] Interiores: feixe das janelas. `tools/art3d/bl_room.py` conhece cada `window_light`.
+- [x] Só do Médio para cima. O bosque já cai para 43 FPS no Baixo em 1080p, e cartas sobrepostas custam justamente ali.
 
 ### B5. Ondas
 `scripts/view3d/shaders/open_water.gdshader` já soma quatro ondas, mas só na inclinação da luz: a superfície não se move.
