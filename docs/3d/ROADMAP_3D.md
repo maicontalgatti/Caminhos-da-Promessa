@@ -64,8 +64,8 @@ O 3D espelha os nós que ele cria, como já faz com moradores, rebanhos e multid
   Poses são estados mantidos: entram uma vez e ficam, em laço ou parado, até a próxima pose.
 - [x] Refazer **todas** as pessoas usadas nas cenas depois de mudar `animate()`, senão só parte delas terá as poses.
 - [x] Camelo em `tools/art3d/bl_animals.py`.
-- [ ] Codorniz (fica para a etapa 6, com `sin_quails_dew`). A ave de `Effects3D._bird_mesh()` pode servir de base para o bando voando.
-- [ ] (Etapa 6) Barco que navega, balança e leva gente. `boat_moored` e `boat_far` estão presos ao cenário fixo de `tools/art3d/bl_region.py`, então não se mexem: fazer uma malha solta em `tools/art3d/bl_loose2.py`.
+- [x] (Etapa 6) Codorniz: `Effects3D.update_stage()`. A ave de `Effects3D._bird_mesh()` pode servir de base para o bando voando.
+- [x] (Etapa 6) Barco que navega, balança e leva gente. `boat_moored` e `boat_far` estão presos ao cenário fixo de `tools/art3d/bl_region.py`, então não se mexem: feita como malha solta em `tools/art3d/bl_scene.py`.
 
 ### A5. Efeitos das cenas
 Cada `SceneFx` (`scripts/world/scene_fx.gd`) tem `effect`, `params`, `position`, `strength` e `glow_radius`, já animados. O 3D só precisa ler.
@@ -96,7 +96,7 @@ Cada `SceneFx` (`scripts/world/scene_fx.gd`) tem `effect`, `params`, `position`,
 | `exodus_sea_crossing` | `sea_camp` | multidão, rebanho, pose `hand_out`; coluna, vento, poeira, paredes de água | 6 |
 
 - [x] Teste em `tests/view3d_tests.gd` (`_scenes`): as 12 cenas tocadas e puladas em 3D; ninguém sem corpo, a tela nunca volta ao 2D, e luz, câmera e figurantes são devolvidos no fim.
-- [ ] Na etapa 6, tirar desse teste a exceção de `boat` e `quail`, que ainda não têm corpo 3D.
+- [x] Na etapa 6: `boat` e `quail` não são `Actor3D`; o teste confere a malha e o bando próprios deles (`_scene_extras`).
 
 ### Conteúdo bíblico
 Ler [BIBLICAL_RULES](../ai-wiki/BIBLICAL_RULES.md) antes. No 2D, os personagens bíblicos destas cenas são vultos escuros, sem rosto. No 3D, manter a mesma discrição: de longe, de costas ou em contraluz.
