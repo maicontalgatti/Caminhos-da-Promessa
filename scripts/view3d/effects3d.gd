@@ -63,6 +63,7 @@ var _mist := 0.0
 var _wet := 0.0
 var _halo: MultiMesh
 var _column: MultiMesh
+var _streak: MultiMesh
 var _quails: MultiMesh
 var _glowing := false
 ## Feixes ligados (só do nível Médio para cima).
@@ -101,6 +102,7 @@ func setup(region: RegionScene3D, ambient: AmbientLife) -> void:
 	_shaft = _multi("Shafts", ray, SHAFT_TREES * SHAFTS)
 	_halo = _cards("Halos", 10, 72)
 	_column = _cards("Pillar", 11, 64)
+	_streak = _cards("Streaks", 12, 6)
 	_quails = _flyers("Quails", _bird_mesh(), COVEY * 6)
 	_find_banks()
 	_print_t.resize(PRINTS)
@@ -162,6 +164,9 @@ func _cards(label: String, mode: int, count: int) -> MultiMesh:
 	elif mode == 6:
 		mesh = PlaneMesh.new()
 		(mesh as PlaneMesh).size = Vector2(0.34, 0.34)
+	elif mode == 12:
+		mesh = QuadMesh.new()
+		(mesh as QuadMesh).size = Vector2(1.0, 0.05)
 	elif mode == 9:
 		mesh = QuadMesh.new()
 		(mesh as QuadMesh).size = Vector2(1.0, 0.11)
@@ -433,6 +438,20 @@ func update_stage(glows: Array[Dictionary], pillars: Array[Dictionary], coveys: 
 			best = power
 			tone = Vector4(1.0, 0.46, 0.15, 324.0)
 			light = Vector4(p.at.x, p.at.y + 2.6, p.at.z, p.strength * p.fire * (4.6 + 0.4 * sin(_time * 7.0)))
+	var streaks := 0
+	if Graphics3D.lens:
+		for g in glows:
+			# luz pequena ou de muitos pontos não risca a lente
+			if g.points.size() == 1 and g.radius > 2.5 and streaks < _streak.instance_count:
+				_streak.set_instance_transform(streaks, Transform3D(Basis(), g.at + Vector3(0, 1.2, 0)))
+				_streak.set_instance_custom_data(streaks, Color(g.warm, g.strength * 0.55, minf(g.radius * 3.0, 22.0), 0))
+				streaks += 1
+		for p in pillars:
+			if p.fire > 0.0 and streaks < _streak.instance_count:
+				_streak.set_instance_transform(streaks, Transform3D(Basis(), p.at + Vector3(0, p.height * 0.45, 0)))
+				_streak.set_instance_custom_data(streaks, Color(1.0, p.strength * lerpf(0.5, 1.0, p.fire) * 0.60, 24.0, 0))
+				streaks += 1
+	_streak.visible_instance_count = streaks
 	_halo.visible_instance_count = halos
 	_column.visible_instance_count = cards
 	if best > 0.0:

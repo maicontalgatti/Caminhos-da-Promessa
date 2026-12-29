@@ -86,6 +86,13 @@ void fragment() {
 		vec3 c = mix(vec3(1.0, 0.95, 0.82), vec3(1.0, 0.52, 0.16), inst.x);
 		ALBEDO = tone(c * (0.7 + 1.6 * d * d));
 		ALPHA = d * d * (3.0 - 2.0 * d) * inst.y;
+	} else if (mode == 12) {
+		// risco horizontal da lente sobre uma luz forte
+		float along = clamp(1.0 - abs(q.x) * 2.0, 0.0, 1.0);
+		float thin = clamp(1.0 - abs(q.y) * 2.0, 0.0, 1.0);
+		vec3 c = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.66, 0.36), inst.x);
+		ALBEDO = tone(c * 1.1);
+		ALPHA = along * along * along * thin * thin * thin * inst.y;
 	} else if (mode == 11) {
 		float a = smoothstep(0.5, 0.14, length(q) + (n - 0.5) * 0.75) * smoothstep(0.5, 0.36, length(q));
 		vec3 c = vec3(0.86, 0.85, 0.82) * (hemi_ambient(vec3(q.x, -q.y, 0.3)) * 1.1 + v3_sun.rgb * 0.35 + 0.02);

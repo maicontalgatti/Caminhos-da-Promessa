@@ -104,6 +104,7 @@ var sea := Sea3D.new()
 ## SceneActor de barco -> malha; e o corredor aberto no mar, quando a cena o pede.
 var _boats := {}
 var _walls: Seawall3D
+var lens: Lens3D
 var _wired := {}
 var _said: Label
 var _extras: Array[Extra] = []
@@ -160,6 +161,8 @@ func attach(m: GameMap) -> bool:
 	overlay.view = self
 	overlay.cam = rig
 	add_child(overlay)
+	lens = Lens3D.new()
+	add_child(lens)
 	_load_props()
 	_read_solids()
 	if m.living:
@@ -253,6 +256,7 @@ func begin_scene(director: SceneDirector) -> void:
 		return
 	stage = Stage3D.new()
 	stage.begin(director, map)
+	director.caption_lift = lens.lift()
 	overlay.visible = false
 	director.camera_cut.connect(rig.cut)
 
@@ -260,6 +264,8 @@ func begin_scene(director: SceneDirector) -> void:
 func end_scene() -> void:
 	if stage == null:
 		return
+	if is_instance_valid(stage.director):
+		stage.director.caption_lift = 0.0
 	if is_instance_valid(stage.director) and stage.director.camera_cut.is_connected(rig.cut):
 		stage.director.camera_cut.disconnect(rig.cut)
 	stage = null
@@ -661,6 +667,7 @@ func _process(delta: float) -> void:
 		fx.scene_dust.assign(stage.dust())
 	fx.update(delta, _weather(), sky.night_amount, sky.wind_strength(), actors, sky.casts(), _progress(), sky.wetness(), traveler.position if rig.stage_zoom <= 0.0 or not pan.is_finite() else pan)
 	_tick_stage()
+	lens.tick(stage != null, delta)
 	fx.update_shafts(delta, sky.shaft_amount(), SkyLight3D.sun_dir(SkyLight3D.PHASES[sky.phase_weight.max_axis_index()]), rig.global_position, _progress())
 	_update_overlay(delta)
 

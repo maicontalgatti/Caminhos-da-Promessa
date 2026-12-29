@@ -49,6 +49,8 @@ const MOUSE_RANGE := Vector2(0.1, 4.0)
 ## Tamanho da interface no 3D: a tela de referência é maior que a do 2D (480x270), e
 ## painéis, textos e caixas de conversa ocupam menos espaço.
 static var ui_size := 1
+## Faixas de cinema e risco de luz nas cenas dirigidas.
+static var lens := true
 const UI_BASE := [Vector2i(768, 432), Vector2i(640, 360), Vector2i(480, 270)]
 const UI_LABELS := ["Pequena", "Média", "Grande"]
 static var _loaded := false
@@ -78,6 +80,7 @@ static func load_config() -> void:
 	tuned = bool(cfg.get_value("quality", "tuned", false))
 	first_person = bool(cfg.get_value("camera", "first_person", false))
 	set_mouse_speed(float(cfg.get_value("camera", "mouse_speed", 1.0)))
+	lens = bool(cfg.get_value("view", "lens", true))
 	ui_size = clampi(int(cfg.get_value("view", "ui_size", 1)), 0, UI_BASE.size() - 1)
 
 
@@ -91,6 +94,7 @@ static func save_config() -> void:
 	cfg.set_value("camera", "first_person", first_person)
 	cfg.set_value("camera", "mouse_speed", mouse_speed)
 	cfg.set_value("view", "ui_size", ui_size)
+	cfg.set_value("view", "lens", lens)
 	cfg.set_value("video", "fps_limit", fps_limit)
 	cfg.set_value("video", "vsync", vsync)
 	cfg.set_value("video", "resolution", resolution)
@@ -107,6 +111,7 @@ static func reset() -> void:
 	first_person = false
 	mouse_speed = 1.0
 	ui_size = 1
+	lens = true
 	set_preset("medium")
 
 

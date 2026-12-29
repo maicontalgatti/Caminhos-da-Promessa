@@ -25,7 +25,7 @@ Fazer uma por vez, na ordem, com commit no fim de cada uma. As etapas 1, 3, 4 e 
 | 4 | Raios de luz | B4 | [x] 2026-12-29 |
 | 5 | Ondas e reflexo do céu na água | B5, B6 | [x] 2026-12-29 |
 | 6 | Cenas com efeito: pastores, deserto, Galileia e mar | A5 | [x] 2026-12-29 |
-| 7 | Cidade ao fundo e lente das cenas | B7, B8 | [ ] |
+| 7 | Cidade ao fundo e lente das cenas | B7, B8 | [x] 2026-12-29 |
 
 ## Parte A: cenas dirigidas em 3D
 ### Como era até a etapa 2
@@ -164,13 +164,13 @@ Padrão da casa em `scripts/view3d/effects3d.gd`: um `MultiMesh` por tipo, uma c
 - [ ] Reflexo do cenário com segunda câmera: só no Ultra e só se a medição permitir. É opcional.
 
 ### B7. Cidade ao fundo
-- [ ] Casario gerado no Blender por regras (tamanho, altura, terraços, ruas), visto de longe, sem colisão, em uma malha só. Candidatos: Egito e Belém. O mapa jogável continua vindo do 2D.
-- [ ] Antes de modelar: porte e tipo das construções de cada época, com o papel de `.cursor/agents/historical-reviewer.md`. Belém é um povoado pequeno, não uma cidade.
+- [x] Casario gerado no Blender por regras (tamanho, altura, terraços, ruas), visto de longe, sem colisão, em uma malha só. Candidatos: Egito e Belém. O mapa jogável continua vindo do 2D.
+- [x] Antes de modelar: porte e tipo das construções de cada época, com o papel de `.cursor/agents/historical-reviewer.md`. Belém é um povoado pequeno, não uma cidade.
 
 ### B8. Lente anamórfica
-- [ ] Só nas cenas dirigidas. Faixas escuras em cima e embaixo, com entrada suave; a legenda fica dentro da área visível.
-- [ ] Clarão horizontal como carta aditiva sobre as fontes fortes (coluna de fogo, clarão), e não como efeito de tela, que exigiria um quadro intermediário.
-- [ ] Opção para desligar em Gráficos.
+- [x] Só nas cenas dirigidas. Faixas escuras em cima e embaixo, com entrada suave; a legenda fica dentro da área visível.
+- [x] Clarão horizontal como carta aditiva sobre as fontes fortes (coluna de fogo, clarão), e não como efeito de tela, que exigiria um quadro intermediário.
+- [x] Opção para desligar em Gráficos.
 
 ## Como saber que uma etapa está pronta
 1. `tools/run_tests.ps1` (Windows) ou `tools/run_tests.sh` (Linux) sem falhas. Resultado real anotado; nunca declarar teste que não rodou.

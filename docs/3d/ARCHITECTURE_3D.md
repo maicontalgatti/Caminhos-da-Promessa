@@ -50,6 +50,12 @@ Todas em `effects3d.gd`, um `MultiMesh` por tipo, com `puff.gdshader`. Contagem 
 - **Altura e relógio:** variável global `v3_sea`, atualizada por `Sea3D.advance()` com o vento e com `SceneFx.sea`.
 - **Reflexo:** as duas águas refletem a foto do céu da fase. `SkyLight3D` manda os valores por `Materials3D.set_sky()`; água nova deve nascer de `Materials3D.small_water()`.
 
+## Casario ao fundo
+`bl_region.py -- <região> --town` grava `<pasta>_town.glb`, uma malha só, sem colisão nem sombra em tempo real, a partir de `TOWNS`. Usa o relevo já pronto, desvia de árvore, água e estrada, e não refaz o chão. Depois do primeiro `--import`, rode `copy_import.py <pasta>` e importe de novo.
+- **Belém** (três regiões): 20 a 26 casas baixas e irregulares na encosta; povoado pequeno, não cidade.
+- **Egito** (casa e celeiros): 90 e 74 casas de teto plano em quadras retas, na beira do deserto, poucas caiadas e algumas com cômodo no terraço. Sem templo nem pirâmide.
+- Porte e forma são representação do jogo e esperam revisão histórica humana (fonte a confirmar).
+
 ## Cenas dirigidas
 O `SceneDirector` toca a cena no mapa 2D escondido, e o 3D mostra (`View3D.begin_scene()` / `end_scene()`).
 - **Figurantes:** cada `SceneActor` ganha corpo no mesmo quadro em que nasce. `Stage3D.CAST` diz o corpo de cada tipo; família são três e rebanho, cinco. Silhueta do 2D continua vulto: a mesma cor escura no corpo inteiro (`Actor3D.darken()`), sem rosto visível.
@@ -60,6 +66,7 @@ O `SceneDirector` toca a cena no mapa 2D escondido, e o 3D mostra (`View3D.begin
 - **Barco e codornizes:** não são `Actor3D`. O barco é malha solta (`boat_sail` e `boat_bare`, de `bl_scene.py`), com cinco vultos iguais e sem rosto (ADR-036), assentada em quatro pontos da onda de `Sea3D`. Cada bando são 16 aves num `MultiMesh`.
 - **Algo alto em cena:** coluna ou luzes no céu fazem a câmera baixar, recuar e se deslocar um pouco (`stage_up`, `stage_lean`).
 - **Tinta:** entra na luz com metade da saturação e potência 1,3 (0,75 à noite); a conta exata do 2D deixava a tempestade preta.
+- **Lente:** `Lens3D` põe faixas de 8% da altura em cima e embaixo, e a legenda sobe (`SceneDirector.caption_lift`, zero no 2D). O risco horizontal é carta aditiva (modo 12) sobre clarão grande e coluna. `Graphics3D.lens`, em Gráficos, desliga os dois.
 - **Cajado:** malha solta (`bl_scene.py`) que acompanha a mão direita; serve às cenas, a Naama, Keren, Hadar e Gadi e ao cajado comprado na feira (um modelo só para as três peças).
 
 ## Interface no 3D

@@ -1,12 +1,12 @@
 """Cenário 3D de uma região a partir da disposição do mapa 2D.
 
-  tools/blender/blender.exe -b --factory-startup --python tools/art3d/bl_region.py -- [região] [--keep-ground]
+  tools/blender/blender.exe -b --factory-startup --python tools/art3d/bl_region.py -- [região] [--keep-ground | --town]
 Lê tools/art3d/layout/<região>.json (gerado por export_layout.gd) e regions.py, e grava em
 assets/3d/<pasta>/: <pasta>_static.glb (cenário fixo unido por célula, com a luz
 indireta e o sol das quatro fases assados por vértice), terrain.glb, control.png
 (terra, calçamento, secura, oclusão), ground.png (cor de cada ponto do chão + cascalho),
 relief.png (sulcos, pegadas e erosão), sun_mask.png e <pasta>.json (alturas, árvores,
-moitas, capim). As colinas vêm de make_hills.py, que precisa rodar antes. Os objetos soltos
+moitas, capim). Com --town grava só o casario ao fundo (<pasta>_town.glb), depois do resto. As colinas vêm de make_hills.py, que precisa rodar antes. Os objetos soltos
 (que dependem do estado do jogo) são de bl_loose.py.
 """
 import base64
@@ -1062,4 +1062,93 @@ def main():
     print("árvores", len(trees), "arbustos", len(bushes), "moitas", len(shrubs), "pedras", len(rocks), "capim", {k: len(x) for k, x in grass.items()}, "terreno tris", sum(len(o.data.polygons) * 2 for o in ground))
 
 
-main()
+# ---------------------------------------------------------------- casario ao fundo
+
+# pasta -> (estilo, centro x, centro z, meia largura, meio fundo, casas). Belém é um povoado
+# pequeno; as casas egípcias ficam na beira do deserto, fora da terra que o rio alaga.
+TOWNS = {"hills": ("judea", 14, -27, 30, 13, 20), "fields": ("judea", 34, -62, 34, 20, 26), "night": ("judea", 30, -60, 34, 20, 26),
+         "egypt": ("egypt", 24, -44, 58, 20, 90), "granaries": ("egypt", 34, -46, 50, 18, 74)}
+
+
+def far_house(style, w, d, h, r, tone):
+    """Casa vista de longe: paredes, parapeito, terraço rebaixado, porta e janelas. Sem interior."""
+    g = Geo()
+    wall = "fieldstone" if style == "judea" and tone < .4 else "plaster"
+    pal = "cream" if tone > .88 else "none"
+    foot, t, lip = 3.2, .26, .45
+
+    def box(x, z, y0, y1, w, d, lean=.0):
+        a = np.array([[-w / 2, 0], [w / 2, 0], [w / 2, -d], [-w / 2, -d]]) + [x, z]
+        c = a.mean(0)
+        up = c + (a - c) * (1 - lean)
+        inn = c + (up - c) * [1 - 2 * t / w, 1 - 2 * t / d]
+        v = [(*q, y) for ring, y in ((a, y0), (up, y1), (inn, y1), (inn, y1 - lip)) for q in ring]
+        v = [(x_, y, z_) for x_, z_, y in v]
+        f = [(k * 4 + i, k * 4 + (i + 1) % 4, (k + 1) * 4 + (i + 1) % 4, (k + 1) * 4 + i) for k in range(3) for i in range(4)]
+        # cada face com vértices próprios: canto vivo e luz assada sem vazar
+        for q in f:
+            g.add([v[i] for i in q], [(0, 1, 2, 3)], wall, pal=pal, dirt=.25)
+        g.add(v[12:16], [(0, 1, 2, 3)], "dirt", dirt=.35)
+
+    def hole(x, y0, y1, hw, z=.03):
+        g.add([(x - hw, y0, z), (x + hw, y0, z), (x + hw, y1, z), (x - hw, y1, z)], [(0, 1, 2, 3)], "wood", pal="char", ao=.35)
+    box(0, 0, -foot, h, w, d, .03 if style == "egypt" else .015)
+    hole(r.uniform(-w * .22, w * .22), -.1, 1.85, .45, .02)
+    for x in (-w * .36, w * .36):
+        if r.random() < .7:
+            hole(x, h * .60, h * .60 + .45, .20, .0 if style == "egypt" else .02)
+    if r.random() < (.30 if style == "egypt" else .12):   # um cômodo no terraço
+        k = r.uniform(.42, .6)
+        box(-w * (1 - k) / 2 * (1 if r.random() < .5 else -1), -d * .35, h - .5, h + 2.1, w * k, d * .6)
+    if r.random() < .45:   # pátio murado na frente
+        a = r.uniform(2.0, 3.2)
+        for x0, x1, z0, z1 in ((-w / 2, -w / 2 + .3, 0, a), (w / 2 - .3, w / 2, 0, a), (-w / 2, -.7, a - .3, a), (.7, w / 2, a - .3, a)):
+            block(g, ((x0 + x1) / 2, .1, (z0 + z1) / 2), (x1 - x0, 2.4, z1 - z0), wall, pal=pal, n=1, rough=0, dirt=.3)
+    return g
+
+
+def town():
+    """Grava <pasta>_town.glb: o casario distante, uma malha só, sem colisão. O mapa jogável vem do 2D."""
+    reset()
+    style, cx, cz, hw, hd, want = TOWNS[R.folder]
+    r = np.random.default_rng(R.seed + 71)
+    data = json.load(open(os.path.join(OUT, R.folder, R.folder + ".json"), encoding="utf8"))
+    green = np.array([[t[1], t[3]] for t in data["trees"]], float).reshape(-1, 2)
+    spots = []
+    if style == "egypt":   # quadras retas com ruas de través, algumas falhas
+        for j, z in enumerate(np.arange(cz + hd, cz - hd, -8.6)):
+            for i, x in enumerate(np.arange(cx - hw, cx + hw, 6.3)):
+                spots.append((x + (i // 4) * 2.6 - hw * .1, z - (j // 2) * 2.2, r.normal(0, .02)))
+    else:                  # povoado que cresceu na encosta, casas voltadas para o vale
+        for _ in range(4000):
+            q = r.normal(0, .48, 2)
+            spots.append((cx + q[0] * hw, cz + q[1] * hd, r.normal(0, .22)))
+    whole, put = Geo(), []
+    order = sorted(spots, key=lambda q: math.hypot((q[0] - cx) / hw, (q[1] - cz) / hd) + r.uniform(0, .35)) if style == "egypt" else spots
+    for x, z, yaw in order:
+        if len(put) >= want:
+            break
+        w, d = (r.uniform(4.6, 5.9), r.uniform(5.2, 7.2)) if style == "egypt" else (r.uniform(4.2, 5.6), r.uniform(3.6, 4.8))
+        if z > Z0 - 3 or drowned(x, z) or on_trail(x, z, 3.0) or abs(z - float(R.far_road(x))) < 6:
+            continue
+        ys = [hm(x + a * w / 2, z + b) for a in (-1, 1) for b in (0, -d)]
+        if max(ys) - min(ys) > (2.0 if style == "egypt" else 2.8):
+            continue
+        gap = 0 if style == "egypt" else 5.6
+        if any(math.hypot(x - a, (z - b) * 1.05) < gap for a, b in put):
+            continue
+        if len(green) and np.min(np.hypot(green[:, 0] - x, green[:, 1] - z + d / 2)) < (1.8 if style == "egypt" else 3.2):
+            continue
+        whole.merge(far_house(style, w, d, r.uniform(2.6, 3.3), r, r.random()), (x, max(ys) - .1, z), yaw, 1)
+        put.append((x, z))
+    ob = whole.to_object("town", sharp=30)
+    bake_vertex_ao([ob], 3.0, 24, floor=.10, sky=True)
+    bake_vertex_sun([ob], list(SUN.values()))
+    print("casario:", len(put), "casas,", whole.tris(), "tris")
+    export([ob], os.path.join(OUT, R.folder, R.folder + "_town.glb"))
+
+
+if "--town" in sys.argv:
+    town()
+else:
+    main()

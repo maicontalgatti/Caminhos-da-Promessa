@@ -76,6 +76,9 @@ func build(folder: String) -> bool:
 	water_level = float(data.get("water", -INF))
 	_add_static(base + "terrain.glb", "Terrain", false)
 	_add_static(base + folder + "_static.glb", "Static", true)
+	if ResourceLoader.exists(base + folder + "_town.glb"):
+		# casario distante: só se vê, não tem colisão nem sombra própria em tempo real
+		_add_static(base + folder + "_town.glb", "Town", false)
 	var tm := Materials3D.terrain()
 	var ctl := load(base + "control.png")
 	var cr := Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y)

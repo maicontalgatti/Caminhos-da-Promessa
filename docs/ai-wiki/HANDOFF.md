@@ -45,10 +45,10 @@ O criador já confirmou o vulto no barco (ADR-036) e os ecos entre épocas (ADR-
 
 ## Versão 3D (branch `feature/3d-migration`)
 Frente paralela, com passagem própria em [docs/3d/TASKS_3D.md](../3d/TASKS_3D.md): **para continuar em outro computador, use o prompt de [CONTINUAR_3D](../3d/CONTINUAR_3D.md)**.
-- **Última tarefa (2026-12-29):** etapa 6 do ROADMAP_3D, as seis cenas com efeito (clarão, coluna, mar aberto, barcos e codornizes). Antes dela, no mesmo dia, a 1 (nuvens com sombra no chão), a 2 (cenas dirigidas em 3D: base e as seis cenas simples), a 3 (partículas e vapor), a 4 (feixes de luz) e a 5 (ondas e céu refletido).
+- **Última tarefa (2026-12-29):** etapa 7 e última do ROADMAP_3D, casario ao fundo e lente das cenas. Antes dela, no mesmo dia, a 1 (nuvens com sombra no chão), a 2 (cenas dirigidas em 3D: base e as seis cenas simples), a 3 (partículas e vapor), a 4 (feixes de luz), a 5 (ondas e céu refletido) e a 6 (cenas com efeito).
 - **Antes (2026-12-28):** gestos das mãos e os 11 mapas que faltavam (oito regiões e três interiores); agora os 15 abrem em 3D. Depois, a pedido do criador, a passada (as pernas abriam para os lados).
-- **Testes nesta branch:** `tools/run_tests.sh` (Linux) 3405/3405 em 14 seções, fluxo 31/31, validação, fábrica e sons sem erros.
+- **Testes nesta branch:** `tools/run_tests.sh` (Linux) 3477/3477 em 14 seções, fluxo 31/31, validação, fábrica e sons sem erros.
 - **Não feito:** executável com as regiões novas; regiões novas jogadas por uma pessoa (só fotos e testes); `check_wiki.ps1` (sem PowerShell nesta máquina); teste nas máquinas-alvo (HD 4400 e UHD 630).
 - **Git:** tudo enviado, inclusive os gestos, os mapas novos e a passada; [PR #8](https://github.com/maicontalgatti/Caminhos-da-Promessa/pull/8) para a `main`. A seção "Git" acima fala da pasta do 2D, que continua sem commit.
-- **Pedido em andamento (2026-12-29):** nada voltar para o 2D no modo 3D (feito) e 11 efeitos visuais.
-- **Próxima ação:** seguir o [ROADMAP_3D](../3d/ROADMAP_3D.md), a partir da etapa 7; em paralelo, jogar as dez experiências no 3D.
+- **Pedido em andamento (2026-12-29):** nada voltar para o 2D no modo 3D e 11 efeitos visuais: feito, etapas 1 a 7. Falta o criador ver em movimento e a revisão histórica do casario.
+- **Próxima ação:** jogar as dez experiências no 3D e seguir o "Depois disso" do [ROADMAP_3D](../3d/ROADMAP_3D.md): executável com os 15 mapas e teste na HD 4400 e na UHD 630.

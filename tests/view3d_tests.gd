@@ -490,7 +490,14 @@ func _scenes(view: View3D, game: Node, region: String) -> int:
 							view._tick_stage()
 							_scene_extras(view, id, st)
 				await wait(3)
+			view.lens.amount = 1.0
+			view.lens.tick(true, 0.0)
+			var low := view.lens._bottom.position.y
+			check(view.lens.visible and d._caption_panel.get_viewport_rect().size.y + SceneDirector.CAPTION_BOTTOM - d.caption_lift < low, "%s: a legenda fica acima da faixa" % id)
 			d.skip()
+			check(d.caption_lift == 0.0, "%s: a legenda volta ao lugar" % id)
+			view.lens.tick(false, 10.0)
+			check(not view.lens.visible, "%s: as faixas saem" % id)
 			await wait(3)
 			check(not flat and not view.map.visible and view.visible and view.stage == null, "%s%s: a tela fica em 3D do começo ao fim" % [id, "" if full else " (pulada)"])
 			var bare: Array = d.database.get_scene(id).steps.filter(func(st): return st.get("type") == "actor" and not String(st.get("kind", "person")) in Stage3D.CAST and String(st.get("sprite", "")) in ["", "silhouette"]).map(func(st): return String(st.get("kind", "person")))

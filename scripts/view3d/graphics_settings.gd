@@ -38,6 +38,7 @@ func _ready() -> void:
 	_cycle("camera", "Câmera (tecla V)", func(_d): _toggle_camera())
 	add_child(MouseSpeedRow.new())
 	_cycle("ui", "Tamanho dos textos e painéis", func(d): _change_ui(d))
+	_cycle("lens", "Lente de cinema nas cenas", func(_d): _toggle_lens())
 	_cycle("resolution", "Tamanho da janela", func(d): _change_resolution(d))
 	_cycle("render_scale", "Escala de renderização", func(d): _step("render_scale", 0.05 * d))
 	_cycle("vegetation", "Densidade do capim", func(d): _step("vegetation", 0.1 * d))
@@ -83,8 +84,9 @@ func refresh() -> void:
 	_rows.vsync.text = "Ligada" if Graphics3D.vsync else "Desligada"
 	_rows.camera.text = "1ª pessoa" if Graphics3D.first_person else "3ª pessoa"
 	_rows.ui.text = Graphics3D.UI_LABELS[Graphics3D.ui_size]
+	_rows.lens.text = "Ligada" if Graphics3D.lens else "Desligada"
 	_measure.visible = Graphics3D.enabled
-	for k in ["preset", "camera", "ui", "render_scale", "vegetation"] + NAMES.keys():
+	for k in ["preset", "camera", "ui", "lens", "render_scale", "vegetation"] + NAMES.keys():
 		(_rows[k].get_parent() as Control).visible = Graphics3D.enabled
 
 
@@ -123,6 +125,11 @@ func _toggle_camera() -> void:
 
 func _change_ui(d: int) -> void:
 	Graphics3D.ui_size = wrapi(Graphics3D.ui_size + d, 0, Graphics3D.UI_BASE.size())
+	_commit()
+
+
+func _toggle_lens() -> void:
+	Graphics3D.lens = not Graphics3D.lens
 	_commit()
 
 

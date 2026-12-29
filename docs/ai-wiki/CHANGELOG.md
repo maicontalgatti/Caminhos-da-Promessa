@@ -3,6 +3,10 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-29 — Versão 3D: casario ao fundo e lente (branch `feature/3d-migration`)
+- **Novo:** Belém e as duas regiões do Egito têm casas ao longe; as cenas ganham faixas de cinema e risco de luz, com opção para desligar em Gráficos.
+- Suíte 3477/3477, fluxo 31/31. Diferença de FPS dentro do ruído. Fim das sete etapas do ROADMAP_3D.
+
 ## 2026-12-29 — Versão 3D: cenas com efeito (branch `feature/3d-migration`)
 - **Novo:** as doze cenas dirigidas tocam em 3D com tudo o que têm: glória e luzes no céu dos pastores, coluna de nuvem e de fogo, mar aberto, barcos na tempestade e codornizes.
 - **Corrigido:** a tempestade ficava escura e azul demais; fotos e medições de cena longa eram cortadas no meio.

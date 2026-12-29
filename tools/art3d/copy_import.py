@@ -35,5 +35,14 @@ def props2():
 
 
 props2()
+def town(folder):
+    """O casario ao fundo importa como o cenário fixo da região."""
+    a, b = (os.path.join(BASE, folder, folder + n + ".glb.import") for n in ("_static", "_town"))
+    if os.path.exists(a) and os.path.exists(b):
+        x, y = open(a, encoding="utf8").read(), open(b, encoding="utf8").read()
+        open(b, "w", encoding="utf8", newline="\n").write(y[:y.index("[params]")] + x[x.index("[params]"):])
+
+
 for name in sys.argv[1:]:
     main(name)
+    town(name)

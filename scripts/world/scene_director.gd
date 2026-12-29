@@ -15,6 +15,8 @@ const BLOCKER := "scene"
 const CAPTION_LAYER := 39
 ## Distância da base da legenda até o fim da tela.
 const CAPTION_BOTTOM := -18.0
+## Quanto a legenda sobe (px): a versão 3D usa isto quando põe faixas na tela.
+var caption_lift := 0.0
 const GLOW_LAYER := 1
 const LIGHT_RETURN := 1.2
 ## Teto de uma espera (s): nenhuma cena fica presa para sempre.
@@ -442,8 +444,8 @@ func _caption(st: Dictionary) -> float:
 	_caption_until = _clock + dur
 	# A base fica presa embaixo e a altura cresce para cima; com reset_size() a
 	# caixa subia um pouco a cada legenda e tapava a ação.
-	_caption_panel.offset_top = CAPTION_BOTTOM
-	_caption_panel.offset_bottom = CAPTION_BOTTOM
+	_caption_panel.offset_top = CAPTION_BOTTOM - caption_lift
+	_caption_panel.offset_bottom = CAPTION_BOTTOM - caption_lift
 	_caption_panel.visible = true
 	return dur
 

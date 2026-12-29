@@ -1,5 +1,26 @@
 # Histórico de implementação
 
+## 2026-12-29 — Versão 3D: casario ao fundo e lente (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 7 (B7 e B8), a última.
+
+### O que mudou
+- `bl_region.py --town` e cinco malhas `<pasta>_town.glb`; `region_scene3d.gd` as carrega. Ver "Casario ao fundo" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md).
+- `lens3d.gd`, `Graphics3D.lens`, linha "Lente de cinema nas cenas" em Gráficos e `caption_lift` no `SceneDirector` (o 2D não muda).
+
+### Verificado
+- Suíte 3477/3477 (`view3d` 638, com a legenda sempre acima da faixa nas 12 cenas), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos: as cinco regiões (Médio; celeiros e colinas no Baixo) e as cenas do mar e dos pastores no Médio.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Limites conhecidos
+- Nos campos e na noite de Belém as casas do mapa tapam boa parte do povoado; ele aparece mais nas tomadas altas.
+- O porte das povoações foi decidido por IA seguindo o papel de revisor histórico, sem fonte conferida: precisa de revisão humana.
+
+### Não verificado
+- A lente no nível Baixo em foto; movimento contínuo visto por uma pessoa; HD 4400 e UHD 630; 1080p; `check_wiki.ps1` (sem PowerShell).
+
 ## 2026-12-29 — Versão 3D: cenas com efeito (Claude, branch `feature/3d-migration`)
 
 ### Pedido

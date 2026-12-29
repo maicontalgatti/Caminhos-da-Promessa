@@ -129,6 +129,12 @@ Aldeia, 1280×720, tempo limpo, duas rodadas de cada.
 | | Médio | 317 | 319 | 2,50 | 2,52 | 4,8 |
 | 6. Cenas com efeito, aldeia (sem cena) | Baixo | 426 | 421 | 1,67 | 1,66 | 4,4 |
 | | Médio | 309 | 314 | 2,50 | 2,50 | 5,1 |
+| 7. Casario, casa no Egito | Baixo | 448 | 452 | 1,35 | 1,40 | 5,2 |
+| | Médio | 383 | 382 | 1,94 | 1,98 | 4,5 |
+| 7. Casario, campos de Belém | Baixo | 397 | 400 | 1,82 | 1,83 | 4,9 |
+| | Médio | 318 | 307 | 2,52 | 2,55 | 5,7 |
+
+Com a lente da etapa 7 a travessia do mar ficou em 367 FPS no Baixo e 281 no Médio (eram 372 e 280).
 
 Cenas inteiras da etapa 6 (720p, `bench.gd` com `cena=<id>`, relógio 6x; a versão anterior não desenhava os efeitos, então não há "antes"):
 
