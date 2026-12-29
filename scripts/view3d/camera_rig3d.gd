@@ -63,6 +63,11 @@ var _act_free := false
 ## Cena dirigida: aproximação pedida (0 = sem cena). A câmera olha para o norte, como no
 ## 2D, de uma distância que mostra mais ou menos o mesmo pedaço do mapa.
 var stage_zoom := 0.0
+## 0..1: a cena mostra algo alto (coluna, luzes no céu): a câmera baixa, recua e olha mais acima.
+var stage_up := 0.0
+var stage_lean := 0.0
+var _up := 0.0
+var _lean := 0.0
 const STAGE_DIST := 14.0
 const STAGE_PITCH := 33.0
 var _staged := 0.0
@@ -228,6 +233,8 @@ func follow(player: Vector3, vel: Vector3, partner: Vector3, pan: Vector3, delta
 		# o passo da cena já vem suavizado do 2D
 		soft = 14.0
 		_stage_dist = lerpf(STAGE_DIST / stage_zoom, _stage_dist, exp(-delta * 6.0) if _staged > 0.01 else 0.0)
+	_up = lerpf(_up, stage_up, 1.0 - exp(-delta * 1.6)) if stage_zoom > 0.0 and not _cut else stage_up
+	_lean = lerpf(_lean, stage_lean, 1.0 - exp(-delta * 1.2)) if stage_zoom > 0.0 and not _cut else stage_lean
 	_staged = move_toward(_staged, 1.0 if stage_zoom > 0.0 else 0.0, delta / 1.4)
 	if _cut:
 		_staged = 1.0 if stage_zoom > 0.0 else 0.0
@@ -279,8 +286,9 @@ func _apply(player: Vector3) -> void:
 	if _staged > 0.0:
 		var s := _staged * _staged * (3.0 - 2.0 * _staged)
 		y = lerp_angle(y, 0.0, s)
-		p = lerpf(p, deg_to_rad(STAGE_PITCH), s)
-		d = lerpf(d, _stage_dist, s)
+		f.x += _lean * s
+		p = lerpf(p, deg_to_rad(lerpf(STAGE_PITCH, 13.0, _up)), s)
+		d = lerpf(d, _stage_dist * lerpf(1.0, 1.3, _up), s)
 	_lift = lerpf(_lift, _over_walls(f, y, p, d), 1.0 if _cut else 0.10)
 	_cut = false
 	p += _lift
@@ -292,7 +300,7 @@ func _apply(player: Vector3) -> void:
 	if scene:
 		eye.y = maxf(eye.y, scene.height_at(eye.x, eye.z) + 0.45)
 	# cena: a ação fica na metade de cima do quadro, livre da legenda
-	look_at_from_position(eye, f - Vector3(0, 0.12 * d * _staged, 0), Vector3.UP)
+	look_at_from_position(eye, f + Vector3(0, lerpf(-0.12, 0.10, _up) * d * _staged, 0), Vector3.UP)
 	fov = FOV_THIRD
 	near = 0.12
 	if _fp > 0.001:

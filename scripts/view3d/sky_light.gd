@@ -141,8 +141,13 @@ func _apply(pa: String, pb: String, t: float) -> void:
 	phase_weight = Vector4.ZERO
 	phase_weight[PHASES.find(near)] = 1.0
 	_global("v3_phase", phase_weight)
-	# a tinta do 2D multiplica a cor da tela; aqui, a luz em espaço linear
-	var tint := grade.srgb_to_linear()
+	# a tinta do 2D multiplica a cor da tela, onde o desenho já é claro. Na luz, a potência
+	# exata (2,2) deixaria a cena preta: 1,3 (0,75 se já é noite, que é escura por si) guarda o tom e ainda se enxerga a cena
+	# e metade da cor dela basta: água e pano já são azuis à noite
+	var grey_tint := grade.get_luminance()
+	var soft := grade.lerp(Color(grey_tint, grey_tint, grey_tint), 0.5)
+	var tint := _pow(soft, lerpf(1.3, 0.75, night_amount))
+	var veil := _pow(soft, 0.6)
 	var c := sun.light_color.srgb_to_linear() * sun_energy * tint
 	_global("v3_sun", Vector4(c.r, c.g, c.b, 1.0))
 	_global("v3_sun_dir", Vector4(dir.x, dir.y, dir.z, 0.0))
@@ -169,8 +174,8 @@ func _apply(pa: String, pb: String, t: float) -> void:
 		var grey := Color(0.62, 0.55, 0.42) if float(_w[2]) > 7.9 else Color(0.60, 0.63, 0.66)
 		fog = fog.lerp(grey * lerpf(1.0, 0.22, night_amount), float(_w[3]) * 0.65)
 		haze = haze.lerp(fog, float(_w[3]) * 0.9)
-	fog *= grade
-	haze *= grade
+	fog *= veil
+	haze *= veil
 	var f := fog.srgb_to_linear()
 	var hz := haze.srgb_to_linear()
 	_global("v3_fog", Vector4(f.r, f.g, f.b, lerpf(a.fog_d, b.fog_d, t) * float(_w[2])))
@@ -181,8 +186,12 @@ func _apply(pa: String, pb: String, t: float) -> void:
 	sky_mat.set_shader_parameter("yaw_a", _yaw(pa))
 	sky_mat.set_shader_parameter("yaw_b", _yaw(pb))
 	sky_mat.set_shader_parameter("veil", Color(fog.r * 0.95, fog.g * 0.97, fog.b, float(_w[3])))
-	sky_mat.set_shader_parameter("grade", Vector3(grade.r, grade.g, grade.b))
+	sky_mat.set_shader_parameter("grade", Vector3(veil.r, veil.g, veil.b))
 	_share_sky()
+
+
+static func _pow(c: Color, e: float) -> Color:
+	return Color(pow(c.r, e), pow(c.g, e), pow(c.b, e))
 
 
 func _apply_interior() -> void:

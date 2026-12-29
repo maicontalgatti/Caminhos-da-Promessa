@@ -18,6 +18,8 @@ const DROP_LIFE := 0.42
 ## Feixes de luz: árvores que os têm ao mesmo tempo e quantos em cada uma.
 const SHAFT_TREES := 14
 const SHAFTS := 3
+## Codornizes por bando.
+const COVEY := 16
 
 var scene: RegionScene3D
 var life: AmbientLife
@@ -59,6 +61,10 @@ var _banks: Array[Dictionary] = []
 var _mist := 0.0
 ## Chão molhado (0..1): o passo não levanta pó.
 var _wet := 0.0
+var _halo: MultiMesh
+var _column: MultiMesh
+var _quails: MultiMesh
+var _glowing := false
 ## Feixes ligados (só do nível Médio para cima).
 var shafts := true
 var windows: Array[Vector3] = []
@@ -93,6 +99,9 @@ func setup(region: RegionScene3D, ambient: AmbientLife) -> void:
 	_shaft_mat.set_shader_parameter("indoor", 1.0 if region.interior else 0.0)
 	ray.material = _shaft_mat
 	_shaft = _multi("Shafts", ray, SHAFT_TREES * SHAFTS)
+	_halo = _cards("Halos", 10, 72)
+	_column = _cards("Pillar", 11, 64)
+	_quails = _flyers("Quails", _bird_mesh(), COVEY * 6)
 	_find_banks()
 	_print_t.resize(PRINTS)
 	_print_t.fill(-1000.0)
@@ -163,6 +172,8 @@ func _cards(label: String, mode: int, count: int) -> MultiMesh:
 	var m := ShaderMaterial.new()
 	m.shader = Materials3D.shader("puff")
 	m.set_shader_parameter("mode", mode)
+	# clarão e coluna de cena vêm depois da água, que também é transparente
+	m.render_priority = 2 if mode >= 10 else 0
 	m.set_shader_parameter("noise", Materials3D.texture("macro.png"))
 	if mode == 3:
 		m.render_priority = -1
@@ -373,6 +384,86 @@ func _steams(from: int, at: Vector3, count: int, strength: float, wind: float) -
 		_steam.set_instance_custom_data(from, Color(k, strength * sin(k * PI) * (1.0 - k * 0.5), 0.14 + k * 0.42, i * 0.31))
 		from += 1
 	return from
+
+
+## Clarões, coluna e codornizes de uma cena dirigida. Um deles, o mais forte, ilumina o chão
+## no lugar da segunda fogueira (v3_fire1, com a cor em v3_glow).
+func update_stage(glows: Array[Dictionary], pillars: Array[Dictionary], coveys: Array[SceneActor]) -> void:
+	var halos := 0
+	var cards := 0
+	var light := Vector4.ZERO
+	var tone := Vector4(1.0, 0.42, 0.12, 49.0)
+	var best := 0.0
+	for g in glows:
+		var many: bool = g.points.size() > 1
+		for i: int in g.points.size():
+			if halos >= _halo.instance_count:
+				break
+			var blink := 0.78 + 0.22 * sin(_time * (1.1 + 0.13 * (i % 7)) + i * 2.3) if many else 1.0
+			var size: float = g.radius * (2.6 if many else 1.5)
+			if size > 0.02:
+				_halo.set_instance_transform(halos, Transform3D(Basis(), g.points[i] + Vector3(0, 0.0 if many else 0.8 + g.radius * 0.12, 0)))
+				_halo.set_instance_custom_data(halos, Color(g.warm, g.strength * blink * (0.95 if many else 0.34), size, 0))
+				halos += 1
+		var power: float = g.strength * minf(g.radius, 8.0)
+		if not many and power > best:
+			best = power
+			var c := Color(1.0, 0.95, 0.82).lerp(Color(1.0, 0.42, 0.12), g.warm)
+			var reach := maxf(g.radius * 1.9, 3.0)
+			tone = Vector4(c.r, c.g, c.b, reach * reach)
+			light = Vector4(g.at.x, g.at.y + 1.0 + g.radius * 0.25, g.at.z, g.strength * lerpf(2.2, 4.2, clampf(g.radius / 7.5, 0.0, 1.0)))
+	for p in pillars:
+		var steps := 26
+		for layer in 2:
+			if (layer == 0 and not p.cloud) or (layer == 1 and p.fire <= 0.0):
+				continue
+			for i in steps:
+				if cards >= _column.instance_count:
+					break
+				# sobe devagar e volta ao pé, então a coluna está sempre em movimento
+				var k := fposmod((i + 0.5) / steps + _time * 0.022, 1.0)
+				var sway: Vector3 = Vector3(sin(i * 2.4 + _time * 0.11), 0, cos(i * 2.4 + _time * 0.09)) * p.width * (0.34 if layer == 0 else 0.20)
+				var size: float = p.width * (1.75 + 0.75 * sin(i * 1.7)) * lerpf(0.85, 1.25, k) * (1.0 if layer == 0 else 0.72)
+				var ends := smoothstep(0.0, 0.05, k) * (1.0 - smoothstep(0.82, 1.0, k))
+				_column.set_instance_transform(cards, Transform3D(Basis(), p.at + sway + Vector3(0, k * p.height + size * 0.2, 0)))
+				_column.set_instance_custom_data(cards, Color(p.fire * (0.35 if layer == 0 else 1.0), p.strength * ends * (0.55 if layer == 0 else 0.30), size, i * 0.29))
+				cards += 1
+		var power: float = p.strength * p.fire * 9.0
+		if power > best:
+			best = power
+			tone = Vector4(1.0, 0.46, 0.15, 324.0)
+			light = Vector4(p.at.x, p.at.y + 2.6, p.at.z, p.strength * p.fire * (4.6 + 0.4 * sin(_time * 7.0)))
+	_halo.visible_instance_count = halos
+	_column.visible_instance_count = cards
+	if best > 0.0:
+		_glowing = true
+		RenderingServer.global_shader_parameter_set("v3_glow", tone)
+		RenderingServer.global_shader_parameter_set("v3_fire1", light)
+	elif _glowing:
+		_glowing = false
+		RenderingServer.global_shader_parameter_set("v3_glow", tone)
+		if fires.size() < 2:
+			RenderingServer.global_shader_parameter_set("v3_fire1", Vector4.ZERO)
+	var n := 0
+	for a in coveys:
+		var fly := a._velocity.length() > 2.0
+		var yaw := atan2(a.facing.x, a.facing.y)
+		for i in COVEY:
+			if n >= _quails.instance_count:
+				break
+			var off := Vector2(fposmod(i * 1.71 + 0.4, 5.2) - 2.6, fposmod(i * 1.13, 3.6) - 1.8)
+			var x := a.position.x / PX + off.x
+			var z := a.position.y / PX + off.y
+			var up := 1.3 + 0.35 * (i % 4) + 0.12 * sin(_time * 5.0 + i) if fly else 0.0
+			var turn := yaw + (0.0 if fly else i * 2.4 + floorf(_time * 0.3 + i * 0.37) * 1.3)
+			var basis := Basis(Vector3.UP, turn)
+			if not fly and sin(_time * 3.0 + i * 2.1) > 0.6:
+				basis = basis * Basis(Vector3.RIGHT, 0.6)
+			_quails.set_instance_transform(n, Transform3D(basis.scaled(Vector3(1.25, 1.15, 1.0) * 1.1), Vector3(x, scene.height_at(x, z) + up, z)))
+			var tint := 0.8 + 0.3 * fposmod(i * 0.37, 1.0)
+			_quails.set_instance_custom_data(n, Color(0.20 * tint, 0.13 * tint, 0.075 * tint, 46.0 if fly else 0.0))
+			n += 1
+	_quails.visible_instance_count = n
 
 
 ## Feixes de sol entre as copas (`amount` vem de SkyLight3D.shaft_amount) e pela janela.

@@ -56,7 +56,10 @@ O `SceneDirector` toca a cena no mapa 2D escondido, e o 3D mostra (`View3D.begin
 - **Poses:** `sit`, `kneel`, `bow`, `hand_out` e `fear` são animações de todas as pessoas (`bl_people.py`).
 - **Câmera:** olha para o norte, como o 2D, a 14 m ÷ aproximação da cena; passo sem tempo é corte seco (`camera_cut`). A ação fica na metade de cima do quadro, livre da legenda. Sobe para olhar por cima de casa e muro, e as copas no caminho abrem (`v3_clouds.z`).
 - **Luz:** o passo `tint` vira ganho sobre sol, céu e névoa (`SkyLight3D.set_grade()`), partindo da luz do momento.
-- **Ainda sem 3D (ROADMAP, etapa 6):** clarão, coluna, ondas, paredes de água, barco e codornizes. As cenas que os usam tocam em 3D sem eles.
+- **Efeitos:** `View3D._tick_stage()` lê os `SceneFx` a cada quadro. Clarão e coluna são cartas de `puff.gdshader` (modos 10 e 11), desenhadas depois da água; o mais forte também ilumina o chão no lugar da segunda fogueira (`v3_fire1`, com cor e alcance em `v3_glow`). `water_walls` é `Seawall3D`, e `open_water.gdshader` abre o mesmo vão.
+- **Barco e codornizes:** não são `Actor3D`. O barco é malha solta (`boat_sail` e `boat_bare`, de `bl_scene.py`), com cinco vultos iguais e sem rosto (ADR-036), assentada em quatro pontos da onda de `Sea3D`. Cada bando são 16 aves num `MultiMesh`.
+- **Algo alto em cena:** coluna ou luzes no céu fazem a câmera baixar, recuar e se deslocar um pouco (`stage_up`, `stage_lean`).
+- **Tinta:** entra na luz com metade da saturação e potência 1,3 (0,75 à noite); a conta exata do 2D deixava a tempestade preta.
 - **Cajado:** malha solta (`bl_scene.py`) que acompanha a mão direita; serve às cenas, a Naama, Keren, Hadar e Gadi e ao cajado comprado na feira (um modelo só para as três peças).
 
 ## Interface no 3D

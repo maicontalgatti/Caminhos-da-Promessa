@@ -32,6 +32,8 @@ global uniform vec4 v3_sea;
 // fogueiras acesas: posição e força
 global uniform vec4 v3_fire0;
 global uniform vec4 v3_fire1;
+// cor da segunda fogueira e alcance dela ao quadrado: numa cena, ela vira o clarão
+global uniform vec4 v3_glow;
 
 const float LAYER_SIZE[28] = float[](2.6, 2.0, 1.5, 1.8, 0.5, 2.0, 2.07, 2.0, 2.0, 4.0, 0.27, 0.27, 2.5, 0.5, 0.4, 1.0, 1.7, 0.33, 0.3, 0.3, 2.4, 3.2, 2.2, 2.6, 1.0, 1.0, 1.0, 1.6);
 const vec3 FIRE = vec3(1.0, 0.42, 0.12);
@@ -69,8 +71,9 @@ vec3 fire_light(vec3 w, vec3 n) {
 	float da = dot(a, a);
 	float db = dot(b, b);
 	float la = v3_fire0.w * clamp(dot(n, a) * inversesqrt(da) * 0.6 + 0.4, 0.0, 1.0) * max(1.0 - da / 49.0, 0.0) / (0.5 + da * 0.55);
-	float lb = v3_fire1.w * clamp(dot(n, b) * inversesqrt(db) * 0.6 + 0.4, 0.0, 1.0) * max(1.0 - db / 49.0, 0.0) / (0.5 + db * 0.55);
-	return FIRE * (la + lb);
+	float r = db / v3_glow.w;
+	float lb = v3_fire1.w * clamp(dot(n, b) * inversesqrt(db) * 0.6 + 0.4, 0.0, 1.0) * max(1.0 - r, 0.0) / (0.5 + r * 27.0);
+	return FIRE * la + v3_glow.rgb * lb;
 }
 
 // Sombra das nuvens que passam: 1 = sol aberto. A mancha depende só do ponto e do tempo,

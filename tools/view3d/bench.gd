@@ -2,6 +2,7 @@ extends Node
 ## Mede o jogo 3D de verdade (partida aberta, moradores, interface) num roteiro fixo
 ## e grava os números. Sem vsync e sem limite de quadros.
 ##   godot --path . res://tools/view3d/bench.tscn -- <saida.json> <presets csv> <LxA> [segundos por ponto] [região] [tempo] [hora 0..1]
+## Com "cena=<id>[:marca]" no lugar do tempo, mede quadro a quadro a cena dirigida inteira (relógio 6x).
 ## Rode com APPDATA apontando para uma pasta descartável e nada pesado ao lado.
 const SPOTS := {"canaan_village": [
 	# x, z, giro, inclinação, distância, primeira pessoa
@@ -72,7 +73,7 @@ var player: Player
 
 
 func _ready() -> void:
-	get_tree().create_timer(110.0).timeout.connect(func(): get_tree().quit(2))
+	get_tree().create_timer(110.0, true, false, true).timeout.connect(func(): get_tree().quit(2))
 	var a := OS.get_cmdline_user_args()
 	var out := a[0]
 	var presets := a[1].split(",")
@@ -96,6 +97,9 @@ func _ready() -> void:
 	await get_tree().create_timer(1.0).timeout
 	view = View3D.current
 	player = get_tree().get_first_node_in_group("player")
+	if a.size() > 5 and a[5].begins_with("cena="):
+		await _bench_scene(game, a[5].trim_prefix("cena=").split(":"), presets, out)
+		return
 	view.force_weather = a[5] if a.size() > 5 else "clear"
 	view.force_progress = float(a[6]) if a.size() > 6 else 0.35
 	if a.size() > 5:
@@ -164,6 +168,39 @@ func _ready() -> void:
 		res.ram_mb = int(mb[0])
 		res.ram_peak_mb = int(mb[1])
 	print("%s | RAM %s MB (pico %s) | vídeo %d MB | carga %d ms" % [res.gpu, res.get("ram_mb"), res.get("ram_peak_mb"), res.presets[presets[-1]].vram_mb, load_ms])
+	var f := FileAccess.open(out, FileAccess.WRITE)
+	f.store_string(JSON.stringify(res, "\t"))
+	f.close()
+	get_tree().quit()
+
+
+func _bench_scene(game: Node, what: PackedStringArray, presets: PackedStringArray, out: String) -> void:
+	var vp := get_viewport()
+	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
+	if what.size() > 1:
+		GameState.set_flag(what[1], true)
+	var res := {}
+	for p in presets:
+		Graphics3D.set_preset(p)
+		view.apply_quality()
+		await get_tree().create_timer(1.0).timeout
+		Engine.time_scale = 6.0
+		var data: Dictionary = game.scene_director.database.get_scene(what[0])
+		game.scene_director.play_data(data.merged({"repeatable": true}, true), view.map)
+		var times := PackedFloat32Array()
+		var gpu := 0.0
+		var last := Time.get_ticks_usec()
+		while game.scene_director.is_playing():
+			await get_tree().process_frame
+			var now := Time.get_ticks_usec()
+			times.append((now - last) / 1000.0)
+			last = now
+			gpu += PerfOverlay.sample(vp).gpu
+		Engine.time_scale = 1.0
+		times.sort()
+		var ms := _mean(times)
+		res[p] = {"fps": 1000.0 / ms, "p99_ms": times[int(times.size() * 0.99)], "gpu_ms": gpu / times.size()}
+		print("cena %s %s: %.1f FPS (%.2f ms; pior 1%% %.2f) GPU %.2f, %d quadros" % [what[0], p, 1000.0 / ms, ms, res[p].p99_ms, res[p].gpu_ms, times.size()])
 	var f := FileAccess.open(out, FileAccess.WRITE)
 	f.store_string(JSON.stringify(res, "\t"))
 	f.close()

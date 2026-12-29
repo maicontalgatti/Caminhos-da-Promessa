@@ -101,6 +101,9 @@ var _bodies: Array[Node] = []
 var stage: Stage3D
 var _grade := Color.WHITE
 var sea := Sea3D.new()
+## SceneActor de barco -> malha; e o corredor aberto no mar, quando a cena o pede.
+var _boats := {}
+var _walls: Seawall3D
 var _wired := {}
 var _said: Label
 var _extras: Array[Extra] = []
@@ -260,6 +263,7 @@ func end_scene() -> void:
 	if is_instance_valid(stage.director) and stage.director.camera_cut.is_connected(rig.cut):
 		stage.director.camera_cut.disconnect(rig.cut)
 	stage = null
+	_tick_stage()
 	rig.stage_zoom = 0.0
 	overlay.visible = true
 	_sync_left = 0.0
@@ -656,8 +660,68 @@ func _process(delta: float) -> void:
 	if stage:
 		fx.scene_dust.assign(stage.dust())
 	fx.update(delta, _weather(), sky.night_amount, sky.wind_strength(), actors, sky.casts(), _progress(), sky.wetness(), traveler.position if rig.stage_zoom <= 0.0 or not pan.is_finite() else pan)
+	_tick_stage()
 	fx.update_shafts(delta, sky.shaft_amount(), SkyLight3D.sun_dir(SkyLight3D.PHASES[sky.phase_weight.max_axis_index()]), rig.global_position, _progress())
 	_update_overlay(delta)
+
+
+## O que só existe nas cenas: clarões, coluna, codornizes, barcos e o mar aberto.
+func _tick_stage() -> void:
+	var glows: Array[Dictionary] = []
+	var pillars: Array[Dictionary] = []
+	var coveys: Array[SceneActor] = []
+	var afloat: Array[SceneActor] = []
+	if stage:
+		glows = stage.glows(scene)
+		pillars = stage.pillars(scene)
+		coveys = stage.of_kind("quail")
+		afloat = stage.of_kind("boat")
+	fx.update_stage(glows, pillars, coveys)
+	rig.stage_lean = stage.lean(rig._focus, pillars) if stage else 0.0
+	rig.stage_up = stage.tall(rig._focus, glows, pillars) if stage else 0.0
+	for k: Variant in _boats.keys():
+		if not is_instance_valid(k) or not k in afloat:
+			(_boats[k] as Node).queue_free()
+			_boats.erase(k)
+	for a in afloat:
+		if not _boats.has(a):
+			var m := MeshInstance3D.new()
+			m.name = "Boat"
+			m.mesh = _prop_meshes["boat_bare" if a.sprite_id.contains("bare") else "boat_sail"]
+			m.scale = Vector3.ONE * 0.82
+			add_child(m)
+			_boats[a] = m
+		var boat: MeshInstance3D = _boats[a]
+		var x := a.position.x / PX
+		var z := a.position.y / PX
+		# no raso a onda morre, como no shader da água
+		var k := smoothstep(0.25, 1.4, scene.water_level - scene.height_at(x, z))
+		# o casco assenta no plano de quatro pontos da onda e sobe com a crista que sobrar,
+		# senão a água apareceria por dentro dele
+		var f := Vector2(a.facing.x, a.facing.y).normalized()
+		var r := Vector2(-f.y, f.x)
+		var here := Vector2(x, z)
+		var bow := sea.height(here.x + f.x * 1.8, here.y + f.y * 1.8) * k
+		var stern := sea.height(here.x - f.x * 1.8, here.y - f.y * 1.8) * k
+		var port := sea.height(here.x + r.x * 0.65, here.y + r.y * 0.65) * k
+		var starboard := sea.height(here.x - r.x * 0.65, here.y - r.y * 0.65) * k
+		var level := (bow + stern + port + starboard) * 0.25
+		var crest := maxf(sea.height(x, z) * k, maxf((bow + stern) * 0.5, (port + starboard) * 0.5)) - level
+		var s := f * (bow - stern) / 3.6 + r * (port - starboard) / 1.3
+		var up := Vector3(-s.x, 1.0, -s.y).normalized()
+		var ahead := Vector3(f.x, 0, f.y)
+		var right := up.cross(ahead).normalized()
+		boat.global_transform = Transform3D(Basis(right, up, right.cross(up)).scaled(Vector3.ONE * 0.82), Vector3(x, scene.water_level + level + crest + sea.amount * 0.22 * k, z))
+	var open := stage.walls() if stage else null
+	if open and _walls == null and is_finite(scene.water_level):
+		_walls = Seawall3D.new()
+		add_child(_walls)
+		_walls.setup(open, scene)
+	elif open == null and _walls:
+		_walls.close()
+		_walls = null
+	elif _walls:
+		_walls.tick()
 
 
 func _tick_actors(delta: float, partner: Actor3D) -> void:

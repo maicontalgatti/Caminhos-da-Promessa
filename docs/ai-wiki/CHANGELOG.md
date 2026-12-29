@@ -3,6 +3,11 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-29 — Versão 3D: cenas com efeito (branch `feature/3d-migration`)
+- **Novo:** as doze cenas dirigidas tocam em 3D com tudo o que têm: glória e luzes no céu dos pastores, coluna de nuvem e de fogo, mar aberto, barcos na tempestade e codornizes.
+- **Corrigido:** a tempestade ficava escura e azul demais; fotos e medições de cena longa eram cortadas no meio.
+- Suíte 3405/3405, fluxo 31/31. De 280 a 398 FPS nas três cenas medidas.
+
 ## 2026-12-29 — Versão 3D: ondas e reflexo (branch `feature/3d-migration`)
 - **Novo:** a superfície do lago, do mar e do canal se move, mais com vento; toda água reflete o céu da hora.
 - Suíte 3357/3357, fluxo 31/31. Sem custo de FPS perceptível.

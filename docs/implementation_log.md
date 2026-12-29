@@ -1,5 +1,28 @@
 # Histórico de implementação
 
+## 2026-12-29 — Versão 3D: cenas com efeito (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 6 (A5).
+
+### O que mudou
+- `View3D._tick_stage()`, `Effects3D.update_stage()`, `Seawall3D`, `seawall.gdshader`, `v3_glow` e malhas de barco em `bl_scene.py`. Ver "Cenas dirigidas" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md).
+- `data/scenes/shepherds_announcement.json`: só o parâmetro visual `height` nas luzes do céu, que o 2D ignora. Textos, legendas e ordem não mudaram.
+- O anjo continua sendo só luz, e os cinco vultos do barco são iguais: ninguém é identificado.
+- `play_shot.gd` e `bench.gd`: o prazo passou a contar tempo de verdade; antes, com relógio acelerado, cortava a cena. `bench.gd` mede cena inteira.
+
+### Verificado
+- Suíte 3405/3405 (`view3d` 566, com cada efeito, barco e bando, e a limpeza ao fim ou ao pular), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos: as seis cenas no Médio; travessia, tempestade na margem e pastores também no Baixo.
+- FPS em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Limites conhecidos
+- Na crista mais alta da tempestade a água ainda passa por uma ponta do barco por instantes.
+- Os barcos parados do cenário não balançam.
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; HD 4400 e UHD 630; 1080p; `check_wiki.ps1` (sem PowerShell).
+
 ## 2026-12-29 — Versão 3D: ondas e reflexo (Claude, branch `feature/3d-migration`)
 
 ### Pedido

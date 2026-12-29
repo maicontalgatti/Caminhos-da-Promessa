@@ -24,7 +24,7 @@ Fazer uma por vez, na ordem, com commit no fim de cada uma. As etapas 1, 3, 4 e 
 | 3 | Partículas novas e vapor | B2, B3 | [x] 2026-12-29 |
 | 4 | Raios de luz | B4 | [x] 2026-12-29 |
 | 5 | Ondas e reflexo do céu na água | B5, B6 | [x] 2026-12-29 |
-| 6 | Cenas com efeito: pastores, deserto, Galileia e mar | A5 | [ ] |
+| 6 | Cenas com efeito: pastores, deserto, Galileia e mar | A5 | [x] 2026-12-29 |
 | 7 | Cidade ao fundo e lente das cenas | B7, B8 | [ ] |
 
 ## Parte A: cenas dirigidas em 3D
@@ -73,10 +73,10 @@ Cada `SceneFx` (`scripts/world/scene_fx.gd`) tem `effect`, `params`, `position`,
 | Efeito 2D | No 3D |
 |---|---|
 | `wind`, `dust`, `rain` | **Feito na etapa 2** (`Stage3D.weather()` e `dust()`). Os volumes de `scripts/view3d/effects3d.gd`. **Armadilha:** `View3D._weather()` devolve tempo limpo quando `lighting_locked` está ligado, e o passo `tint` o liga; a cena precisa mandar direto nos efeitos |
-| `light_glow` | Clarão em carta aditiva e um dos dois espaços de `v3_fire0` e `v3_fire1` para iluminar o chão. Alcance de uns 7 m; os espaços são só dois |
-| `pillar` | Coluna de cartas com `scripts/view3d/shaders/puff.gdshader`, nas formas `cloud`, `fire` e `cloud_fire` |
-| `waves` | A mesma força da etapa B5, lida de `SceneFx.sea`, para o mar e os barcos |
-| `water_walls` | Duas paredes de água e o fundo do mar entre elas, abrindo com `strength` de 0 a 1 |
+| `light_glow` | **Feito na etapa 6.** Clarão em carta aditiva e um dos dois espaços de `v3_fire0` e `v3_fire1` para iluminar o chão. Alcance de uns 7 m; os espaços são só dois |
+| `pillar` | **Feito na etapa 6.** Coluna de cartas com `scripts/view3d/shaders/puff.gdshader`, nas formas `cloud`, `fire` e `cloud_fire` |
+| `waves` | **Feito nas etapas 5 e 6.** A mesma força da etapa B5, lida de `SceneFx.sea`, para o mar e os barcos |
+| `water_walls` | **Feito na etapa 6** (`Seawall3D`). Duas paredes de água e o fundo do mar entre elas, abrindo com `strength` de 0 a 1 |
 | passo `tint` | **Feito na etapa 2:** ganho de luz no `SkyLight3D` (`set_grade`), relativo à cor do começo da cena |
 
 ### As 12 cenas
@@ -145,7 +145,7 @@ Padrão da casa em `scripts/view3d/effects3d.gd`: um `MultiMesh` por tipo, uma c
 ### B3. Vapor
 - [x] Panela no fogo (`P.firepit` tem a panela a uns 0,55 m do chão), forno e bruma baixa no vale de manhã. A neblina por altura já existe em `aerial()`; aqui são cartas largas e quase transparentes.
 - [x] Sumir ao chegar perto da câmera, para não encher a tela. Não ler a profundidade da cena: exige uma cópia do quadro, cara na GPU integrada.
-- [ ] (Etapa 6) A coluna de nuvem do Êxodo (A5) usa a mesma técnica.
+- [x] (Etapa 6) A coluna de nuvem do Êxodo (A5) usa a mesma técnica.
 
 ### B4. Raios de luz
 - [x] Feixes de cartas translúcidas entre as copas, na direção de `v3_sun_dir`, só de manhã e à tarde e com sol. Força conforme o ângulo entre a câmera e o sol.
@@ -157,7 +157,7 @@ Padrão da casa em `scripts/view3d/effects3d.gd`: um `MultiMesh` por tipo, uma c
 - [x] Somar de quatro a seis ondas nos vértices, com direções e tamanhos tirados de um espectro simples (as longas mais altas e mais lentas).
 - [x] Amortecer onde a água é rasa (`COLOR.r` guarda a profundidade) para não atravessar a margem. Canal e ribeiro quase não se movem (`COLOR.g` diz se a água é larga).
 - [x] Força pelo vento e por `SceneFx.sea`. A malha vem de `water_object()` em `tools/art3d/bl_region.py` e pode precisar de mais divisões.
-- [ ] (Etapa 6; a conta já existe em `Sea3D`) Barcos acompanham a onda: a mesma conta em GDScript para a malha solta de A4.
+- [x] (Etapa 6) Barcos das cenas acompanham a onda: a mesma conta em GDScript para a malha solta de A4.
 
 ### B6. Reflexos na água
 - [x] Refletir a foto do céu da fase no lugar da cor única. Levar `pano()` de `sky.gdshader` para `common.gdshaderinc` e passar `sky_a`, `sky_b`, `blend`, `yaw_a` e `yaw_b` ao material da água em `SkyLight3D._apply()`. Vale para `open_water` e `water` (cocho e nascente).

@@ -29,6 +29,12 @@ const vec4 WAVES[5] = vec4[](
 	vec4(0.940, 0.342, 0.571, 0.400), vec4(0.966, -0.259, 0.861, 0.245), vec4(0.574, 0.819, 1.232, 0.165),
 	vec4(0.174, 0.985, 1.611, 0.110), vec4(0.643, -0.766, 2.027, 0.080));
 
+// Mar aberto em corredor (cena do Êxodo): começo e fim (xz), meia largura e altura das paredes.
+uniform vec2 part_a = vec2(0.0);
+uniform vec2 part_b = vec2(0.0);
+uniform float part_half = 0.0;
+uniform float part_lift = 0.0;
+
 varying vec3 world_pos;
 varying vec2 swell;
 varying float crest;
@@ -56,6 +62,17 @@ void vertex() {
 		world_pos.y += crest * lift;
 		swell *= lift;
 	}
+	if (part_half > 0.01) {
+		// a água se amontoa dos dois lados do corredor
+		vec2 dir = normalize(part_b - part_a);
+		vec2 to = world_pos.xz - part_a;
+		float side = abs(dot(to, vec2(-dir.y, dir.x))) - part_half;
+		float heap = smoothstep(0.1, 2.9, depth);
+		float k = smoothstep(8.0, 0.0, side);
+		VERTEX.y += part_lift * k * k * heap;
+		world_pos.y += part_lift * k * k * heap;
+		// a mesma conta de Seawall3D, para a crista encostar na parede
+	}
 	cloud_v = cloud_sun(world_pos);
 	fog_v = aerial(world_pos, CAMERA_POSITION_WORLD);
 }
@@ -71,6 +88,13 @@ vec2 ripple(vec2 p, float t, float amp) {
 }
 
 void fragment() {
+	if (part_half > 0.01) {
+		vec2 dir = normalize(part_b - part_a);
+		vec2 to = world_pos.xz - part_a;
+		if (abs(dot(to, vec2(-dir.y, dir.x))) < part_half) {
+			discard;
+		}
+	}
 	vec3 to_cam = CAMERA_POSITION_WORLD - world_pos;
 	float dist = length(to_cam);
 	vec3 view = to_cam / dist;

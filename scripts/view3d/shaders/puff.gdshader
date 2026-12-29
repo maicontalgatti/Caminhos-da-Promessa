@@ -1,7 +1,8 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 // Fumaça (mode 0), chama (1), vaga-lume (2), pegada (3), pó do chão (4), fagulha (5),
-// anel (6) e respingo (7) de chuva, vapor (8) e bruma do vale (9), todos em cartas.
+// anel (6) e respingo (7) de chuva, vapor (8), bruma do vale (9),
+// clarão (10; fase = 0 branco a 1 fogo) e coluna de nuvem (11; fase = brasa por dentro), todos em cartas.
 // INSTANCE_CUSTOM = (fase, força, tamanho, semente).
 #include "common.gdshaderinc"
 
@@ -80,6 +81,17 @@ void fragment() {
 		float a = smoothstep(0.5, 0.0, abs(q.x)) * smoothstep(1.0, 0.55, UV.y) * smoothstep(0.05, 0.60, UV.y);
 		ALBEDO = tone(mix(v3_fog.rgb, v3_haze.rgb, 0.45) * 1.15);
 		ALPHA = a * smoothstep(0.20, 0.75, n3) * inst.y;
+	} else if (mode == 10) {
+		float d = clamp(1.0 - length(q) * 2.0, 0.0, 1.0);
+		vec3 c = mix(vec3(1.0, 0.95, 0.82), vec3(1.0, 0.52, 0.16), inst.x);
+		ALBEDO = tone(c * (0.7 + 1.6 * d * d));
+		ALPHA = d * d * (3.0 - 2.0 * d) * inst.y;
+	} else if (mode == 11) {
+		float a = smoothstep(0.5, 0.14, length(q) + (n - 0.5) * 0.75) * smoothstep(0.5, 0.36, length(q));
+		vec3 c = vec3(0.86, 0.85, 0.82) * (hemi_ambient(vec3(q.x, -q.y, 0.3)) * 1.1 + v3_sun.rgb * 0.35 + 0.02);
+		c = mix(c, c * 0.35, inst.x) + vec3(1.0, 0.33, 0.055) * inst.x * (0.12 + 0.75 * smoothstep(0.45, 0.0, length(q))) * (0.3 + 1.5 * n * n);
+		ALBEDO = tone(c);
+		ALPHA = a * inst.y;
 	} else if (mode == 2) {
 		float d = length(q) * 2.0;
 		ALBEDO = tone(vec3(0.86, 1.0, 0.42) * 1.6);

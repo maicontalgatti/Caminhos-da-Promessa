@@ -486,17 +486,40 @@ func _scenes(view: View3D, game: Node, region: String) -> int:
 							if a and not a.animal and not a._anim.has_animation(String(node.get("pose"))) and String(node.get("pose")) != "stand":
 								poses[String(node.get("pose"))] = true
 						flat = flat or view.map.visible or not view.visible
+						if String(st.get("type", "")) in ["effect", "actor"]:
+							view._tick_stage()
+							_scene_extras(view, id, st)
 				await wait(3)
 			d.skip()
 			await wait(3)
 			check(not flat and not view.map.visible and view.visible and view.stage == null, "%s%s: a tela fica em 3D do começo ao fim" % [id, "" if full else " (pulada)"])
 			var bare: Array = d.database.get_scene(id).steps.filter(func(st): return st.get("type") == "actor" and not String(st.get("kind", "person")) in Stage3D.CAST and String(st.get("sprite", "")) in ["", "silhouette"]).map(func(st): return String(st.get("kind", "person")))
-			# barco e codorniz chegam com as cenas de efeito (ROADMAP_3D, A5)
+			# barco e codorniz não são Actor3D: têm malha e bando próprios (View3D._tick_stage)
 			check(bare.all(func(k): return k in ["boat", "quail"]), "%s: todo tipo de figurante tem corpo 3D %s" % [id, bare])
 			check(not seen.values().has(false) and poses.is_empty(), "%s: todos têm corpo e todas as poses existem %s %s" % [id, seen.keys().filter(func(k): return not seen[k]), poses.keys()])
 			check(view.map.lighting_locked == base and view.rig.stage_zoom == 0.0 and view.overlay.visible, "%s: luz, câmera e avisos são devolvidos" % id)
+			check(view._boats.is_empty() and view._walls == null and view.rig.stage_up == 0.0 and Materials3D.water().get_shader_parameter("part_half") in [null, 0.0], "%s: barcos, mar aberto e câmera alta saem com a cena" % id)
 			check(not view.actors.any(func(a): return a.source is SceneActor or a.source is Stage3D.Member), "%s: os figurantes saem com a cena" % id)
 	return n
+
+
+## Cada efeito ou figurante especial de uma cena tem o seu equivalente em 3D.
+func _scene_extras(view: View3D, id: String, st: Dictionary) -> void:
+	if st.get("on", true) == false:
+		return
+	match String(st.get("effect", "")):
+		"light_glow":
+			check(view.stage._live("light_glow").size() > 0, "%s: o clarão existe em 3D" % id)
+			for g in view.stage.glows(view.scene):
+				check(g.at.is_finite() and g.points.size() > 0, "%s: o clarão tem lugar" % id)
+		"pillar":
+			check(view.stage.pillars(view.scene).size() > 0, "%s: a coluna existe em 3D" % id)
+		"water_walls":
+			check(view._walls != null and view._walls.mesh.get_surface_count() == 1, "%s: o mar abre em 3D" % id)
+	if String(st.get("sprite", "")).contains("boat"):
+		check(view._boats.size() == view.stage.of_kind("boat").size() and not view._boats.is_empty(), "%s: todo barco tem malha" % id)
+	if String(st.get("sprite", "")).contains("quail"):
+		check(view.fx._quails.visible_instance_count == mini(view.stage.of_kind("quail").size() * Effects3D.COVEY, view.fx._quails.instance_count), "%s: todo bando tem aves" % id)
 
 
 func _hands(view: View3D) -> void:

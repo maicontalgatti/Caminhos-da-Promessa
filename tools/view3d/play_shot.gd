@@ -16,7 +16,8 @@ const SHOTS := ["inicio", "andando", "correndo", "conversa", "poco", "noite", "f
 
 func _ready() -> void:
 	# erro no meio do caminho não pode deixar a janela aberta
-	get_tree().create_timer(75.0).timeout.connect(func(): get_tree().quit(2))
+	# (relógio de verdade: cena acelerada não pode encurtar o prazo)
+	get_tree().create_timer(75.0, true, false, true).timeout.connect(func(): get_tree().quit(2))
 	var a := OS.get_cmdline_user_args()
 	out = a[0] if a.size() > 0 else out
 	var wanted: Array = Array(a[1].split(",")) if a.size() > 1 and a[1] != "" else SHOTS
