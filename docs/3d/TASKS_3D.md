@@ -1,6 +1,7 @@
 # Tarefas da versão 3D
 
-Também faz o papel de passagem de bastão desta frente. Atualizado em 2026-12-28.
+Também faz o papel de passagem de bastão desta frente. Atualizado em 2026-12-29.
+**Sessão nova? Use o prompt de [CONTINUAR_3D](CONTINUAR_3D.md).**
 
 ## Continuar em outro computador
 A frente 3D foi salva no Git em 2026-12-28 para seguir em outra máquina, e a continuação já foi feita no Linux (Debian 13).
@@ -24,14 +25,14 @@ da última sincronização, que é local: `git update-ref refs/sync2d/last f659e
 Em 2026-12-28 não havia nada novo no 2D para trazer.
 
 ### Próximo passo
-Os 15 mapas estão em 3D. O que mais adianta agora é **alguém jogar as dez experiências no 3D**: até aqui as regiões novas só foram vistas em fotos e testes.
-Depois disso, as cenas dirigidas em 3D (a travessia do mar, a noite dos pastores), que ainda voltam para o 2D.
+Os 15 mapas estão em 3D. O criador pediu em 2026-12-29 que nada mais volte para o 2D no modo 3D e uma lista de efeitos visuais: a ordem, os arquivos e o critério
+de pronto estão no **[ROADMAP_3D](ROADMAP_3D.md)**. Ninguém jogou ainda as regiões novas no 3D (só fotos e testes); isso segue pendente.
 
 ## Estado
 - Os 15 mapas jogáveis em 3D, terceira e primeira pessoa, com a v0.7 do 2D sincronizada. Gestos das mãos nas interações.
 - O criador começou a jogar no 3D em 2026-12-28; os cinco primeiros apontamentos dele estão resolvidos (abaixo).
 - Testes desta data: ver a última entrada de [implementation_log](../implementation_log.md).
-- Na branch `feature/3d-migration`, com gestos e mapas novos enviados. Sem pull request; nada na `main`.
+- Na branch `feature/3d-migration`: tudo enviado, inclusive gestos e mapas novos. [PR #8](https://github.com/maicontalgatti/Caminhos-da-Promessa/pull/8) para a `main`.
 - Falta exportar o executável de teste: o último só tem a aldeia.
 
 ## Feito
@@ -54,7 +55,7 @@ Depois disso, as cenas dirigidas em 3D (a travessia do mar, a noite dos pastores
 - [ ] **Testar numa máquina com Intel HD 4400 (ou parecida) e numa com UHD 630.** Sem isso não dá para prometer compatibilidade.
 - [ ] **Jogar no 3D do começo ao fim** da missão dos poços e a viagem até Dotã. O criador jogou só trechos até agora.
 - [ ] **Jogar as regiões novas no 3D**. Os testes garantem que nada fica trancado e que há caminho até cada parada dos moradores, não como isso fica na tela.
-- [ ] Cenas dirigidas em 3D.
+- [ ] Cenas dirigidas em 3D e efeitos visuais: [ROADMAP_3D](ROADMAP_3D.md).
 
 ### Prioridade média
 - [ ] Bosque em 1080p no Baixo ainda fica em 43 FPS na UHD: juntar árvores próximas ou trocar antes pela foto.
