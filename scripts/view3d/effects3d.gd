@@ -15,11 +15,14 @@ var density := 1.0
 var flying := 0
 ## Fogueiras acesas: {at: Vector3}
 var fires: Array[Dictionary] = []
+## Poeira baixa que uma cena dirigida pede (Stage3D.dust).
+var scene_dust: Array[Dictionary] = []
 var _rain: MultiMeshInstance3D
 var _dust: MultiMeshInstance3D
 var _leaves: MultiMeshInstance3D
 var _smoke: MultiMesh
 var _flame: MultiMesh
+var _soil: MultiMesh
 var _glow: MultiMesh
 var _birds: MultiMesh
 var _flies: MultiMesh
@@ -43,6 +46,7 @@ func setup(region: RegionScene3D, ambient: AmbientLife) -> void:
 	_dust = _volume("Dust", 260, Vector3(7.5, -0.15, 3.2), Vector3(22, 6, 22), Vector2(0.010, 0.55), Color(0.86, 0.72, 0.48, 0.22))
 	_leaves = _volume("Leaves", 36, Vector3(3.6, -0.55, 1.9), Vector3(20, 6, 20), Vector2(0.05, 0.085), Color.WHITE, true)
 	_smoke = _cards("Smoke", 0, 48)
+	_soil = _cards("Soil", 4, 64)
 	_flame = _cards("Flame", 1, 12)
 	_glow = _cards("Fireflies", 2, 24)
 	_prints = _cards("Prints", 3, PRINTS)
@@ -218,6 +222,7 @@ func update(delta: float, weather: String, night: float, wind: float, actors: Ar
 		if n.visible:
 			((n.multimesh.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter("level", lv * lerpf(0.45, 1.0, density))
 	_update_fires(night, wind, weather)
+	_update_soil(wind)
 	_update_life(weather)
 	_update_prints()
 	_update_blobs(actors, shadows_on)
@@ -250,6 +255,24 @@ func _update_fires(night: float, wind: float, weather: String) -> void:
 			smoke = _puffs(smoke, o + Vector3(0, 1.0, 0), 6, 0.12, wind)
 	_smoke.visible_instance_count = smoke
 	_flame.visible_instance_count = flames
+
+
+## Pó que sobe do chão, abre e some.
+func _update_soil(wind: float) -> void:
+	var n := 0
+	for d in scene_dust:
+		for i: int in d.count:
+			if n >= _soil.instance_count:
+				break
+			var k := fposmod(_time * 0.24 + float(i) * 0.618, 1.0)
+			var a := float(i) * 2.399
+			var r: float = d.radius * sqrt((i + 0.5) / float(d.count))
+			var at := Vector3(d.at.x + cos(a) * r + k * (0.5 + wind * 2.0), 0.0, d.at.y + sin(a) * r * 0.6 + k * 0.3)
+			at.y = scene.height_at(at.x, at.z) + 0.25 + k * 0.9
+			_soil.set_instance_transform(n, Transform3D(Basis(), at))
+			_soil.set_instance_custom_data(n, Color(k, 0.34 * sin(k * PI), 0.8 + k * 1.6, i * 0.23))
+			n += 1
+	_soil.visible_instance_count = n
 
 
 func _puffs(from: int, at: Vector3, count: int, strength: float, wind: float) -> int:
@@ -338,6 +361,8 @@ func _update_blobs(actors: Array[Actor3D], shadows_on: bool) -> void:
 		var s := Vector3(0.62, 1.0, 1.25) if a.animal else Vector3(0.72, 1.0, 0.72)
 		if a.model == "donkey" or a.model == "cattle":
 			s = Vector3(0.95, 1.0, 2.0)
+		elif a.model == "camel":
+			s = Vector3(1.25, 1.0, 2.5)
 		elif a.model == "dog":
 			s = Vector3(0.40, 1.0, 0.85)
 		elif a.model == "cat" or a.model == "goose":

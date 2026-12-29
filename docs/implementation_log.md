@@ -1,5 +1,29 @@
 # Histórico de implementação
 
+## 2026-12-29 — Versão 3D: cenas dirigidas em 3D (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 2 (A1 a A4): no modo 3D nada volta para o mapa 2D.
+
+### O que mudou
+- `View3D.suspend()` saiu; entraram `begin_scene()` e `end_scene()`. `scripts/view3d/stage3d.gd` lê o que o `SceneDirector` cria; não há segundo tocador de cenas. No 2D só foi acrescentado o sinal `camera_cut`.
+- Câmera, corpos, poses, cor da luz e efeitos simples: ver "Cenas dirigidas" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md).
+- Geradores: cinco poses em `bl_people.py` (as 15 pessoas refeitas), camelo em `bl_animals.py`, cajado em `bl_scene.py`.
+- `play_shot`: `cena=`, `ui=`, `olhar1a`, `depois` e `cajado=`.
+
+### Verificado
+- Suíte 3327/3327 (`view3d` 488), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos das seis cenas no Baixo e no Médio. Legendas nos três tamanhos de interface; cena começada em primeira pessoa, que volta a ela no fim; cajado do viajante e de Naama.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Limites conhecidos
+- Barco e codornizes não aparecem no 3D até a etapa 6; o teste os trata como exceção declarada.
+- Em Dotã, as copas abertas deixam no chão a sombra da mata e os tocos.
+- `bethlehem_hills` avisa vazamento de recursos ao fechar o jogo, com ou sem cena; não investigado.
+
+### Não verificado
+- Uma pessoa assistindo às cenas; as seis cenas da etapa 6 em foto; HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell); `tools/sync_2d.py` (esta máquina não tem a pasta do 2D).
+
 ## 2026-12-29 — Versão 3D: nuvens em movimento (Claude, branch `feature/3d-migration`)
 
 ### Pedido

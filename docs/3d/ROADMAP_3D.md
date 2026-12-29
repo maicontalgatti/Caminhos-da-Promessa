@@ -20,7 +20,7 @@ Fazer uma por vez, na ordem, com commit no fim de cada uma. As etapas 1, 3, 4 e 
 | # | Etapa | Detalhe | Situação |
 |---|---|---|---|
 | 1 | Nuvens em movimento com sombra no chão | B1 | [x] 2026-12-29 |
-| 2 | Cenas dirigidas em 3D: base e as cenas simples | A1 a A4 | [ ] |
+| 2 | Cenas dirigidas em 3D: base e as cenas simples | A1 a A4 | [x] 2026-12-29 |
 | 3 | Partículas novas e vapor | B2, B3 | [ ] |
 | 4 | Raios de luz | B4 | [ ] |
 | 5 | Ondas e reflexo do céu na água | B5, B6 | [ ] |
@@ -28,8 +28,8 @@ Fazer uma por vez, na ordem, com commit no fim de cada uma. As etapas 1, 3, 4 e 
 | 7 | Cidade ao fundo e lente das cenas | B7, B8 | [ ] |
 
 ## Parte A: cenas dirigidas em 3D
-### Como é hoje
-- `scripts/core/game.gd` liga `scene_started` a `view3d.suspend(true)` e, em `_on_scene_finished`, chama `suspend(false)`. `View3D.suspend()` devolve a tela ao mapa 2D.
+### Como era até a etapa 2
+- `scripts/core/game.gd` ligava `scene_started` a `view3d.suspend(true)` e, em `_on_scene_finished`, chamava `suspend(false)`. `View3D.suspend()` devolvia a tela ao mapa 2D. Hoje são `begin_scene()` e `end_scene()`, e quem lê a cena é `scripts/view3d/stage3d.gd`.
 - `SceneDirector` (`scripts/world/scene_director.gd`) toca os passos de `data/scenes/`: `camera`, `actor`, `move`, `pose`, `remove`, `tint`, `effect`, `caption`, `sfx`, `wait` e `player_to`.
 - Ele cria no mapa 2D: `SceneActor` dentro de `World`, `SceneFx` em dois lugares e uma `Camera2D` chamada `SceneCamera`.
 
@@ -38,45 +38,46 @@ Decisão 3D-01: o 2D manda, o 3D só mostra. `SceneDirector` continua dono dos p
 O 3D espelha os nós que ele cria, como já faz com moradores, rebanhos e multidão. **Não** criar um segundo tocador de cenas.
 
 ### A1. Modo cena no lugar da suspensão
-- [ ] Em `View3D`, trocar `suspend()` por um modo que mantém o 3D desenhado. Sem `_take_over(false)`, o mapa 2D segue escondido e a escala da interface não muda.
-- [ ] **Armadilha:** `SceneDirector` põe a luz e a coluna de fogo num `CanvasLayer` (`SceneGlow`). `CanvasLayer` não herda o `visible = false` do mapa e apareceria por cima do 3D. Esconder à parte.
-- [ ] **Armadilha:** a `SceneUI` das legendas foi feita para a tela de 480×270, e no 3D a interface usa outra base (`Graphics3D.ui_base()`). Conferir tamanho e posição nos três tamanhos de interface.
-- [ ] Primeira pessoa: durante a cena a câmera sai do corpo e volta ao modo escolhido no fim. `CameraRig3D.follow()` já faz isso quando recebe `pan`.
-- [ ] Atualizar o trecho "cena dirigida" de `tests/view3d_tests.gd`, que hoje exige o mapa 2D na tela.
+- [x] Em `View3D`, trocar `suspend()` por um modo que mantém o 3D desenhado. Sem `_take_over(false)`, o mapa 2D segue escondido e a escala da interface não muda.
+- [x] **Armadilha:** `SceneDirector` põe a luz e a coluna de fogo num `CanvasLayer` (`SceneGlow`). `CanvasLayer` não herda o `visible = false` do mapa e apareceria por cima do 3D. Esconder à parte.
+- [x] **Armadilha:** a `SceneUI` das legendas foi feita para a tela de 480×270, e no 3D a interface usa outra base (`Graphics3D.ui_base()`). Conferir tamanho e posição nos três tamanhos de interface.
+- [x] Primeira pessoa: durante a cena a câmera sai do corpo e volta ao modo escolhido no fim. `CameraRig3D.follow()` já faz isso quando recebe `pan`.
+- [x] Atualizar o trecho "cena dirigida" de `tests/view3d_tests.gd`, que hoje exige o mapa 2D na tela.
 
 ### A2. Câmera
-- [ ] `View3D._pan_point()` já devolve a posição de qualquer `Camera2D` do mapa que não seja a do jogador, então a `SceneCamera` deve funcionar para a posição.
-- [ ] Traduzir o zoom. A cena usa `zoom` relativo ao da câmera do jogador: menor que 1 afasta, maior aproxima. Virar distância (`_dist`) e inclinação da câmera.
-- [ ] Passo com `time` 0 é corte seco: usar o equivalente de `snap_to()`, sem deslizar. Com `time` maior que 0 o 2D já suaviza; o amortecimento do `follow()` (`soft` 1.6) somaria atraso.
-- [ ] Conferir se casa, morro ou muro tapa a ação em cada cena; o ângulo de cima do 2D não tinha esse problema.
+- [x] `View3D._pan_point()` já devolve a posição de qualquer `Camera2D` do mapa que não seja a do jogador, então a `SceneCamera` deve funcionar para a posição.
+- [x] Traduzir o zoom. A cena usa `zoom` relativo ao da câmera do jogador: menor que 1 afasta, maior aproxima. Virar distância (`_dist`) e inclinação da câmera.
+- [x] Passo com `time` 0 é corte seco: usar o equivalente de `snap_to()`, sem deslizar. Com `time` maior que 0 o 2D já suaviza; o amortecimento do `follow()` (`soft` 1.6) somaria atraso.
+- [x] Conferir se casa, morro ou muro tapa a ação em cada cena; o ângulo de cima do 2D não tinha esse problema.
 
 ### A3. Figurantes
-- [ ] Em `View3D._sync()`, incluir os `SceneActor` do mapa. `_sync()` roda a cada 0,3 s (`SYNC_EVERY`): chamar também quando a cena cria ou tira alguém, para ninguém aparecer atrasado.
-- [ ] **Armadilha:** `Actor3D._source_facing()` lê `_facing` de quem não é `Player` nem `NPC`, e `SceneActor` guarda em `facing`. Sem ajuste, todos olham para o sul.
-- [ ] Escolher o corpo pelo `kind` do `SceneActor` (`family`, `camel`, `donkey`, `flock`, `sheep`, `goat`, `child`, `youth`, `elder`, `staff`, `merchant`, `boat`, `quail`, `person`).
+- [x] Em `View3D._sync()`, incluir os `SceneActor` do mapa. `_sync()` roda a cada 0,3 s (`SYNC_EVERY`): chamar também quando a cena cria ou tira alguém, para ninguém aparecer atrasado.
+- [x] **Armadilha:** `Actor3D._source_facing()` lê `_facing` de quem não é `Player` nem `NPC`, e `SceneActor` guarda em `facing`. Sem ajuste, todos olham para o sul.
+- [x] Escolher o corpo pelo `kind` do `SceneActor` (`family`, `camel`, `donkey`, `flock`, `sheep`, `goat`, `child`, `youth`, `elder`, `staff`, `merchant`, `boat`, `quail`, `person`).
   Um nó pode virar vários corpos: `family` são três pessoas e `flock`, cinco ovelhas. O padrão pronto é `View3D._add_crowd()` com a classe `Extra`.
-- [ ] `hide`: `SceneDirector._show_npcs()` muda `npc.visible`, e `_tick_actors()` já copia esse valor. Deve funcionar sem código novo; só testar.
-- [ ] O boneco do viajante continua na cena quando o 2D o mostra (`player_to`).
-- [ ] Cajado na mão: o gerador ainda não faz cajado para ninguém. Resolve também Naama, Keren e os cajados comprados na feira.
+- [x] `hide`: `SceneDirector._show_npcs()` muda `npc.visible`, e `_tick_actors()` já copia esse valor. Deve funcionar sem código novo; só testar.
+- [x] O boneco do viajante continua na cena quando o 2D o mostra (`player_to`).
+- [x] Cajado na mão: o gerador ainda não faz cajado para ninguém. Resolve também Naama, Keren e os cajados comprados na feira.
 
 ### A4. Poses e modelos
-- [ ] Animações novas em `tools/art3d/bl_people.py`, função `animate()`: `sit`, `kneel`, `bow`, `hand_out` e `fear`. `action(nome, quadros, função)` cria cada uma; o auxiliar `kneel(g)`, usado no gesto `gather`, já dobra o joelho.
+- [x] Animações novas em `tools/art3d/bl_people.py`, função `animate()`: `sit`, `kneel`, `bow`, `hand_out` e `fear`. `action(nome, quadros, função)` cria cada uma; o auxiliar `kneel(g)`, usado no gesto `gather`, já dobra o joelho.
   Poses são estados mantidos: entram uma vez e ficam, em laço ou parado, até a próxima pose.
-- [ ] Refazer **todas** as pessoas usadas nas cenas depois de mudar `animate()`, senão só parte delas terá as poses.
-- [ ] Camelo e codorniz em `tools/art3d/bl_animals.py`. A ave de `Effects3D._bird_mesh()` pode servir de base para o bando voando.
-- [ ] Barco que navega, balança e leva gente. `boat_moored` e `boat_far` estão presos ao cenário fixo de `tools/art3d/bl_region.py`, então não se mexem: fazer uma malha solta em `tools/art3d/bl_loose2.py`.
+- [x] Refazer **todas** as pessoas usadas nas cenas depois de mudar `animate()`, senão só parte delas terá as poses.
+- [x] Camelo em `tools/art3d/bl_animals.py`.
+- [ ] Codorniz (fica para a etapa 6, com `sin_quails_dew`). A ave de `Effects3D._bird_mesh()` pode servir de base para o bando voando.
+- [ ] (Etapa 6) Barco que navega, balança e leva gente. `boat_moored` e `boat_far` estão presos ao cenário fixo de `tools/art3d/bl_region.py`, então não se mexem: fazer uma malha solta em `tools/art3d/bl_loose2.py`.
 
 ### A5. Efeitos das cenas
 Cada `SceneFx` (`scripts/world/scene_fx.gd`) tem `effect`, `params`, `position`, `strength` e `glow_radius`, já animados. O 3D só precisa ler.
 
 | Efeito 2D | No 3D |
 |---|---|
-| `wind`, `dust`, `rain` | Os volumes de `scripts/view3d/effects3d.gd`. **Armadilha:** `View3D._weather()` devolve tempo limpo quando `lighting_locked` está ligado, e o passo `tint` o liga; a cena precisa mandar direto nos efeitos |
+| `wind`, `dust`, `rain` | **Feito na etapa 2** (`Stage3D.weather()` e `dust()`). Os volumes de `scripts/view3d/effects3d.gd`. **Armadilha:** `View3D._weather()` devolve tempo limpo quando `lighting_locked` está ligado, e o passo `tint` o liga; a cena precisa mandar direto nos efeitos |
 | `light_glow` | Clarão em carta aditiva e um dos dois espaços de `v3_fire0` e `v3_fire1` para iluminar o chão. Alcance de uns 7 m; os espaços são só dois |
 | `pillar` | Coluna de cartas com `scripts/view3d/shaders/puff.gdshader`, nas formas `cloud`, `fire` e `cloud_fire` |
 | `waves` | A mesma força da etapa B5, lida de `SceneFx.sea`, para o mar e os barcos |
 | `water_walls` | Duas paredes de água e o fundo do mar entre elas, abrindo com `strength` de 0 a 1 |
-| passo `tint` | Traduzir a cor do mapa em hora do dia ou em ganho de luz no `SkyLight3D` |
+| passo `tint` | **Feito na etapa 2:** ganho de luz no `SkyLight3D` (`set_grade`), relativo à cor do começo da cena |
 
 ### As 12 cenas
 | Cena | Região | Precisa de | Etapa |
@@ -94,7 +95,8 @@ Cada `SceneFx` (`scripts/world/scene_fx.gd`) tem `effect`, `params`, `position`,
 | `galilee_storm_shore` | `galilee_shore` | barco, Dalia e Tovi; chuva, ondas, vento | 6 |
 | `exodus_sea_crossing` | `sea_camp` | multidão, rebanho, pose `hand_out`; coluna, vento, poeira, paredes de água | 6 |
 
-- [ ] Teste novo em `tests/view3d_tests.gd`: abrir as 12 cenas em 3D, tocar, pular, e conferir que ninguém ficou sem corpo e que o estado final é igual ao do 2D.
+- [x] Teste em `tests/view3d_tests.gd` (`_scenes`): as 12 cenas tocadas e puladas em 3D; ninguém sem corpo, a tela nunca volta ao 2D, e luz, câmera e figurantes são devolvidos no fim.
+- [ ] Na etapa 6, tirar desse teste a exceção de `boat` e `quail`, que ainda não têm corpo 3D.
 
 ### Conteúdo bíblico
 Ler [BIBLICAL_RULES](../ai-wiki/BIBLICAL_RULES.md) antes. No 2D, os personagens bíblicos destas cenas são vultos escuros, sem rosto. No 3D, manter a mesma discrição: de longe, de costas ou em contraluz.

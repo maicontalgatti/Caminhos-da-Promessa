@@ -24,7 +24,8 @@ global uniform vec4 v3_phase;
 // neblina: cor e densidade; cor na direção do sol e quanto ela rareia com a altura
 global uniform vec4 v3_fog;
 global uniform vec4 v3_haze;
-// nuvens: x = quanto a sombra delas tira do sol, y = quanto o desenho do céu se move
+// nuvens: x = quanto a sombra delas tira do sol, y = quanto o desenho do céu se move,
+// z = meia largura (m) sem copas entre a câmera e a ação, nas cenas dirigidas
 global uniform vec4 v3_clouds;
 // fogueiras acesas: posição e força
 global uniform vec4 v3_fire0;
@@ -120,5 +121,5 @@ float tree_open(vec3 root, vec3 cam) {
 	}
 	float along = dot(root.xz - cam.xz, to) / len2;
 	float off = length(root.xz - cam.xz - to * clamp(along, 0.0, 1.0));
-	return max(smoothstep(1.3, 2.5, off), smoothstep(0.84, 0.98, along));
+	return max(smoothstep(1.3 + v3_clouds.z, 2.5 + v3_clouds.z, off), smoothstep(0.84, 0.98, along));
 }

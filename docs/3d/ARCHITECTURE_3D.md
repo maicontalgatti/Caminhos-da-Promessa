@@ -18,7 +18,8 @@ View3D ── RegionScene3D (terreno, cenário, plantas, capim)
 
 | Arquivo | Papel |
 |---|---|
-| `scripts/view3d/view3d.gd` | Liga, desliga e suspende o 3D; espelha objetos e personagens |
+| `scripts/view3d/view3d.gd` | Liga e desliga o 3D; espelha objetos e personagens |
+| `scripts/view3d/stage3d.gd` | Cena dirigida em 3D: lê figurantes, câmera, efeitos e cor do `SceneDirector` |
 | `scripts/view3d/region_scene3d.gd` | Monta a região, escolhe LOD, distribui capim e árvores distantes |
 | `scripts/view3d/graphics3d.gd` | Níveis, opções e aplicação ao motor |
 | `scripts/view3d/graphics_settings.gd` | Tela de opções e medição automática |
@@ -31,7 +32,16 @@ View3D ── RegionScene3D (terreno, cenário, plantas, capim)
 | `scripts/view3d/spring3d.gd` | Água da nascente da serra (poça e fio que cai) |
 | `scripts/view3d/mouse_speed_row.gd` | Controle deslizante da sensibilidade do mouse (Controles e Gráficos) |
 
-Os 15 mapas têm cenário 3D. Se um mapa novo não tiver pasta em `assets/3d/`, ele abre em 2D, com um aviso na tela na primeira visita. Cena dirigida suspende o 3D e o devolve no fim.
+Os 15 mapas têm cenário 3D. Se um mapa novo não tiver pasta em `assets/3d/`, ele abre em 2D, com um aviso na tela na primeira visita.
+
+## Cenas dirigidas
+O `SceneDirector` toca a cena no mapa 2D escondido, e o 3D mostra (`View3D.begin_scene()` / `end_scene()`).
+- **Figurantes:** cada `SceneActor` ganha corpo no mesmo quadro em que nasce. `Stage3D.CAST` diz o corpo de cada tipo; família são três e rebanho, cinco. Silhueta do 2D continua vulto: a mesma cor escura no corpo inteiro (`Actor3D.darken()`), sem rosto visível.
+- **Poses:** `sit`, `kneel`, `bow`, `hand_out` e `fear` são animações de todas as pessoas (`bl_people.py`).
+- **Câmera:** olha para o norte, como o 2D, a 14 m ÷ aproximação da cena; passo sem tempo é corte seco (`camera_cut`). A ação fica na metade de cima do quadro, livre da legenda. Sobe para olhar por cima de casa e muro, e as copas no caminho abrem (`v3_clouds.z`).
+- **Luz:** o passo `tint` vira ganho sobre sol, céu e névoa (`SkyLight3D.set_grade()`), partindo da luz do momento.
+- **Ainda sem 3D (ROADMAP, etapa 6):** clarão, coluna, ondas, paredes de água, barco e codornizes. As cenas que os usam tocam em 3D sem eles.
+- **Cajado:** malha solta (`bl_scene.py`) que acompanha a mão direita; serve às cenas, a Naama, Keren, Hadar e Gadi e ao cajado comprado na feira (um modelo só para as três peças).
 
 ## Interface no 3D
 - O 2D usa tela de referência de 480×270. No 3D ela é maior (`UI_BASE` em `graphics3d.gd`: 768×432, 640×360 ou 480×270), então painéis e textos ocupam menos espaço. `View3D._take_over()` guarda e devolve os valores do 2D.

@@ -60,6 +60,19 @@ var _act_eye := Vector3.ZERO
 var _act_hands := Vector3.ZERO
 var _act_on := false
 var _act_free := false
+## Cena dirigida: aproximação pedida (0 = sem cena). A câmera olha para o norte, como no
+## 2D, de uma distância que mostra mais ou menos o mesmo pedaço do mapa.
+var stage_zoom := 0.0
+const STAGE_DIST := 14.0
+const STAGE_PITCH := 33.0
+var _staged := 0.0
+var _stage_dist := STAGE_DIST
+var _cut := false
+
+
+## A cena cortou para outro ponto: chega lá já, sem deslizar.
+func cut() -> void:
+	_cut = true
 
 
 ## `eye` = olhos do corpo durante um gesto (INF = nenhum); `at` = as mãos. Com `free`
@@ -211,10 +224,20 @@ func follow(player: Vector3, vel: Vector3, partner: Vector3, pan: Vector3, delta
 	_lead = _lead.lerp(vel * 0.16, 1.0 - exp(-delta * 2.6))
 	# de lado o passo é seguido de perto; na vertical a câmera amortece o terreno
 	var soft := 1.6 if pan.is_finite() else 9.0
+	if stage_zoom > 0.0:
+		# o passo da cena já vem suavizado do 2D
+		soft = 14.0
+		_stage_dist = lerpf(STAGE_DIST / stage_zoom, _stage_dist, exp(-delta * 6.0) if _staged > 0.01 else 0.0)
+	_staged = move_toward(_staged, 1.0 if stage_zoom > 0.0 else 0.0, delta / 1.4)
+	if _cut:
+		_staged = 1.0 if stage_zoom > 0.0 else 0.0
+		_stage_dist = STAGE_DIST / maxf(stage_zoom, 0.1)
+		_focus = goal
+		_lead = Vector3.ZERO
 	var k := 1.0 - exp(-delta * soft)
 	_focus.x = lerpf(_focus.x, goal.x + _lead.x, k)
 	_focus.z = lerpf(_focus.z, goal.z + _lead.z, k)
-	_focus.y = lerpf(_focus.y, goal.y, 1.0 - exp(-delta * minf(soft, 4.5)))
+	_focus.y = lerpf(_focus.y, goal.y, 1.0 - exp(-delta * minf(soft, 4.5 if stage_zoom <= 0.0 else 8.0)))
 	var s := 1.0 - exp(-delta * 7.0)
 	yaw = lerpf(yaw, _yaw_t, s)
 	_pitch = lerpf(_pitch, _pitch_t, s)
@@ -253,7 +276,13 @@ func _apply(player: Vector3) -> void:
 	var f := _focus.lerp(_mid, t)
 	# conversa: o quadro sobe um pouco para o texto não cobrir os rostos
 	f.y -= 0.34 * t
-	_lift = lerpf(_lift, _over_walls(f, y, p, d), 0.10)
+	if _staged > 0.0:
+		var s := _staged * _staged * (3.0 - 2.0 * _staged)
+		y = lerp_angle(y, 0.0, s)
+		p = lerpf(p, deg_to_rad(STAGE_PITCH), s)
+		d = lerpf(d, _stage_dist, s)
+	_lift = lerpf(_lift, _over_walls(f, y, p, d), 1.0 if _cut else 0.10)
+	_cut = false
 	p += _lift
 	var dir := Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))
 	var free := _free_distance(f, dir, d)
@@ -262,7 +291,8 @@ func _apply(player: Vector3) -> void:
 	var eye := f + dir * d * _clear
 	if scene:
 		eye.y = maxf(eye.y, scene.height_at(eye.x, eye.z) + 0.45)
-	look_at_from_position(eye, f, Vector3.UP)
+	# cena: a ação fica na metade de cima do quadro, livre da legenda
+	look_at_from_position(eye, f - Vector3(0, 0.12 * d * _staged, 0), Vector3.UP)
 	fov = FOV_THIRD
 	near = 0.12
 	if _fp > 0.001:
@@ -295,7 +325,9 @@ func _blend_first(player: Vector3, talk: float) -> void:
 
 ## Quanto a câmera precisa subir (radianos) para nenhum muro ficar entre ela e o viajante.
 func _over_walls(from: Vector3, y: float, p: float, d: float) -> float:
-	if low_walls.is_empty() or _fp > 0.99:
+	# na cena, casa também não pode tapar a ação: melhor subir do que chegar perto
+	var walls := low_walls + blockers if _staged > 0.5 else low_walls
+	if walls.is_empty() or _fp > 0.99:
 		return 0.0
 	var up := 0.0
 	from.y -= 0.7   # a cintura também tem de aparecer, não só a cabeça
@@ -303,8 +335,8 @@ func _over_walls(from: Vector3, y: float, p: float, d: float) -> float:
 		var a := p + up
 		var to := from + Vector3(sin(y) * cos(a), sin(a), cos(y) * cos(a)) * d
 		var hit := false
-		for b in low_walls:
-			if b.intersects_segment(from, to) != null:
+		for b in walls:
+			if not b.has_point(from) and b.intersects_segment(from, to) != null:
 				hit = true
 				break
 		if not hit:

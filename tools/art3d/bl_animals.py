@@ -1,4 +1,4 @@
-"""Ovelha, cabra e jumento: corpo em anéis, lã ou pelo por camada, esqueleto e animações.
+"""Ovelha, cabra, jumento, camelo e outros bichos: corpo em anéis, lã ou pelo por camada, esqueleto e animações.
 
   tools/blender/blender.exe -b --factory-startup --python tools/art3d/bl_animals.py
 Modelados do zero (sem fonte externa). Saída: assets/3d/people/<bicho>.glb com idle, graze, walk, run.
@@ -39,6 +39,10 @@ KINDS = {
     "cat": dict(coat="hair", face="hair", bumps=.003, body=[(.19, .235, .02, .03), (.17, .235, .045, .058), (.10, .23, .055, .068), (.01, .225, .056, .068), (-.08, .23, .052, .066), (-.14, .24, .042, .055), (-.17, .25, .03, .04), (-.19, .255, .015, .02)],
                 neck=[(-.14, .265, .036, .046), (-.18, .295, .034, .038), (-.215, .325, .034, .036)], head=[(-.195, .335, .030, .032), (-.225, .342, .040, .040), (-.26, .335, .034, .034), (-.285, .325, .021, .021), (-.297, .322, .014, .013), (-.30, .320, .003, .003)],
                 legs=(.036, -.11, .13, .215, .015, .010), ear=(.050, .022, 1.15), tail="cat", horns=False),
+    # dromedário de carga (uma corcova), só nas cenas dirigidas
+    "camel": dict(coat="hair", face="hair", bumps=.014, body=[(.80, 1.34, .06, .09), (.74, 1.34, .17, .22), (.50, 1.37, .25, .29), (.18, 1.36, .30, .35), (-.14, 1.33, .31, .38), (-.44, 1.34, .26, .36), (-.64, 1.37, .17, .27), (-.74, 1.39, .09, .16)],
+                  neck=[(-.56, 1.36, .160, .250), (-.82, 1.28, .132, .205), (-1.03, 1.34, .112, .170), (-1.16, 1.52, .098, .140), (-1.21, 1.76, .088, .118), (-1.22, 1.94, .080, .100)], head=[(-1.16, 2.00, .078, .092), (-1.27, 2.03, .098, .112), (-1.42, 1.98, .078, .088), (-1.57, 1.91, .066, .072), (-1.65, 1.88, .062, .062), (-1.68, 1.87, .008, .008)],
+                  legs=(.165, -.46, .56, 1.26, .062, .044), ear=(.10, .036, .85), tail="long", horns=False),
 }
 
 
@@ -200,6 +204,15 @@ def build(kind):
                 return mix(("body", 1 - a), ("up" + S, a * (1 - k)), ("lo" + S, a * k))
             rings(m, sec, 8, c["face"] if kind != "goat" else c["coat"], "face", wl)
             rings(m, [(an + [0, -.002, -.008], X, (0, 1, 0), r1 * 1.18, r1 * 1.3), ((an + ft) / 2, X, (0, 1, 0), r1 * 1.25, r1 * 1.45), (ft, X, (0, 1, 0), r1 * 1.4, r1 * 1.75)], 8, "hair", "hoof", wl)
+    if kind == "camel":  # corcova, manta em volta dela e fardos amarrados dos dois lados
+        hump = lambda p: {"body": 1.0}
+        rings(m, [((0, .10 + .05 * t, 1.56 + .56 * t), X, (0, 1, 0), .245 * w, .43 * w) for t, w in ((0, 1.0), (.25, .90), (.5, .70), (.75, .46), (.92, .24), (1, .04))], 16, "hair", "coat", hump, .02, 21)
+        rings(m, [((0, .11, 1.50 + h), X, (0, 1, 0), .305 * w, .50 * w) for h, w in ((.0, 1.05), (.10, 1.02), (.20, .93), (.215, .84), (.12, .86))], 18, "wool", "cloth", hump, .012, 22, caps=False)
+        for s in (1, -1):
+            for y, r_, sd in ((-.14, .185, 23), (.33, .175, 24)):
+                b = np.array([s * .43, y, 1.24])
+                rings(m, [(b + [s * .02 * math.sin(h * 3), 0, h], X, (0, 1, 0), r_ * .80 * w, r_ * 1.20 * w) for h, w in ((-.30, .30), (-.27, .80), (-.12, 1.04), (.06, 1.0), (.20, .82), (.27, .46), (.33, .30))], 11, "linen", "belly", hump, .02, sd + s)
+            rings(m, [((s * x, .10, z), (0, 1, 0), (s * .5, 0, 1), .30, .018) for x, z in ((.24, 1.66), (.36, 1.60), (.50, 1.50), (.60, 1.38), (.62, 1.22))], 6, "linen", "nose", hump, caps=False)
     if kind == "donkey":  # manta dobrada e dois cestos de carga
         def saddle(u, v):
             t = (u - .5) * 2.5
@@ -322,7 +335,7 @@ def animate(arm, leg, n0, n1, H, top, kind):
             r["tail"] = [(AZ, 9 * math.sin(2 * math.pi * t))]
             return r, off
         return fn
-    action("walk", 28, gait(top * 1.25, .64, top * .13, {"F.L": 0, "B.R": .25 + .5, "F.R": .5, "B.L": .25}, .006 * top))
+    action("walk", 28, gait(top * 1.25, .64, top * .13, {"F.L": 0, "B.R": .25 + .5, "F.R": .5, "B.L": .25} if kind != "camel" else {"F.L": 0, "B.L": .12, "F.R": .5, "B.R": .62}, .006 * top))
     action("run", 16, gait(top * 2.0, .42, top * .22, {"F.L": 0, "B.R": .02, "F.R": .5, "B.L": .52}, .035 * top))
 
     def idle(t):
@@ -337,7 +350,7 @@ def animate(arm, leg, n0, n1, H, top, kind):
     action("idle", 150, idle)
     # pastar: abaixa pescoço e cabeça até o focinho encostar no capim
     vec = n1 - n0
-    drop = {"sheep": (78, 26), "goat": (82, 28), "donkey": (82, 22), "dog": (58, 10), "cattle": (76, 24), "cat": (40, 4)}[kind]
+    drop = {"sheep": (78, 26), "goat": (82, 28), "donkey": (82, 22), "dog": (58, 10), "cattle": (76, 24), "cat": (40, 4), "camel": (16, 4)}[kind]
 
     def graze(t):
         w = 2 * math.pi * t
@@ -371,7 +384,7 @@ def preview(kind, path):
     sc.collection.objects.link(cam)
     sc.camera = cam
     cam.data.type = "ORTHO"
-    k = {"donkey": 1.6, "cattle": 2.0, "cat": .5}.get(kind, 1)
+    k = {"donkey": 1.6, "cattle": 2.0, "cat": .5, "camel": 2.1}.get(kind, 1)
     cam.data.ortho_scale = 1.9 * k
     ob, arm = bpy.data.objects[kind], bpy.data.objects["rig"]
     a = np.empty(len(ob.data.loops) * 4, np.float32)

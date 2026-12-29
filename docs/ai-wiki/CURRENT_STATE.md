@@ -76,7 +76,7 @@ Resumo do **presente**. Histórico em [CHANGELOG.md](CHANGELOG.md) e [docs/imple
 ## Planejado (não implementado)
 Música e vozes gravadas (hoje procedurais / faixas provisórias, KI-22/KI-12); objetivo `escort_npc`; Rute 3–4; Sinai;
 José preso (Gn 39:20–41:40); cabelo/gênero do viajante; Bíblia NVI (depende de permissão). Fonte: [docs/roadmap.md](../roadmap.md) e [docs/game_design.md](../game_design.md).
-A versão 3D é desenvolvida à parte, na branch `feature/3d-migration`: os 15 mapas são jogáveis em 3D (cenas dirigidas ainda em 2D), com troca para o 2D a qualquer momento; o criador começou a jogá-la em 2026-12-28. Ver [docs/3d/MIGRATION_3D.md](../3d/MIGRATION_3D.md).
+A versão 3D é desenvolvida à parte, na branch `feature/3d-migration`: os 15 mapas são jogáveis em 3D (as cenas dirigidas também; seis ainda sem os efeitos especiais), com troca para o 2D a qualquer momento; o criador começou a jogá-la em 2026-12-28. Ver [docs/3d/MIGRATION_3D.md](../3d/MIGRATION_3D.md).
 
 ## Problemas conhecidos (resumo)
 Pouco teste de jogo humano (KI-02), nenhum da v0.7 (KI-27); pontos de conteúdo da v0.7 em aberto (KI-28); conteúdo bíblico sem revisão humana (KI-03);

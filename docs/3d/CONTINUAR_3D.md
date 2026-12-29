@@ -44,7 +44,7 @@ Ao terminar cada etapa, me mande um resumo curto com o que mudou, os números e 
 |---|---|
 | Branch | `feature/3d-migration`, com o [PR #8](https://github.com/maicontalgatti/Caminhos-da-Promessa/pull/8) para a `main`. Continue nela mesmo depois do PR mesclado; o que vier depois pede um PR novo |
 | Mapas | Os 15 em 3D: 12 regiões abertas e 3 interiores |
-| Ainda em 2D | As 12 cenas dirigidas |
+| Ainda em 2D | Nada. Faltam no 3D os efeitos de seis cenas (etapa 6) |
 | Efeitos do ROADMAP | Nenhum começado |
 | Última suíte registrada | 3140/3140 e fluxo 31/31, no computador Linux, em 2026-12-28 |
 | CI do PR #8 | Commit `532f3b0`, 2026-12-29: 3126 passaram, 0 falharam; fluxo 31/31. O total difere dos 3140 do outro computador; o motivo não foi investigado |

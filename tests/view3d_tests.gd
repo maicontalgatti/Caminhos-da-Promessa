@@ -228,14 +228,17 @@ func test_travel() -> void:
 	check(view.active and view.scene.interior and not view.sky.sun.visible, "a tenda abre em 3D como interior, sem sol lá dentro")
 	await _go(game, "caravan_road", "from_dothan")
 	check(view.active and not view.scene.interior and view.sky.sun.visible != Graphics3D.one_pass(), "ao sair da tenda o céu volta")
+	var scenes := 0
 	for region: String in ["canaan_village", "caravan_road", "dothan", "hill_path", "canaan_tent", "canaan_ezer_house", "canaan_adina_house", "bethlehem_hills", "bethlehem_fields", "bethlehem_night",
 			"galilee_shore", "sea_camp", "sin_desert", "egypt_house", "egypt_granaries"]:
 		await _go(game, region, "default")
 		check(view.active and view.map.region_id == region, "%s abre em 3D" % region)
 		if view.active:
 			await _whole_map(view, region)
+			scenes += await _scenes(view, game, region)
 			if region == "canaan_village":
 				await _well_edge(view)
+	check(scenes == 12, "as 12 cenas dirigidas foram tocadas em 3D (%d)" % scenes)
 	game.queue_free()
 	await wait(3)
 	GameState.new_game()
@@ -439,6 +442,56 @@ func _interface(view: View3D, game: Node) -> void:
 
 
 ## Cada interação tem o seu gesto, e o que as mãos seguram aparece e some na hora certa.
+## As cenas dirigidas da região tocam em 3D: ninguém sem corpo, nada volta ao mapa 2D
+## e o estado final é o do SceneDirector.
+func _scenes(view: View3D, game: Node, region: String) -> int:
+	var d: SceneDirector = game.scene_director
+	var n := 0
+	var seen := {}
+	for id: String in d.database.order:
+		var s: Dictionary = d.database.get_scene(id)
+		if String(s.get("region", "")) != region or String(id).begins_with("test_"):
+			continue
+		n += 1
+		for full: bool in [true, false]:
+			seen.clear()
+			var flat := false
+			var poses := {}
+			var base := view.map.lighting_locked
+			if not d.play_data(s.merged({"repeatable": true}, true), view.map):
+				check(false, "%s toca em 3D" % id)
+				break
+			await wait(3)
+			flat = flat or view.map.visible or not view.visible or view.stage == null
+			if full:
+				# cada passo na hora, sem as esperas: só importa o que fica em cena
+				d._token += 1
+				for st: Dictionary in s.steps:
+					if String(st.get("type", "")) in ["caption", "sfx", "wait"]:
+						continue
+					d._exec(st)
+					if String(st.get("type", "")) in ["actor", "pose", "camera", "effect"]:
+						view.stage.refresh()
+						view._sync()
+						for node: Node2D in view.stage.bodies:
+							seen[node.name] = view.actor_of(node) != null
+							var a := view.actor_of(node)
+							if a and not a.animal and not a._anim.has_animation(String(node.get("pose"))) and String(node.get("pose")) != "stand":
+								poses[String(node.get("pose"))] = true
+						flat = flat or view.map.visible or not view.visible
+				await wait(3)
+			d.skip()
+			await wait(3)
+			check(not flat and not view.map.visible and view.visible and view.stage == null, "%s%s: a tela fica em 3D do começo ao fim" % [id, "" if full else " (pulada)"])
+			var bare: Array = d.database.get_scene(id).steps.filter(func(st): return st.get("type") == "actor" and not String(st.get("kind", "person")) in Stage3D.CAST and String(st.get("sprite", "")) in ["", "silhouette"]).map(func(st): return String(st.get("kind", "person")))
+			# barco e codorniz chegam com as cenas de efeito (ROADMAP_3D, A5)
+			check(bare.all(func(k): return k in ["boat", "quail"]), "%s: todo tipo de figurante tem corpo 3D %s" % [id, bare])
+			check(not seen.values().has(false) and poses.is_empty(), "%s: todos têm corpo e todas as poses existem %s %s" % [id, seen.keys().filter(func(k): return not seen[k]), poses.keys()])
+			check(view.map.lighting_locked == base and view.rig.stage_zoom == 0.0 and view.overlay.visible, "%s: luz, câmera e avisos são devolvidos" % id)
+			check(not view.actors.any(func(a): return a.source is SceneActor or a.source is Stage3D.Member), "%s: os figurantes saem com a cena" % id)
+	return n
+
+
 func _hands(view: View3D) -> void:
 	var h := view.hands
 	var anim := view.traveler._anim
@@ -610,11 +663,6 @@ func test_attach_and_detach() -> void:
 	view.rig.set_first_person(false)
 	await wait(3)
 	check(not player.facing_locked, "terceira pessoa devolve a direção ao movimento")
-	# cena dirigida
-	view.suspend(true)
-	check(view.map.visible and not view.visible, "cena dirigida mostra o mapa 2D")
-	view.suspend(false)
-	check(not view.map.visible and view.visible, "depois da cena, o 3D volta")
 	# desligar nas opções
 	var walk_2d := 0.0
 	Graphics3D.enabled = false

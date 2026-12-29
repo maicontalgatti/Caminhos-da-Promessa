@@ -3,6 +3,12 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-29 — Versão 3D: cenas dirigidas (branch `feature/3d-migration`)
+- **As cenas dirigidas tocam em 3D**, sem voltar ao mapa 2D: câmera, figurantes, poses, luz, vento, chuva e poeira. Personagens bíblicos seguem como vultos escuros, sem rosto.
+- **Novo:** cinco poses para todas as pessoas, camelo de carga e cajado na mão (cenas, Naama, Keren, Hadar, Gadi e o comprado na feira).
+- **Falta:** clarão, coluna, ondas, paredes de água, barco e codornizes, em seis cenas (etapa 6).
+- Suíte 3327/3327, fluxo 31/31. Sem custo de FPS no jogo normal.
+
 ## 2026-12-29 — Versão 3D: nuvens em movimento (branch `feature/3d-migration`)
 - **Sombra das nuvens** passando pelo chão, casas, árvores, água e pessoas: leve com sol, forte com nuvens, nenhuma com chuva, neblina, areia, à noite ou dentro de casa.
 - **Céu:** as nuvens se movem devagar com o vento.

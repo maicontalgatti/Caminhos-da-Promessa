@@ -8,6 +8,8 @@ extends Node
 
 signal scene_started(scene_id: String)
 signal scene_finished(scene_id: String, skipped: bool)
+## Corte seco (passo "camera" sem tempo): quem espelha a câmera não deve deslizar.
+signal camera_cut
 
 const BLOCKER := "scene"
 const CAPTION_LAYER := 39
@@ -251,6 +253,7 @@ func _camera(st: Dictionary) -> float:
 		_cam.zoom = zoom
 		if follow:
 			_release_camera()
+		camera_cut.emit()
 		return 0.0
 	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_property(_cam, "global_position", target, time)

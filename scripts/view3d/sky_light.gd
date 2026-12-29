@@ -33,6 +33,10 @@ var phase_weight := Vector4(0, 1, 0, 0)
 var night_amount := 0.0
 var sun_energy := 1.0
 var clouds := Vector4.ZERO
+## Cor que uma cena dirigida põe sobre toda a luz (branco = nenhuma).
+var grade := Color.WHITE
+## Meia largura (m) sem copas entre a câmera e a ação (cenas dirigidas).
+var opening := 0.0
 var _world := WorldEnvironment.new()
 var _w: Array = WEATHER.clear.duplicate()
 var _wind_dir := Vector2(0.86, 0.50)
@@ -90,6 +94,18 @@ static func blend_at(progress: float) -> Array:
 	return ["morning", "morning", 0.0]
 
 
+func set_opening(v: float) -> void:
+	if not is_equal_approx(v, opening):
+		opening = v
+		_dirty = true
+
+
+func set_grade(c: Color) -> void:
+	if not c.is_equal_approx(grade):
+		grade = c
+		_dirty = true
+
+
 func update_sky(progress: float, weather: String, delta: float, instant := false) -> void:
 	var goal: Array = WEATHER.get(weather, WEATHER.clear)
 	var k := 1.0 if instant else clampf(delta / 2.5, 0.0, 1.0)
@@ -125,14 +141,16 @@ func _apply(pa: String, pb: String, t: float) -> void:
 	phase_weight = Vector4.ZERO
 	phase_weight[PHASES.find(near)] = 1.0
 	_global("v3_phase", phase_weight)
-	var c := sun.light_color.srgb_to_linear() * sun_energy
+	# a tinta do 2D multiplica a cor da tela; aqui, a luz em espaço linear
+	var tint := grade.srgb_to_linear()
+	var c := sun.light_color.srgb_to_linear() * sun_energy * tint
 	_global("v3_sun", Vector4(c.r, c.g, c.b, 1.0))
 	_global("v3_sun_dir", Vector4(dir.x, dir.y, dir.z, 0.0))
 	night_amount = (1.0 - t if pa == "night" else 0.0) + (t if pb == "night" else 0.0)
 	if pa == pb:
 		night_amount = 1.0 if pa == "night" else 0.0
 	# à noite não há sombra de nuvem, e as estrelas da foto ficam paradas
-	clouds = Vector4(float(_w[6]) * (1.0 - night_amount), 1.0 - night_amount, 0.0, 0.0)
+	clouds = Vector4(float(_w[6]) * (1.0 - night_amount), 1.0 - night_amount, opening, 0.0)
 	_global("v3_clouds", clouds)
 	var amb := float(_w[1])
 	# cores em luz linear: os shaders recebem o valor pronto para somar
@@ -142,8 +160,8 @@ func _apply(pa: String, pb: String, t: float) -> void:
 	var gr2 := (b.ground as Color).srgb_to_linear() * float(b.ground_e)
 	# céu encoberto espalha mais luz: o ambiente cresce quando o sol some
 	var fill := amb * (1.0 + (1.0 - float(_w[0])) * 0.55)
-	_global("v3_amb_sky", _vec(sky_c.lerp(sky_c2, t) * fill))
-	_global("v3_amb_ground", _vec(gr.lerp(gr2, t) * amb))
+	_global("v3_amb_sky", _vec(sky_c.lerp(sky_c2, t) * fill * tint))
+	_global("v3_amb_ground", _vec(gr.lerp(gr2, t) * amb * tint))
 	_global("v3_wind", Vector4(_wind_dir.x, _wind_dir.y, _w[4], _w[5]))
 	var fog := (a.fog as Color).lerp(b.fog, t)
 	var haze := (a.haze as Color).lerp(b.haze, t)
@@ -151,6 +169,8 @@ func _apply(pa: String, pb: String, t: float) -> void:
 		var grey := Color(0.62, 0.55, 0.42) if float(_w[2]) > 7.9 else Color(0.60, 0.63, 0.66)
 		fog = fog.lerp(grey * lerpf(1.0, 0.22, night_amount), float(_w[3]) * 0.65)
 		haze = haze.lerp(fog, float(_w[3]) * 0.9)
+	fog *= grade
+	haze *= grade
 	var f := fog.srgb_to_linear()
 	var hz := haze.srgb_to_linear()
 	_global("v3_fog", Vector4(f.r, f.g, f.b, lerpf(a.fog_d, b.fog_d, t) * float(_w[2])))
@@ -161,7 +181,7 @@ func _apply(pa: String, pb: String, t: float) -> void:
 	sky_mat.set_shader_parameter("yaw_a", _yaw(pa))
 	sky_mat.set_shader_parameter("yaw_b", _yaw(pb))
 	sky_mat.set_shader_parameter("veil", Color(fog.r * 0.95, fog.g * 0.97, fog.b, float(_w[3])))
-	sky_mat.set_shader_parameter("energy", 1.0)
+	sky_mat.set_shader_parameter("grade", Vector3(grade.r, grade.g, grade.b))
 
 
 func _apply_interior() -> void:
@@ -184,7 +204,7 @@ func _apply_interior() -> void:
 		sky_mat.set_shader_parameter(p, _texs.night)
 	sky_mat.set_shader_parameter("blend", 0.0)
 	sky_mat.set_shader_parameter("veil", Color(0.055, 0.045, 0.037, 1.0))
-	sky_mat.set_shader_parameter("energy", 1.0)
+	sky_mat.set_shader_parameter("grade", Vector3.ONE)
 
 
 ## Há sombra dinâmica nesta cena?

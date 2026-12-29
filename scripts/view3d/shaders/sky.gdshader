@@ -8,7 +8,7 @@ uniform float blend = 0.0;
 uniform float yaw_a = 0.0;
 uniform float yaw_b = 0.0;
 uniform vec4 veil = vec4(0.6, 0.6, 0.6, 0.0);
-uniform float energy = 1.0;
+uniform vec3 grade = vec3(1.0);
 
 vec3 pano(sampler2D s, vec3 d, float yaw) {
 	float u = atan(d.x, -d.z) / TAU + yaw / TAU + 0.5;
@@ -40,7 +40,7 @@ vec3 drifting(vec3 d) {
 void sky() {
 	vec3 d = normalize(EYEDIR);
 	vec3 c = drifting(d);
-	c = mix(c * energy, veil.rgb, veil.a);
+	c = mix(c * grade, veil.rgb, veil.a);
 	// a bruma do horizonte emenda com a neblina das serras, dourada para o lado do sol
 	float s = max(dot(d, v3_sun_dir.xyz), 0.0);
 	vec3 low = tone(mix(v3_fog.rgb, v3_haze.rgb, s * s * s));

@@ -53,7 +53,7 @@ func _ready() -> void:
 	add_child(scene_director)
 	scene_director.scene_started.connect(func(_id):
 		hud.visible = false
-		view3d.suspend(true))
+		view3d.begin_scene(scene_director))
 	scene_director.scene_finished.connect(_on_scene_finished)
 	hud.inventory_requested.connect(func(): inventory_screen.open())
 	hud.scripture_map_requested.connect(func(): scripture_map.open())
@@ -187,7 +187,7 @@ func play_scene(id: String) -> bool:
 
 
 func _on_scene_finished(_id: String, _skipped: bool) -> void:
-	view3d.suspend(false)
+	view3d.end_scene()
 	hud.visible = true
 	if map != null and is_instance_valid(map):
 		map.refresh_world()

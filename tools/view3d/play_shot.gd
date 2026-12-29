@@ -3,6 +3,8 @@ extends Node
 ##   godot --path . res://tools/view3d/play_shot.tscn -- <pasta> [momentos] [preset] [LxA] [região]
 ## Um momento também pode ser um ponto: "x:z:giro:inclinação:distância" (metros e graus).
 ## "olhos=x:z:giro" fotografa em primeira pessoa. Também vale "fala=<personagem>" (conversa) e "flag=<nome>" (liga uma marca da história).
+## "cena=<id>[:intervalo[:zoom de tempo]]" toca uma cena dirigida da região e a fotografa a cada intervalo (s do jogo).
+## "ui=<0..2>" muda o tamanho da interface; "olhar1a" passa à primeira pessoa e fica; "depois" fotografa em seguida; "cajado=<peça>" equipa um cajado da feira.
 ## Rode com APPDATA apontando para uma pasta descartável: a ferramenta cria uma partida.
 var game: Node
 var out := "user://"
@@ -47,8 +49,35 @@ func _ready() -> void:
 			await call("_shot_" + s)
 		elif s.begins_with("fala="):
 			await _talk_to(s.trim_prefix("fala="))
+		elif s.begins_with("cena="):
+			await _play_scene(s.trim_prefix("cena="))
 		elif s.begins_with("gesto="):
 			await _gesture(s.trim_prefix("gesto="))
+		elif s.begins_with("ui="):
+			Graphics3D.ui_size = int(s.trim_prefix("ui="))
+			get_window().content_scale_size = Graphics3D.ui_base()
+		elif s == "olhar1a":
+			# fica em primeira pessoa para o que vier depois
+			Graphics3D.first_person = true
+			await wait(0.8)
+			await snap("olhar1a")
+		elif s == "depois":
+			await wait(2.5)
+			await snap("depois")
+		elif s.begins_with("cajado="):
+			var id := s.trim_prefix("cajado=")
+			GameState.set_flag("market:owned:" + id, true)
+			Market.equip(id)
+			await wait(0.4)
+			for i in 2:
+				view.rig._yaw_t = PI * (0.85 if i == 0 else 0.3)
+				view.rig._dist_t = 3.2
+				await wait(1.4)
+				await snap("cajado_%d" % i)
+			hold("move_down")
+			await wait(0.7)
+			await snap("cajado_andando")
+			hold("move_down", false)
 		elif s.begins_with("flag="):
 			GameState.set_flag(s.trim_prefix("flag="), true)
 			await wait(0.6)
@@ -66,6 +95,23 @@ func _ready() -> void:
 			await put(p[0], p[1], deg_to_rad(p[2]), p[3], p[4])
 			await snap(s.replace(":", "_").replace("-", "m"))
 	get_tree().quit()
+
+
+func _play_scene(spec: String) -> void:
+	var p := spec.split(":")
+	var every := float(p[1]) if p.size() > 1 else 6.0
+	view.force_weather = ""
+	view.force_progress = -1.0
+	Engine.time_scale = float(p[2]) if p.size() > 2 else 3.0
+	if not game.play_scene(p[0]):
+		push_error("play_shot: a cena %s não tocou" % p[0])
+	var i := 0
+	while game.scene_director.is_playing():
+		await wait(every)
+		if game.scene_director.is_playing():
+			await snap("cena_%s_%02d" % [p[0], i])
+			i += 1
+	Engine.time_scale = 1.0
 
 
 ## "gesto=<nome>[:<momento 0..1>]": o viajante faz o gesto onde está, por fora e pelos olhos dele.

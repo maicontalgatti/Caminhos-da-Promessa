@@ -111,6 +111,11 @@ Aldeia, 1280×720, tempo limpo, duas rodadas de cada.
 |---|---|---|---|---|---|---|
 | 1. Nuvens | Baixo | 457 e 464 | 437 e 436 | 1,49 | 1,65 | 4,0 |
 | | Médio | 326 e 328 | 318 e 317 | 2,39 | 2,47 | 5,3 |
+| 2. Cenas dirigidas | Baixo | 437 e 436 | 433 e 441 | 1,65 | 1,65 | não anotado |
+| | Médio | 318 e 317 | 314 e 317 | 2,47 | 2,47 | não anotado |
+
+A etapa 2 não custa nada fora das cenas. Dentro delas não houve medição sem limite de quadros: nas 89 fotos das seis cenas (Baixo e Médio) o jogo
+ficou no limite de 60 FPS, com até 231 mil triângulos (caravana em Dotã, no Médio).
 
 ### NVIDIA MX230, 1920×1080 (só depois)
 | Nível | FPS | ms | Pior 1% (ms) | Desenhos |

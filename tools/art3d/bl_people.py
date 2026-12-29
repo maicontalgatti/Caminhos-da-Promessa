@@ -5,7 +5,8 @@ Corpo: "Human Base Meshes" da Blender Studio (CC0), reduzido e com as normais do
 original. A roupa é construída medindo o corpo por raios (túnica, mangas, faixa,
 pano de cabeça, manto, barba, cabelo) e tudo vira uma malha única por personagem:
 uma chamada de desenho cada. As cores vêm do jogo (paleta por instância).
-Saída: assets/3d/people/<id>.glb com animações idle, walk, run, talk, interact, gather, pour.
+Saída: assets/3d/people/<id>.glb com animações idle, walk, run, talk, interact, gather, give, pour e as poses das cenas
+(sit, kneel, bow, hand_out, fear).
 """
 import math
 import os
@@ -1202,6 +1203,60 @@ def animate(arm, J, c):
         return r, h
     action("give", 52, give)
 
+    # poses das cenas dirigidas (SceneActor.pose): estados mantidos, em laço, só com a respiração
+    def breath(t):
+        return math.sin(2 * math.pi * t)
+
+    def sit(t):
+        """Sentado no chão, joelhos erguidos e mãos sobre eles."""
+        b = breath(t)
+        h = [0, .06 * u, -(J["hips"][2] - .17 * k83)]
+        r = body(h, 14 + b, 10 + b, -6, 0, ((-.42 * k83, .0, 0), (-.36 * k83, .0, 0)))
+        for S, k in ((".L", 1), (".R", -1)):
+            ps.reach(r, h, S, at(.15 * k, -.34, .47), (.9, .2, -.6), palm=15, bend=-15)
+        return r, h
+    action("sit", 60, sit)
+
+    def kneel_down(t):
+        """Os dois joelhos no chão, mãos nas coxas, cabeça baixa."""
+        b = breath(t)
+        h = [0, .02, -.44 * k83]
+        r = body(h, 12 + b, 9 + b, 8, 12, ((.40 * k83, .05, 62), (.40 * k83, .05, 62)))
+        for S, k in ((".L", 1), (".R", -1)):
+            ps.reach(r, h, S, at(.12 * k, -.25, .52), (.9, .3, -.5), palm=20, bend=-10)
+        return r, h
+    action("kneel", 60, kneel_down)
+
+    def bow(t):
+        """Inclinado a fundo, de pé: o rosto para o chão."""
+        b = breath(t)
+        h = [0, .13 * u, -.05]
+        r = body(h, 48 + b, 26 + b, 6, 10, ((-.03, 0, 0), (.03, 0, 0)))
+        for S, k in ((".L", 1), (".R", -1)):
+            ps.reach(r, h, S, at(.12 * k, -.33, .58), (.8, .3, -.8), palm=20)
+        return r, h
+    action("bow", 60, bow)
+
+    def hand_out(t):
+        """Um braço estendido para a frente e para o alto."""
+        b = breath(t)
+        h = [0, -.01, -.008]
+        r = body(h, -2, -3 + b, -2, -4, ((-.08, 0, 0), (.06, 0, 0)))
+        ps.reach(r, h, ".R", at(-.20, -.52, 1.56 + .008 * b), (.6, .1, -1), palm=0, bend=-8)
+        ps.reach(r, h, ".L", rest_hand(r, h, ".L"))
+        return r, h
+    action("hand_out", 60, hand_out)
+
+    def fear(t):
+        """Encolhido, um passo atrás, braços diante do rosto."""
+        b, q = breath(t), math.sin(10 * math.pi * t)
+        h = [.004 * q, .10, -.12 * k83]
+        r = body(h, 10, 14 + b, 8, 10, ((-.14, 0, 0), (.26, .02, 18)), 8)
+        for S, k in ((".L", 1), (".R", -1)):
+            ps.reach(r, h, S, at(.10 * k + .003 * q, -.40 if k > 0 else -.36, 1.48 if k > 0 else 1.40), (1, .1, -.7), palm=-60, bend=20)
+        return r, h
+    action("fear", 60, fear)
+
     more = c["seed"] == 1                                  # daqui em diante, só o viajante
 
     def draw(t):
@@ -1377,7 +1432,7 @@ def strays(name):
 def gestures(name, path):
     """Folha de revisão dos gestos: cada um em três quadros, de través e de lado."""
     preview(name, path, [(ang, a, max(1, int(f * bpy.data.actions[a].frame_range[1])), 2.0, .85)
-            for a in ("gather", "give", "draw", "drink", "warm", "grind", "work", "reap", "look") if a in bpy.data.actions for ang in (35, 90) for f in (.15, .42, .65)])
+            for a in ("sit", "kneel", "bow", "hand_out", "fear", "gather", "give", "draw", "drink", "warm", "grind", "work", "reap", "look") if a in bpy.data.actions for ang in (35, 90) for f in (.15, .42, .65)])
 
 
 names = [a for a in args() if a in PEOPLE] or list(PEOPLE)

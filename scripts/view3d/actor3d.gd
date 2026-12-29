@@ -28,13 +28,14 @@ const LOOKS := {
 	"donkey": ["8A7A6A", "83756A", "D9CFC0", "7E3B2A", "000000", "3A302A", "2A231E", "B7A48A", "E8E2D6", "120C08", "000000", "000000"],
 	"hapu": ["8A5A3C", "E4DCC8", "6E5138", "D8C8A2", "B8734D", "1E1612", "8A744E", "B8734D", "E8E2D6", "1E120A", "6E3C30", "6B4A2C"],
 	"shai": ["B4835C", "D8CAA8", "B8946A", "D8C8A2", "5A3D27", "2B1D14", "6D4420", "795437", "E8E2D6", "2A1A10", "8A4A3A", "6B4A2C"],
+	"camel": ["B08E62", "BFA073", "CDBE9C", "7E3B2A", "000000", "8A6A48", "4A3A2C", "8A6E4C", "E8E2D6", "120C08", "000000", "000000"],
 	"dog": ["C8A272", "CDAA78", "E0C79C", "7E3B2A", "000000", "B8946A", "4A3A2E", "2E2420", "E8E2D6", "120C08", "000000", "000000"],
 	"cattle": ["B08A62", "BC9A74", "8B5A2B", "7E3B2A", "000000", "5A4632", "4A4034", "B89A84", "E8E2D6", "120C08", "000000", "000000"],
 	"cat": ["C9A871", "CBAA74", "E2CDA2", "7E3B2A", "000000", "9C7A46", "3A2C22", "A8705E", "E8E2D6", "4A5A1C", "000000", "000000"],
 	"goose": ["C8782E", "9A8F7E", "E2DCD0", "7E3B2A", "000000", "5E554A", "B8662A", "C8782E", "E8E2D6", "120C08", "000000", "000000"],
 }
 ## Bichos: não conversam por gestos, pastam e têm sombra comprida.
-const BEASTS := ["sheep", "goat", "donkey", "dog", "cattle", "cat", "goose"]
+const BEASTS := ["sheep", "goat", "donkey", "dog", "cattle", "cat", "goose", "camel"]
 ## Quem usa o corpo de outro com roupa própria: modelo, pele, túnica, manto, pano de cabeça, faixa, cabelo
 ## (as cores são as do sprite 2D, tools/art_gen). O resto vem do modelo.
 const CAST := {
@@ -107,6 +108,9 @@ var _head := -1
 var _neck := -1
 var _look := Vector2.ZERO
 var _colors: Array[Color] = []
+var _staff: MeshInstance3D
+## Posição pedida pela cena dirigida ("stand" = nenhuma).
+var _pose := "stand"
 var _variant := 0.0
 
 
@@ -169,6 +173,51 @@ func setup(id: String, node: Node2D, region: RegionScene3D, character := "") -> 
 	_place(_cur)
 
 
+## Corpo um pouco menor ou maior que o do modelo (jovens nas cenas).
+func resize(k: float) -> void:
+	(get_child(0) as Node3D).scale *= k
+	_stride.walk *= k
+	_stride.run *= k
+
+
+## Vulto das cenas dirigidas: a mesma cor escura no corpo inteiro, sem traço de rosto.
+func darken() -> void:
+	var c := Color("3A2E26")
+	for i in _colors.size():
+		_colors[i] = c
+	# só o pano varia um pouco, para a forma da roupa aparecer
+	_colors[1] = c.lightened(0.05 * _variant)
+	_colors[2] = c.darkened(0.16)
+	_push_colors()
+
+
+## Mesh nulo tira o cajado (peça desequipada na feira).
+func give_staff(m: Mesh) -> void:
+	if m == null and _staff != null:
+		_staff.queue_free()
+		_staff = null
+	if m == null or _staff != null or animal:
+		return
+	_staff = MeshInstance3D.new()
+	_staff.name = "Staff"
+	_staff.mesh = m
+	_staff.top_level = true
+	add_child(_staff)
+	_hold_staff()
+
+
+## O cajado fica em pé e acompanha a mão direita, com a ponta no chão.
+func _hold_staff() -> void:
+	# as mãos ocupadas num gesto não seguram a vara; em primeira pessoa ela sumiria do corpo
+	_staff.visible = _action_left <= 0.0 and mesh.visible and mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	var h := hand("r")
+	var out := Vector3(-cos(rotation.y), 0, sin(rotation.y)) * 0.05
+	var ahead := Vector3(sin(rotation.y), 0, cos(rotation.y))
+	var foot := Vector3(h.x, position.y, h.z) + out + ahead * 0.05
+	var up := (Vector3(h.x, maxf(h.y, position.y + 0.3), h.z) + out - foot).normalized()
+	_staff.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, up)), foot)
+
+
 ## Passo em andamento (0..1), para o balanço da câmera em primeira pessoa.
 func gait_phase() -> float:
 	return _phase
@@ -203,6 +252,8 @@ func _source_facing() -> Vector2:
 		return (source as Player).facing
 	if source is NPC:
 		return (source as NPC).facing
+	if source is SceneActor or source is Stage3D.Member:
+		return source.get("facing")
 	var f: Variant = source.get("_facing")
 	return f if f is Vector2 else Vector2.DOWN
 
@@ -259,12 +310,16 @@ func tick(delta: float, detail: int) -> void:
 
 func _animate(dt: float) -> void:
 	_action_left = maxf(_action_left - dt, 0.0)
+	if source is SceneActor or source is Stage3D.Member:
+		_pose = String(source.get("pose"))
 	var moving := speed > 0.25
 	if moving:
 		_action_left = 0.0
 	if _action_left <= 0.0:
 		if moving:
 			_play("run" if speed > (RUN_AT if _state != "run" else RUN_AT * 0.85) * (0.55 if animal else 1.0) else "walk", 0.18)
+		elif _pose != "stand" and not animal:
+			_play(_pose, 0.45)
 		elif talking and not animal:
 			_play("talk", 0.35)
 		elif animal and fposmod(Time.get_ticks_msec() / 1000.0 * 0.043 + _variant, 1.0) < 0.62:
@@ -281,6 +336,8 @@ func _animate(dt: float) -> void:
 			stepped.emit()
 	_anim.advance(dt * rate)
 	_turn_head(dt)
+	if _staff:
+		_hold_staff()
 
 
 func _play(anim: String, blend: float) -> void:

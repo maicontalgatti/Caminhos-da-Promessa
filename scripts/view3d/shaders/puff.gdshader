@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
-// Fumaça (mode 0), chama (1), vaga-lume (2) e pegada (3), todos em cartas.
+// Fumaça (mode 0), chama (1), vaga-lume (2), pegada (3) e pó do chão (4), todos em cartas.
 // INSTANCE_CUSTOM = (fase, força, tamanho, semente).
 #include "common.gdshaderinc"
 
@@ -29,6 +29,10 @@ void fragment() {
 	if (mode == 0) {
 		float a = smoothstep(0.5, 0.05, length(q) + (n - 0.5) * 0.35);
 		ALBEDO = tone(vec3(0.72, 0.69, 0.65) * (v3_amb_sky.rgb * 1.6 + 0.05));
+		ALPHA = a * inst.y;
+	} else if (mode == 4) {
+		float a = smoothstep(0.5, 0.05, length(q) + (n - 0.5) * 0.45);
+		ALBEDO = tone(vec3(0.36, 0.27, 0.18) * (v3_amb_sky.rgb * 1.2 + v3_sun.rgb * 0.45 + 0.02));
 		ALPHA = a * inst.y;
 	} else if (mode == 1) {
 		float h = 1.0 - UV.y;

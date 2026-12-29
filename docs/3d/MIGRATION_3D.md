@@ -4,8 +4,8 @@ Versão 3D de Caminhos da Promessa, desenvolvida **em paralelo** à 2D. Não é 
 mostrar o mesmo. Missões, diálogos, conteúdo bíblico, diário e save são os do 2D, sem cópia nem conversão.
 
 - **Onde:** worktree próprio, branch `feature/3d-migration`, criada de `e785c2c` (v0.7 do 2D sincronizada em 2026-12-28).
-- **Situação:** os **15 mapas** do jogo estão em 3D, inclusive os três interiores. As cenas dirigidas continuam em 2D dentro do
-  mesmo jogo: o 3D sai de cena e volta no fim.
+- **Situação:** os **15 mapas** do jogo estão em 3D, inclusive os três interiores. As 12 cenas dirigidas também tocam em 3D;
+  faltam os efeitos de seis delas (clarão, coluna, ondas, paredes de água, barco, codornizes).
 - Documentos: [ARCHITECTURE_3D](ARCHITECTURE_3D.md) · [PERFORMANCE_BUDGET](PERFORMANCE_BUDGET.md) ·
   [OPTIMIZATION_REPORT](OPTIMIZATION_REPORT.md) · [ASSET_MANIFEST](ASSET_MANIFEST.md) · [TASKS_3D](TASKS_3D.md)
 

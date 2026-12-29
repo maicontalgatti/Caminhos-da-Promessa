@@ -16,7 +16,7 @@ const FLAT_NOTICE := "Este lugar ainda não tem versão 3D: aqui o jogo segue em
 ## Passo humano (m/s x 16): no 2D os valores são de RPG visto de cima.
 const WALK := 34.0
 const RUN := 84.0
-const PROPS := ["res://assets/3d/props/props.glb", "res://assets/3d/props/props2.glb"]
+const PROPS := ["res://assets/3d/props/props.glb", "res://assets/3d/props/props2.glb", "res://assets/3d/props/scene.glb"]
 ## Luz por estado da região ("lighting") -> hora do dia que ela pede ao céu 3D.
 const LIGHT_AT := {"night": 0.88, "dusk": 0.66, "dawn": 0.05, "afternoon": 0.44}
 ## Objeto do mapa -> malha solta de props.glb.
@@ -59,6 +59,8 @@ const SOLID := {
 ## O corpo 3D destes passa da colisão do 2D: área fechada em metros, a partir do ponto do objeto (a frente já desconta o corpo de quem anda).
 const BASE := {"well": Rect2(-0.95, -1.25, 1.9, 1.68), "boat_beached": Rect2(-2.2, -1.45, 4.4, 1.83), "granary_silos": Rect2(-2.3, -2.2, 4.6, 2.44)}
 const SYNC_EVERY := 0.3
+## Moradores que andam de cajado também no 2D.
+const STAFF := ["naama", "keren", "hadar", "gadi"]
 ## Grupo que representa a multidão: (x, z, giro em graus, quem) de cada pessoa.
 const CROWDS := {
 	"crowd_group_a": [[-1.2, -0.1, 40, 0], [-0.35, -0.75, 10, 1], [0.45, 0.0, -50, 3], [1.25, -0.5, -80, 1], [0.05, 0.35, 170, 2]],
@@ -95,7 +97,9 @@ var _glints: Array[Vector3] = []
 var _sync_left := 0.0
 var _saved := {}
 var _bodies: Array[Node] = []
-var _suspended := false
+## Cena dirigida em andamento (null = nenhuma) e a cor de luz que ela pediu.
+var stage: Stage3D
+var _grade := Color.WHITE
 var _wired := {}
 var _said: Label
 var _extras: Array[Extra] = []
@@ -159,7 +163,7 @@ func attach(m: GameMap) -> bool:
 	traveler = Actor3D.new()
 	add_child(traveler)
 	traveler.setup("traveler", player, scene)
-	traveler.apply_traveler_look()
+	_on_look()
 	traveler.stepped.connect(_on_step)
 	actors.append(traveler)
 	hands = Hands3D.new()
@@ -195,8 +199,8 @@ func _tell_flat(m: GameMap) -> void:
 func detach() -> void:
 	if not active:
 		return
+	end_scene()
 	active = false
-	_suspended = false
 	Market.changed.disconnect(_on_look)
 	GameState.state_replaced.disconnect(_on_look)
 	GameState.flag_changed.disconnect(_on_flag)
@@ -239,24 +243,32 @@ func refresh_mode() -> void:
 		apply_quality()
 
 
-## Cenas dirigidas no mapa ainda são 2D: mostra o mapa antigo enquanto tocam.
-func suspend(on: bool) -> void:
-	if not active or on == _suspended:
+## Cena dirigida: o SceneDirector toca no mapa 2D escondido e o 3D mostra.
+func begin_scene(director: SceneDirector) -> void:
+	if not active or stage != null:
 		return
-	_suspended = on
-	_take_over(not on)
-	visible = not on
-	overlay.visible = not on
-	rig.current = not on
-	get_viewport().disable_3d = on
+	stage = Stage3D.new()
+	stage.begin(director, map)
+	overlay.visible = false
+	director.camera_cut.connect(rig.cut)
+
+
+func end_scene() -> void:
+	if stage == null:
+		return
+	if is_instance_valid(stage.director) and stage.director.camera_cut.is_connected(rig.cut):
+		stage.director.camera_cut.disconnect(rig.cut)
+	stage = null
+	rig.stage_zoom = 0.0
+	overlay.visible = true
+	_sync_left = 0.0
 
 
 func apply_quality() -> void:
 	if not active:
 		return
 	Graphics3D.apply_quality(get_viewport(), scene, sky)
-	if not _suspended:
-		get_window().content_scale_size = Graphics3D.ui_base()
+	get_window().content_scale_size = Graphics3D.ui_base()
 	rig.far = Graphics3D.far_plane()
 	fx.density = clampf(Graphics3D.vegetation, 0.4, 1.0)
 	scene.update_view(rig, true)
@@ -330,7 +342,7 @@ static func to_3d(p: Vector2, region: RegionScene3D) -> Vector3:
 
 ## Alguém no ponto 2D está no quadro da câmera? (rotinas que só trocam de lugar fora da vista)
 func sees(p: Vector2) -> bool:
-	return active and not _suspended and rig.is_position_in_frustum(to_3d(p, scene) + Vector3(0, 1, 0))
+	return active and rig.is_position_in_frustum(to_3d(p, scene) + Vector3(0, 1, 0))
 
 
 # --- Estado do mapa -> cena -------------------------------------------------------
@@ -345,6 +357,8 @@ func _progress() -> float:
 func _weather() -> String:
 	if force_weather != "":
 		return force_weather
+	if stage and stage.weather() != "" and not scene.interior:
+		return stage.weather()
 	return Weather.CLEAR if map.lighting_locked or scene.interior else Weather.current()
 
 
@@ -452,6 +466,10 @@ func _sync() -> void:
 	_extras = _extras.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Node).is_queued_for_deletion())
 	for e in _extras:
 		seen[e] = Actor3D.model_for(String(e.get_meta("who")))
+	var cast: Dictionary = stage.bodies if stage else {}
+	for n: Variant in cast:
+		if is_instance_valid(n) and not (n as Node).is_queued_for_deletion():
+			seen[n] = cast[n].model
 	for i in range(actors.size() - 1, 0, -1):
 		if not is_instance_valid(actors[i].source) or not seen.has(actors[i].source):
 			actors[i].queue_free()
@@ -460,11 +478,20 @@ func _sync() -> void:
 			seen.erase(actors[i].source)
 	for node: Node2D in seen:
 		if seen[node] == "":
-			_warn_missing("personagem", String(node.get("character_id")))
+			_warn_missing("personagem", String(node.get("character_id") if node is NPC else node.name))
 			continue
 		var a := Actor3D.new()
 		add_child(a)
 		a.setup(seen[node], node, scene, _who(node))
+		if cast.has(node):
+			var c: Dictionary = cast[node]
+			a.resize(c.scale)
+			if c.dark:
+				a.darken()
+			if c.staff:
+				a.give_staff(_prop_meshes.staff)
+		elif _who(node) in STAFF:
+			a.give_staff(_prop_meshes.staff)
 		actors.append(a)
 	_sync_props()
 
@@ -473,6 +500,8 @@ func _sync() -> void:
 func _who(node: Node2D) -> String:
 	if node is NPC:
 		return (node as NPC).character_id
+	if stage and stage.bodies.has(node):
+		return stage.bodies[node].who
 	return String(node.get_meta("who", ""))
 
 
@@ -575,21 +604,26 @@ func _warn_missing(kind: String, id: String) -> void:
 func _physics_process(_delta: float) -> void:
 	if not active or not is_instance_valid(player):
 		return
-	player.facing_locked = CameraRig3D.first_person() and not _suspended
+	player.facing_locked = CameraRig3D.first_person() and stage == null
 	if player.facing_locked and not player.is_blocked():
 		player.face(rig.heading())
 
 
 func _process(delta: float) -> void:
-	if not active or _suspended or not is_instance_valid(map) or not is_instance_valid(player):
+	if not active or not is_instance_valid(map) or not is_instance_valid(player):
 		return
 	_sync_left -= delta
+	if stage and stage.refresh():
+		_sync_left = 0.0
 	if _sync_left <= 0.0:
 		_sync_left = SYNC_EVERY
 		_sync()
 	traveler.visible = player.visible
 	traveler.tick(delta, 1)
-	RenderingServer.global_shader_parameter_set("v3_player", traveler.position)
+	var pan := _pan_point()
+	rig.stage_zoom = stage.zoom(player) if stage else 0.0
+	# as copas abrem para o que a cena mostra, não para o viajante
+	RenderingServer.global_shader_parameter_set("v3_player", pan if rig.stage_zoom > 0.0 and pan.is_finite() else traveler.position)
 	var partner := _partner()
 	var vel := Vector3(player.velocity.x, 0, player.velocity.y) / PX
 	rig.enabled = not player.is_blocked()
@@ -597,7 +631,7 @@ func _process(delta: float) -> void:
 	rig.pace = traveler.speed
 	if partner:
 		rig.partner_eyes = partner.top().y - partner.position.y - 0.26
-	rig.follow(traveler.position, vel, partner.position if partner else Vector3.INF, _pan_point(), delta)
+	rig.follow(traveler.position, vel, partner.position if partner else Vector3.INF, pan, delta)
 	player.input_yaw = -rig.yaw
 	# em primeira pessoa o corpo some do quadro, mas a sombra dele continua no chão
 	var inside := rig.first_amount() > 0.55
@@ -605,8 +639,14 @@ func _process(delta: float) -> void:
 	traveler.mesh.visible = not inside or sky.casts()
 	overlay.aim = inside and rig.enabled
 	_tick_actors(delta, partner)
+	_grade = stage.grade() if stage else _grade.lerp(Color.WHITE, 1.0 - exp(-delta * 3.0))
+	sky.set_grade(_grade)
+	sky.set_opening(12.0 if rig.stage_zoom > 0.0 else 0.0)
 	sky.update_sky(_progress(), _weather(), delta)
 	scene.update_view(rig)
+	fx.scene_dust.clear()
+	if stage:
+		fx.scene_dust.assign(stage.dust())
 	fx.update(delta, _weather(), sky.night_amount, sky.wind_strength(), actors, sky.casts())
 	_update_overlay(delta)
 
@@ -734,6 +774,7 @@ func _on_interacted(_who: Node, what: Interactable) -> void:
 func _on_look() -> void:
 	if traveler:
 		traveler.apply_traveler_look()
+		traveler.give_staff(_prop_meshes.staff if Market.equipped("staff") != "" else null)
 
 
 func _on_flag(flag: String, _value: Variant) -> void:
