@@ -24,6 +24,8 @@ global uniform vec4 v3_phase;
 // neblina: cor e densidade; cor na direção do sol e quanto ela rareia com a altura
 global uniform vec4 v3_fog;
 global uniform vec4 v3_haze;
+// nuvens: x = quanto a sombra delas tira do sol, y = quanto o desenho do céu se move
+global uniform vec4 v3_clouds;
 // fogueiras acesas: posição e força
 global uniform vec4 v3_fire0;
 global uniform vec4 v3_fire1;
@@ -66,6 +68,20 @@ vec3 fire_light(vec3 w, vec3 n) {
 	float la = v3_fire0.w * clamp(dot(n, a) * inversesqrt(da) * 0.6 + 0.4, 0.0, 1.0) * max(1.0 - da / 49.0, 0.0) / (0.5 + da * 0.55);
 	float lb = v3_fire1.w * clamp(dot(n, b) * inversesqrt(db) * 0.6 + 0.4, 0.0, 1.0) * max(1.0 - db / 49.0, 0.0) / (0.5 + db * 0.55);
 	return FIRE * (la + lb);
+}
+
+// Sombra das nuvens que passam: 1 = sol aberto. A mancha depende só do ponto e do tempo,
+// então chão, casas, copas e gente escurecem juntos. A velocidade é fixa: se seguisse a
+// força do vento, as manchas saltariam a cada mudança de tempo.
+float cloud_sun(vec3 w) {
+	if (v3_clouds.x <= 0.0) {
+		return 1.0;
+	}
+	vec2 p = w.xz - v3_sun_dir.xz / max(v3_sun_dir.y, 0.2) * w.y - v3_wind.xy * TIME * 1.6;
+	p *= 0.085;
+	p += vec2(sin(p.y * 1.7 + 1.3), sin(p.x * 1.3 + 4.1)) * 0.55;
+	float n = sin(p.x) * sin(p.y * 0.83 + 0.7) + 0.45 * sin(p.x * 2.3 + p.y * 1.1) * sin(p.y * 2.9 - p.x * 0.6);
+	return 1.0 - v3_clouds.x * smoothstep(-0.10, 0.50, n);
 }
 
 // sRGB -> linear, para tudo o que vem de textura de cor.

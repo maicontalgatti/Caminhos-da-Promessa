@@ -19,6 +19,7 @@ uniform float tail = 0.0;
 varying vec3 world_pos;
 varying vec3 local_pos;
 varying float along;
+varying float cloud_v;
 
 void vertex() {
 	local_pos = VERTEX;
@@ -34,6 +35,7 @@ void vertex() {
 		along = t;
 	}
 	world_pos = w;
+	cloud_v = cloud_sun(w);
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(w, 1.0);
 }
 
@@ -54,12 +56,12 @@ void fragment() {
 		foam = 0.25 + 0.35 * along;
 	}
 	float fres = 0.03 + 0.97 * pow(1.0 - clamp(dot(view, n), 0.0, 1.0), 5.0);
-	vec3 light = hemi_ambient(n) + v3_sun.rgb * max(dot(n, v3_sun_dir.xyz), 0.0) * 0.6;
+	vec3 light = hemi_ambient(n) + v3_sun.rgb * cloud_v * max(dot(n, v3_sun_dir.xyz), 0.0) * 0.6;
 	vec3 body = mix(vec3(0.060, 0.075, 0.062), vec3(0.018, 0.040, 0.042), level) * light;
 	vec3 r = reflect(-view, n);
 	vec3 sky = mix(v3_fog.rgb, v3_amb_sky.rgb * 1.5, clamp(r.y, 0.0, 1.0));
 	float glint = pow(max(dot(r, v3_sun_dir.xyz), 0.0), 220.0);
-	vec3 lit = mix(body, sky, clamp(fres + 0.10, 0.0, 1.0)) + v3_sun.rgb * glint * 3.0 + foam * light * 0.55;
+	vec3 lit = mix(body, sky, clamp(fres + 0.10, 0.0, 1.0)) + v3_sun.rgb * cloud_v * glint * 3.0 + foam * light * 0.55;
 	if (v3_fire0.w + v3_fire1.w > 0.0) {
 		lit += fire_light(world_pos, n) * 0.10;
 	}

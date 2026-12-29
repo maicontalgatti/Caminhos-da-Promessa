@@ -217,6 +217,7 @@ func _run_view3d() -> void:
 		vt.test_presets()
 		vt.test_sun_matches_bakes()
 		vt.test_shader_variants()
+		vt.test_clouds()
 		vt.test_joints_bend_like_people()
 		vt.test_mouse_speed()
 		await vt.test_attach_and_detach()

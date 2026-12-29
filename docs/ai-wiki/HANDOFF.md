@@ -45,9 +45,10 @@ O criador já confirmou o vulto no barco (ADR-036) e os ecos entre épocas (ADR-
 
 ## Versão 3D (branch `feature/3d-migration`)
 Frente paralela, com passagem própria em [docs/3d/TASKS_3D.md](../3d/TASKS_3D.md): **para continuar em outro computador, use o prompt de [CONTINUAR_3D](../3d/CONTINUAR_3D.md)**.
-- **Última tarefa (2026-12-28):** gestos das mãos e os 11 mapas que faltavam (oito regiões e três interiores); agora os 15 abrem em 3D. Depois, a pedido do criador, a passada (as pernas abriam para os lados).
-- **Testes nesta branch:** `tools/run_tests.sh` (Linux) 3192/3192 em 14 seções, fluxo 31/31, validação, fábrica e sons sem erros.
+- **Última tarefa (2026-12-29):** etapa 1 do ROADMAP_3D, nuvens em movimento com sombra no chão.
+- **Antes (2026-12-28):** gestos das mãos e os 11 mapas que faltavam (oito regiões e três interiores); agora os 15 abrem em 3D. Depois, a pedido do criador, a passada (as pernas abriam para os lados).
+- **Testes nesta branch:** `tools/run_tests.sh` (Linux) 3208/3208 em 14 seções, fluxo 31/31, validação, fábrica e sons sem erros.
 - **Não feito:** executável com as regiões novas; regiões novas jogadas por uma pessoa (só fotos e testes); cenas dirigidas em 3D; `check_wiki.ps1` (sem PowerShell nesta máquina); teste nas máquinas-alvo (HD 4400 e UHD 630).
 - **Git:** tudo enviado, inclusive os gestos, os mapas novos e a passada; [PR #8](https://github.com/maicontalgatti/Caminhos-da-Promessa/pull/8) para a `main`. A seção "Git" acima fala da pasta do 2D, que continua sem commit.
-- **Pedido novo (2026-12-29), só planejado:** nada voltar para o 2D no modo 3D (faltam as cenas dirigidas) e 11 efeitos visuais.
-- **Próxima ação:** seguir o [ROADMAP_3D](../3d/ROADMAP_3D.md), a partir da etapa 1; em paralelo, jogar as dez experiências no 3D.
+- **Pedido em andamento (2026-12-29):** nada voltar para o 2D no modo 3D (faltam as cenas dirigidas) e 11 efeitos visuais.
+- **Próxima ação:** seguir o [ROADMAP_3D](../3d/ROADMAP_3D.md), a partir da etapa 2; em paralelo, jogar as dez experiências no 3D.

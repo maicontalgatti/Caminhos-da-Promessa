@@ -8,11 +8,13 @@ varying vec3 world_pos;
 varying float depth;
 varying float wide;
 varying vec4 fog_v;
+varying float cloud_v;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	depth = COLOR.r * 3.0;
 	wide = COLOR.g;
+	cloud_v = cloud_sun(world_pos);
 	fog_v = aerial(world_pos, CAMERA_POSITION_WORLD);
 }
 
@@ -38,7 +40,7 @@ void fragment() {
 	vec2 s = ripple(p, TIME, amp * mix(0.6, 1.25, gust));
 	vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
 	float fres = 0.03 + 0.97 * pow(1.0 - clamp(dot(view, n), 0.0, 1.0), 5.0);
-	vec3 light = hemi_ambient(n) + v3_sun.rgb * max(v3_sun_dir.y, 0.0) * 0.55;
+	vec3 light = hemi_ambient(n) + v3_sun.rgb * cloud_v * max(v3_sun_dir.y, 0.0) * 0.55;
 	vec3 body = mix(vec3(0.070, 0.088, 0.060), vec3(0.012, 0.050, 0.060), smoothstep(0.0, 1.5, depth)) * light;
 	vec3 r = reflect(-view, n);
 	r.y = abs(r.y);
@@ -46,7 +48,7 @@ void fragment() {
 	vec3 low = mix(v3_fog.rgb, v3_haze.rgb, toward * toward * toward);
 	vec3 sky = mix(low, v3_amb_sky.rgb * 1.35, smoothstep(0.0, 0.55, r.y));
 	vec3 lit = mix(body, sky, clamp(fres + 0.02 + (1.0 - wide) * 0.16, 0.0, 1.0));
-	lit += v3_sun.rgb * (pow(toward, 260.0) * 4.0 + pow(toward, 28.0) * 0.05);
+	lit += v3_sun.rgb * cloud_v * (pow(toward, 260.0) * 4.0 + pow(toward, 28.0) * 0.05);
 	// a marola que lambe a margem: só onde há água aberta por perto (COLOR.g)
 	float wash = depth + 0.05 * sin(p.x * 1.9 + TIME * 0.6) + 0.05 * sin(TIME * 0.9 + p.x * 0.45 + p.y * 0.4);
 	float foam = smoothstep(0.10, 0.02, abs(wash - 0.11)) * (0.5 + 0.5 * sin(p.x * 7.0 + p.y * 9.0 + sin(p.x * 2.3) * 3.0)) * wide;

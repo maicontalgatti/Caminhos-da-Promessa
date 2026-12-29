@@ -1,6 +1,6 @@
 # Mapa de próximos passos da versão 3D
 
-Escrito em 2026-12-29 para outra máquina continuar. **Nada deste mapa foi implementado ainda.**
+Escrito em 2026-12-29 para outra máquina continuar. O que já foi feito está marcado na tabela.
 Para começar uma sessão nova, use o prompt de [CONTINUAR_3D](CONTINUAR_3D.md). Cuidados e pendências antigas: [TASKS_3D](TASKS_3D.md).
 
 ## O que o criador pediu (2026-12-29)
@@ -19,7 +19,7 @@ Fazer uma por vez, na ordem, com commit no fim de cada uma. As etapas 1, 3, 4 e 
 
 | # | Etapa | Detalhe | Situação |
 |---|---|---|---|
-| 1 | Nuvens em movimento com sombra no chão | B1 | [ ] |
+| 1 | Nuvens em movimento com sombra no chão | B1 | [x] 2026-12-29 |
 | 2 | Cenas dirigidas em 3D: base e as cenas simples | A1 a A4 | [ ] |
 | 3 | Partículas novas e vapor | B2, B3 | [ ] |
 | 4 | Raios de luz | B4 | [ ] |
@@ -122,15 +122,16 @@ A lista "Fora do projeto" do [PERFORMANCE_BUDGET](PERFORMANCE_BUDGET.md) continu
 | Lente anamórfica | Adaptar | B8 |
 
 ### B1. Nuvens em movimento com sombra no chão
-Hoje o céu é uma foto parada por fase do dia (`scripts/view3d/shaders/sky.gdshader`). O 2D já tem sombra de nuvem (`scripts/world/weather_fx.gd`, estado `clouds`); no 3D esse estado só enfraquece o sol.
-- [ ] **Sombra:** função em `scripts/view3d/shaders/common.gdshaderinc` que devolve de 0 a 1 conforme a posição no mundo, o vento (`v3_wind`) e o tempo. Multiplicar por ela tudo o que usa `v3_sun`: `terrain_body`, `surface_body`, `foliage_body`,
+**Feito em 2026-12-29.** `cloud_sun()` em `common.gdshaderinc`, força e movimento em `v3_clouds`; `TIME` no céu não pesou, então `AT_CUBEMAP_PASS` não foi preciso.
+Como era: o céu é uma foto parada por fase do dia (`scripts/view3d/shaders/sky.gdshader`). O 2D já tem sombra de nuvem (`scripts/world/weather_fx.gd`, estado `clouds`); no 3D esse estado só enfraquece o sol.
+- [x] **Sombra:** função em `scripts/view3d/shaders/common.gdshaderinc` que devolve de 0 a 1 conforme a posição no mundo, o vento (`v3_wind`) e o tempo. Multiplicar por ela tudo o que usa `v3_sun`: `terrain_body`, `surface_body`, `foliage_body`,
   `grass_body`, `actor_body`, `impostor`, `open_water` e `water`.
-- [ ] Aplicar nos **dois caminhos**: no bloco `#ifdef FAST` e dentro de `light()`. Por pixel no chão; por vértice no resto sai mais barato.
-- [ ] Variável global nova tem de ser declarada em `project.godot`, junto das outras `v3_`, senão o shader não compila. Valor neutro em `SkyLight3D._apply_interior()`.
-- [ ] Força conforme o tempo: pouca em `clear`, bastante em `clouds`, nenhuma em `rain`, `mist` e `dust` (céu já fechado) e à noite.
-- [ ] **Armadilha:** `SkyLight3D.update_sky()` sai cedo quando nada mudou. O deslocamento não pode ser calculado ali; usar `TIME` no shader.
-- [ ] **Céu:** o sol está pintado no centro da foto. Girar a foto levaria o sol junto. Distorcer só as nuvens (duas amostras alternadas que deslizam e voltam), sem mexer perto do sol nem no horizonte.
-- [ ] **Armadilha:** céu que usa `TIME` pode fazer o motor refazer o mapa de luz do céu a cada quadro. O jogo não usa essa luz; medir e, se pesar, desviar com `AT_CUBEMAP_PASS`.
+- [x] Aplicar nos **dois caminhos**: no bloco `#ifdef FAST` e dentro de `light()`. Por pixel no chão; por vértice no resto sai mais barato.
+- [x] Variável global nova tem de ser declarada em `project.godot`, junto das outras `v3_`, senão o shader não compila. Valor neutro em `SkyLight3D._apply_interior()`.
+- [x] Força conforme o tempo: pouca em `clear`, bastante em `clouds`, nenhuma em `rain`, `mist` e `dust` (céu já fechado) e à noite.
+- [x] **Armadilha:** `SkyLight3D.update_sky()` sai cedo quando nada mudou. O deslocamento não pode ser calculado ali; usar `TIME` no shader.
+- [x] **Céu:** o sol está pintado no centro da foto. Girar a foto levaria o sol junto. Distorcer só as nuvens (duas amostras alternadas que deslizam e voltam), sem mexer perto do sol nem no horizonte.
+- [x] **Armadilha:** céu que usa `TIME` pode fazer o motor refazer o mapa de luz do céu a cada quadro. O jogo não usa essa luz; medir e, se pesar, desviar com `AT_CUBEMAP_PASS`.
 
 ### B2. Partículas
 Padrão da casa em `scripts/view3d/effects3d.gd`: um `MultiMesh` por tipo, uma chamada de desenho, e o shader `puff.gdshader` com um `mode` por efeito (0 fumaça, 1 chama, 2 vaga-lume, 3 pegada). O próximo livre é o 4.

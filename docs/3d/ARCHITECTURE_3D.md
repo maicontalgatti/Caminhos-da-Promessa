@@ -54,6 +54,9 @@ Era essa a causa da imagem lavada e amarelada. Os shaders do projeto (`scripts/v
 
 Como a curva está no shader, nenhum nível até o Médio precisa de quadro intermediário, que é caro em GPU integrada.
 
+**Nuvens:** `cloud_sun(ponto)` devolve quanto do sol passa ali, e todo material multiplica o sol por ela nos dois caminhos. A força vem de `SkyLight3D.WEATHER` por `v3_clouds`.
+Material novo que use `v3_sun` precisa fazer o mesmo, senão fica claro no meio da sombra.
+
 ### Dois caminhos de shader
 | | Uma passada (`*_fast.gdshader`) | Completo |
 |---|---|---|

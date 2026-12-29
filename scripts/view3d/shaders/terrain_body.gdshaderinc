@@ -156,6 +156,7 @@ void fragment() {
 		baked = mix(baked, dot(sm, v3_phase), k);
 		puddle = wet * smoothstep(0.54, 0.70, wear.x + c.r * 0.16) * (1.0 - kp * 0.5) * k;
 	}
+	baked *= cloud_sun(world_pos);
 	col *= 1.0 - wet * 0.36 - puddle * 0.24;
 	rough = mix(mix(rough, 0.55, wet * 0.6), 0.10, puddle);
 	vec3 lit = col * hemi_ambient(n) * bounce(ao, col);

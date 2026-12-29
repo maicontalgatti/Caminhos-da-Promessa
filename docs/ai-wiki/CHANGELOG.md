@@ -3,6 +3,11 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-29 — Versão 3D: nuvens em movimento (branch `feature/3d-migration`)
+- **Sombra das nuvens** passando pelo chão, casas, árvores, água e pessoas: leve com sol, forte com nuvens, nenhuma com chuva, neblina, areia, à noite ou dentro de casa.
+- **Céu:** as nuvens se movem devagar com o vento.
+- Suíte 3208/3208, fluxo 31/31. Custo de uns 5% do FPS no Baixo e 3% no Médio.
+
 ## 2026-12-28 — Versão 3D: passada (branch `feature/3d-migration`)
 - **Andar e correr:** as pernas não abrem mais para os lados; os pés pisam quase na mesma linha e os cotovelos ficam junto do corpo. Vale para todas as pessoas.
 - **Poço, barco na areia e silos:** o viajante para na borda, em vez de entrar nas pedras.

@@ -103,6 +103,15 @@ Uma rodada, 1280×720, quatro ou cinco pontos por região (dois no interior), 1 
 - Todas abaixo de 150 desenhos. As mais pesadas em triângulos são o acampamento do mar (até 30 pessoas e animais) e o deserto; com 18 ou mais em cena, só quem está a menos de 15 m faz sombra dinâmica.
 - Não medido: 1080p, Mínimo, Alto e Ultra nestas regiões, e qualquer uma delas nas máquinas-alvo.
 
+### Efeitos do ROADMAP (outro computador, 2026-12-29)
+Notebook Linux (Debian 13) com Intel Graphics RPL-P, bem mais rápida que a UHD das outras tabelas: **só vale comparar antes com depois**.
+Aldeia, 1280×720, tempo limpo, duas rodadas de cada.
+
+| Etapa | Nível | FPS antes | FPS depois | GPU antes (ms) | GPU depois (ms) | Pior 1% depois (ms) |
+|---|---|---|---|---|---|---|
+| 1. Nuvens | Baixo | 457 e 464 | 437 e 436 | 1,49 | 1,65 | 4,0 |
+| | Médio | 326 e 328 | 318 e 317 | 2,39 | 2,47 | 5,3 |
+
 ### NVIDIA MX230, 1920×1080 (só depois)
 | Nível | FPS | ms | Pior 1% (ms) | Desenhos |
 |---|---|---|---|---|

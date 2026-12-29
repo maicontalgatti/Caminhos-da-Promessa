@@ -24,6 +24,7 @@ varying vec3 world_n;
 varying float sun_v;
 varying vec4 fog_v;
 varying float depth_v;
+varying float cloud_v;
 #ifndef FAST
 varying vec3 l_base;
 varying vec3 l_color;
@@ -46,6 +47,8 @@ void vertex() {
 		float seen = clamp(dot(textureLod(sun_mask, q, 2.0), v3_phase) * 1.2, 0.35, 1.0);
 		sun_v = clamp(dot(world_n, v3_sun_dir.xyz), 0.0, 1.0) * seen;
 	}
+	cloud_v = cloud_sun(world_pos);
+	sun_v *= cloud_v;
 	fog_v = aerial(world_pos, CAMERA_POSITION_WORLD);
 	depth_v = distance(world_pos, CAMERA_POSITION_WORLD);
 }
@@ -117,7 +120,7 @@ void fragment() {
 	vec3 lit = c * hemi_ambient(world_n) * bounce(ao, c);
 	// pano fino contra o sol acende por baixo
 	if (la == 10 || la == 11) {
-		lit += c * v3_sun.rgb * max(-world_n.y, 0.0) * (la == 10 ? 0.22 : 0.16) * max(v3_sun_dir.y, 0.0);
+		lit += c * v3_sun.rgb * cloud_v * max(-world_n.y, 0.0) * (la == 10 ? 0.22 : 0.16) * max(v3_sun_dir.y, 0.0);
 	}
 	if (v3_fire0.w + v3_fire1.w > 0.0) {
 		lit += c * fire_light(world_pos, world_n);
@@ -149,7 +152,7 @@ void light() {
 		// perto, sombra dinâmica nítida; além dela, o sol assado por vértice
 		float far = smoothstep(16.0, 28.0, depth_v);
 		float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-		float s = min(ATTENUATION, 1.0);
+		float s = min(ATTENUATION, 1.0) * cloud_v;
 		vec3 lit = l_base + l_color * v3_sun.rgb * mix(s * nl, sun_v, far);
 		if (ROUGHNESS < 0.80) {
 			float a = max(ROUGHNESS * ROUGHNESS, 0.03);

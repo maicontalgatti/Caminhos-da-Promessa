@@ -62,7 +62,7 @@ void vertex() {
 	root = mix(mix(vec3(0.150, 0.125, 0.070), vec3(0.085, 0.088, 0.034), 1.0 - smoothstep(0.30, 0.54, c.b)), vec3(0.205, 0.150, 0.095), c.r) * g;
 	tint = mix(vec3(0.80, 0.86, 0.80), vec3(1.12, 1.06, 0.94), v) * mix(1.0, 0.86, step(0.5, fract(v * 13.0)));
 	shade = mix(0.62, 1.0, top) * mix(0.45, 1.0, c.a);
-	sun_v = dot(textureLod(sun_mask, q, 1.0), v3_phase) * mix(0.55, 1.0, top);
+	sun_v = dot(textureLod(sun_mask, q, 1.0), v3_phase) * mix(0.55, 1.0, top) * cloud_sun(base);
 	fog_v = aerial(w, CAMERA_POSITION_WORLD);
 	POSITION = keep < 0.02 ? vec4(2.0, 2.0, 2.0, 1.0) : PROJECTION_MATRIX * VIEW_MATRIX * vec4(w, 1.0);
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;

@@ -271,6 +271,25 @@ func _shot_poeira() -> void:
 	await wait(3.0)
 
 
+## Sombras de nuvem no chão, do alto e em dois instantes: as manchas têm de ter andado.
+func _shot_nuvens() -> void:
+	view.force_weather = "clouds"
+	await put(30, 27.0, 0.3, 24.0, 12.0)
+	await wait(3.5)
+	await snap("nuvens_0")
+	await wait(4.0)
+	await snap("nuvens_1")
+	view.rig.set_first_person(true)
+	view.rig.set_orbit(0.3, -14.0)
+	await wait(0.6)
+	await snap("nuvens_ceu_0")
+	await wait(10.0)
+	await snap("nuvens_ceu_1")
+	view.rig.set_first_person(false)
+	view.force_weather = "clear"
+	await wait(3.0)
+
+
 func _shot_nevoa() -> void:
 	view.force_weather = "mist"
 	view.force_progress = 0.05

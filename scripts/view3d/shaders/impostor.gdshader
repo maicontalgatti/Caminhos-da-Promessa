@@ -26,7 +26,7 @@ void vertex() {
 	local = UV;
 	UV = (vec2(INSTANCE_CUSTOM.x + 0.5 + (UV.x - 0.5) * flip * 0.97, INSTANCE_CUSTOM.z + mix(0.015, 0.985, UV.y))) * 0.25;
 	tint = mix(vec3(0.80, 0.84, 0.84), vec3(1.18, 1.10, 0.96), fract(v * 7.3)) * mix(0.88, 1.12, fract(v * 23.1));
-	sun_v = dot(textureLod(hills_sun, (o.xz - hills_rect.xy) / hills_rect.z, 0.0), v3_phase);
+	sun_v = dot(textureLod(hills_sun, (o.xz - hills_rect.xy) / hills_rect.z, 0.0), v3_phase) * cloud_sun(o);
 	// larguras e alturas diferentes: a mesma foto não se reconhece duas vezes
 	vec3 w = o + (r * VERTEX.x * mix(0.86, 1.18, fract(v * 11.7)) + vec3(0.0, VERTEX.y * mix(0.86, 1.14, fract(v * 5.9)), 0.0)) * s;
 	fog_v = aerial(w, CAMERA_POSITION_WORLD);

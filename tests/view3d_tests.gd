@@ -542,6 +542,28 @@ func _trough(view: View3D) -> void:
 	await wait(2)
 
 
+## Sombra das nuvens: segue o tempo que faz, some à noite e dentro de casa, e toda
+## variável global dos shaders está declarada no projeto (sem isso nada compila).
+func test_clouds() -> void:
+	var sky := SkyLight3D.new()
+	r.add_child(sky)
+	var got := {}
+	for w: String in SkyLight3D.WEATHER:
+		sky.update_sky(0.35, w, 0.0, true)
+		got[w] = sky.clouds.x
+	check(got.clouds > got.clear and got.clear > 0.0, "a sombra das nuvens é leve com sol e forte com nuvens")
+	check(is_zero_approx(got.rain) and is_zero_approx(got.mist) and is_zero_approx(got.dust), "chuva, neblina e areia não têm sombra de nuvem")
+	sky.update_sky(0.88, "clouds", 0.0, true)
+	check(sky.night_amount > 0.99 and sky.clouds.is_zero_approx(), "à noite não há sombra de nuvem e as estrelas ficam paradas")
+	sky.interior = true
+	sky.update_sky(0.35, "clouds", 0.0, true)
+	check(sky.clouds.is_zero_approx(), "dentro de casa não há sombra de nuvem")
+	sky.queue_free()
+	var re := RegEx.create_from_string("global uniform \\w+ (\\w+);")
+	for m in re.search_all(FileAccess.get_file_as_string(Materials3D.SHADERS + "common.gdshaderinc")):
+		check(ProjectSettings.has_setting("shader_globals/" + m.get_string(1)), "%s está declarada em project.godot" % m.get_string(1))
+
+
 func test_shader_variants() -> void:
 	for n in ["surface", "terrain", "foliage", "grass", "actor"]:
 		check(ResourceLoader.exists(Materials3D.SHADERS + n + ".gdshader") and ResourceLoader.exists(Materials3D.SHADERS + n + "_fast.gdshader"),

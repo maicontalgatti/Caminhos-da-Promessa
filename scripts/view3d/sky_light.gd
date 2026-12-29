@@ -15,11 +15,12 @@ const LOOK := {
 	"evening": {"sun": Vector3(-0.93, 0.36, 15), "color": Color("FFCFA6"), "energy": 1.75, "sky": Color("93A3CC"), "sky_e": 0.98, "ground": Color("806E62"), "ground_e": 0.78, "fog": Color("A9A3AE"), "haze": Color("F2BE8A"), "fog_d": 0.0031, "low": 0.020},
 	"night": {"sun": Vector3(0.35, 0.94, 58), "color": Color("A9BEE8"), "energy": 0.62, "sky": Color("5A6F9C"), "sky_e": 0.86, "ground": Color("3A4050"), "ground_e": 0.75, "fog": Color("232D42"), "haze": Color("36435E"), "fog_d": 0.0046, "low": 0.020},
 }
-## Tempo: (sol, ambiente, neblina x, véu do céu, vento, umidade)
+## Tempo: (sol, ambiente, neblina x, véu do céu, vento, umidade, sombra das nuvens).
+## Com nuvens soltas o sol brilha nos vãos; chuva, neblina e areia já fecham o céu inteiro.
 const WEATHER := {
-	"clear": [1.0, 1.0, 1.0, 0.0, 0.18, 0.0], "clouds": [0.55, 1.05, 1.3, 0.55, 0.30, 0.0],
-	"mist": [0.45, 1.05, 7.5, 0.80, 0.08, 0.15], "wind": [0.95, 1.0, 1.4, 0.10, 0.95, 0.0],
-	"rain": [0.22, 0.92, 2.6, 0.94, 0.55, 1.0], "dust": [0.55, 0.95, 8.0, 0.85, 1.0, 0.0],
+	"clear": [1.0, 1.0, 1.0, 0.0, 0.18, 0.0, 0.32], "clouds": [0.82, 1.05, 1.3, 0.55, 0.30, 0.0, 0.72],
+	"mist": [0.45, 1.05, 7.5, 0.80, 0.08, 0.15, 0.0], "wind": [0.95, 1.0, 1.4, 0.10, 0.95, 0.0, 0.42],
+	"rain": [0.22, 0.92, 2.6, 0.94, 0.55, 1.0, 0.0], "dust": [0.55, 0.95, 8.0, 0.85, 1.0, 0.0, 0.0],
 }
 
 ## Dentro de casa: sem sol nem neblina, só a claridade assada da porta, das janelas e o fogo.
@@ -31,6 +32,7 @@ var sky_mat := ShaderMaterial.new()
 var phase_weight := Vector4(0, 1, 0, 0)
 var night_amount := 0.0
 var sun_energy := 1.0
+var clouds := Vector4.ZERO
 var _world := WorldEnvironment.new()
 var _w: Array = WEATHER.clear.duplicate()
 var _wind_dir := Vector2(0.86, 0.50)
@@ -129,6 +131,9 @@ func _apply(pa: String, pb: String, t: float) -> void:
 	night_amount = (1.0 - t if pa == "night" else 0.0) + (t if pb == "night" else 0.0)
 	if pa == pb:
 		night_amount = 1.0 if pa == "night" else 0.0
+	# à noite não há sombra de nuvem, e as estrelas da foto ficam paradas
+	clouds = Vector4(float(_w[6]) * (1.0 - night_amount), 1.0 - night_amount, 0.0, 0.0)
+	_global("v3_clouds", clouds)
 	var amb := float(_w[1])
 	# cores em luz linear: os shaders recebem o valor pronto para somar
 	var sky_c := (a.sky as Color).srgb_to_linear() * float(a.sky_e)
@@ -167,6 +172,8 @@ func _apply_interior() -> void:
 	_global("v3_phase", phase_weight)
 	_global("v3_sun", Vector4(0, 0, 0, 1))
 	_global("v3_sun_dir", Vector4(0, 1, 0, 0))
+	clouds = Vector4.ZERO
+	_global("v3_clouds", clouds)
 	var k := 0.85 if tent else 1.0
 	_global("v3_amb_sky", Vector4(1.02, 0.96, 0.86, 1.0) * k)
 	_global("v3_amb_ground", Vector4(0.56, 0.47, 0.37, 1.0) * k)

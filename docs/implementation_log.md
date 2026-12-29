@@ -1,5 +1,25 @@
 # Histórico de implementação
 
+## 2026-12-29 — Versão 3D: nuvens em movimento (Claude, branch `feature/3d-migration`)
+
+### Pedido
+Seguir o ROADMAP_3D, etapa 1. Antes, as duas pontas da branch (passada, no Linux; plano, no GitHub) foram juntadas com um merge comum.
+
+### O que mudou
+- `cloud_sun()` (`common.gdshaderinc`): mancha de sombra calculada pelo ponto no mundo e pelo tempo, sem textura. Por pixel no chão, por vértice no resto, nos dois caminhos de shader.
+- Variável global nova `v3_clouds` (x = força da sombra, y = movimento do céu), zerada à noite e nos interiores.
+- `WEATHER` em `sky_light.gd` ganhou a força da sombra por tempo. Com `clouds` o sol subiu de 0,55 para 0,82: a sombra agora vem das manchas, e os vãos ficam claros.
+- Céu: as nuvens da foto deslizam em duas amostras alternadas; perto do sol e do horizonte a foto fica parada.
+- `play_shot`: momento `nuvens`.
+
+### Verificado
+- Suíte 3208/3208 (`view3d` 369), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos no Baixo e no Médio: manhã, dia, tarde, noite e tempo nublado na aldeia; margem da Galileia. As manchas e as nuvens andam entre duas fotos; a noite não mudou.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
 ## 2026-12-28 — Versão 3D: passada (Claude, branch `feature/3d-migration`)
 
 ### Pedido

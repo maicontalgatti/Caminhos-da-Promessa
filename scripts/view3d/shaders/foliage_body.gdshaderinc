@@ -16,6 +16,7 @@ varying vec3 tint;
 varying vec3 world_pos;
 varying vec4 fog_v;
 varying float shade;
+varying float cloud_v;
 #ifndef FAST
 varying vec3 l_base;
 varying vec3 l_color;
@@ -55,6 +56,7 @@ void vertex() {
 	float own2 = fract(own * 7.31);
 	tint = mix(vec3(0.84, 0.87, 0.84), vec3(1.12, 1.07, 0.96), COLOR.g) * mix(vec3(0.86, 0.90, 0.92), vec3(1.16, 1.08, 0.92), own) * mix(0.90, 1.10, own2);
 	shade = COLOR.r;
+	cloud_v = cloud_sun(w);
 	fog_v = aerial(w, cam);
 	POSITION = keep < 0.02 ? vec4(2.0, 2.0, 2.0, 1.0) : PROJECTION_MATRIX * VIEW_MATRIX * vec4(w, 1.0);
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
@@ -86,7 +88,7 @@ void fragment() {
 	vec3 view_w = normalize(CAMERA_POSITION_WORLD - world_pos);
 	float through = pow(clamp(dot(view_w, -v3_sun_dir.xyz) * 0.5 + 0.5, 0.0, 1.0), 3.0) * 0.5;
 	// sem a sombra das folhas umas nas outras, um pouco menos de sol equilibra a copa
-	lit += c * v3_sun.rgb * (0.84 * clamp(nl * 0.80 + 0.20, 0.0, 1.0) + through * vec3(0.80, 0.85, 0.38));
+	lit += c * v3_sun.rgb * cloud_v * (0.84 * clamp(nl * 0.80 + 0.20, 0.0, 1.0) + through * vec3(0.80, 0.85, 0.38));
 	ALBEDO = finish(lit, fog_v);
 #else
 	NORMAL = normalize(NORMAL);
@@ -103,7 +105,7 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		float front = clamp(dot(NORMAL, LIGHT) * 0.75 + 0.25, 0.0, 1.0);
 		float through = pow(clamp(dot(VIEW, -LIGHT) * 0.5 + 0.5, 0.0, 1.0), 3.0) * 0.5;
-		vec3 lit = l_base + l_color * v3_sun.rgb * min(ATTENUATION, 1.0) * (front + through * vec3(0.95, 1.0, 0.45));
+		vec3 lit = l_base + l_color * v3_sun.rgb * min(ATTENUATION, 1.0) * cloud_v * (front + through * vec3(0.95, 1.0, 0.45));
 		DIFFUSE_LIGHT += sun_pass(lit, l_base, fog_v);
 	}
 }

@@ -33,6 +33,8 @@ varying vec3 world_n;
 varying float skin;
 varying vec3 world_pos;
 varying vec4 fog_v;
+// sol que chega à pessoa: sombra assada do chão e nuvem que passa
+varying float sun_v;
 #ifndef FAST
 varying vec3 l_base;
 varying vec3 l_color;
@@ -46,6 +48,11 @@ void vertex() {
 	world_n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	fog_v = aerial(world_pos, CAMERA_POSITION_WORLD);
+#ifdef STUDIO
+	sun_v = sun_here;
+#else
+	sun_v = sun_here * cloud_sun(world_pos);
+#endif
 }
 
 void fragment() {
@@ -95,11 +102,11 @@ void fragment() {
 	vec3 wn = normalize(world_n);
 	float nl = dot(wn, SUN_DIR);
 	vec3 wrap = mix(vec3(clamp(nl, 0.0, 1.0)), clamp((vec3(nl) + vec3(0.28, 0.21, 0.18)) / vec3(1.28, 1.21, 1.18), 0.0, 1.0), skin);
-	lit += c * SUN_RGB * sun_here * wrap;
+	lit += c * SUN_RGB * sun_v * wrap;
 	if (rough < 0.7) {
 		vec3 view_w = normalize(CAMERA_POSITION_WORLD - world_pos);
 		float h = max(dot(wn, normalize(view_w + SUN_DIR)), 0.0);
-		lit += SUN_RGB * sun_here * spec * (rough < 0.2 ? pow(h, 120.0) * 0.8 : pow(h, 14.0) * 0.06) * max(nl, 0.0);
+		lit += SUN_RGB * sun_v * spec * (rough < 0.2 ? pow(h, 120.0) * 0.8 : pow(h, 14.0) * 0.06) * max(nl, 0.0);
 	}
 	ALBEDO = finish(lit, MIST);
 #else
@@ -119,7 +126,7 @@ void fragment() {
 void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		float nl = dot(NORMAL, LIGHT);
-		float s = min(ATTENUATION, 1.0) * sun_here;
+		float s = min(ATTENUATION, 1.0) * sun_v;
 		// a pele espalha a luz: o limite da sombra é mais largo e avermelhado
 		vec3 wrap = mix(vec3(clamp(nl, 0.0, 1.0)), clamp((vec3(nl) + vec3(0.28, 0.21, 0.18)) / vec3(1.28, 1.21, 1.18), 0.0, 1.0), skin);
 		vec3 lit = l_base + l_color * v3_sun.rgb * s * wrap;
