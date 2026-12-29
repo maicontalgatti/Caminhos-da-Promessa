@@ -4,7 +4,34 @@ render_mode unshaded, fog_disabled, blend_mix, depth_draw_never, cull_disabled, 
 // Sem leitura do fundo da cena: a transparência vem da profundidade gravada na malha.
 #include "common.gdshaderinc"
 
+uniform sampler2D sky_a : filter_linear, repeat_enable;
+uniform sampler2D sky_b : filter_linear, repeat_enable;
+uniform float blend = 0.0;
+uniform float yaw_a = 0.0;
+uniform float yaw_b = 0.0;
+uniform vec4 veil = vec4(0.6, 0.6, 0.6, 0.0);
+uniform vec3 grade = vec3(1.0);
+
+// O céu que a água reflete: a mesma foto do fundo, com o véu do tempo e a bruma do horizonte.
+vec3 mirrored(vec3 r, float toward) {
+	vec3 c = pano(sky_a, r, yaw_a);
+	if (blend > 0.001) {
+		c = mix(c, pano(sky_b, r, yaw_b), blend);
+	}
+	c = untone(mix(c * grade, veil.rgb, veil.a));
+	// água não é espelho limpo: perde parte do azul do alto do céu
+	c = mix(c, vec3(dot(c, vec3(0.30, 0.55, 0.15))) * vec3(0.94, 1.0, 1.04), 0.48);
+	return mix(mix(v3_fog.rgb, v3_haze.rgb, toward * toward * toward), c, smoothstep(0.0, 0.22, r.y));
+}
+
+// As mesmas de Sea3D.WAVES: direção (xz), número de onda e parte da altura.
+const vec4 WAVES[5] = vec4[](
+	vec4(0.940, 0.342, 0.571, 0.400), vec4(0.966, -0.259, 0.861, 0.245), vec4(0.574, 0.819, 1.232, 0.165),
+	vec4(0.174, 0.985, 1.611, 0.110), vec4(0.643, -0.766, 2.027, 0.080));
+
 varying vec3 world_pos;
+varying vec2 swell;
+varying float crest;
 varying float depth;
 varying float wide;
 varying vec4 fog_v;
@@ -14,6 +41,21 @@ void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	depth = COLOR.r * 3.0;
 	wide = COLOR.g;
+	// as ondas morrem no raso, para a água não atravessar a margem, e ao longe, onde a malha é larga
+	float lift = v3_sea.x * wide * smoothstep(0.25, 1.4, depth) * (1.0 - smoothstep(70.0, 130.0, distance(world_pos, CAMERA_POSITION_WORLD)));
+	swell = vec2(0.0);
+	crest = 0.0;
+	if (lift > 0.001) {
+		for (int i = 0; i < 5; i++) {
+			vec4 w = WAVES[i];
+			float a = dot(world_pos.xz, w.xy) * w.z - sqrt(9.8 * w.z) * v3_sea.y;
+			crest += w.w * sin(a);
+			swell += w.xy * w.z * w.w * cos(a);
+		}
+		VERTEX.y += crest * lift;
+		world_pos.y += crest * lift;
+		swell *= lift;
+	}
 	cloud_v = cloud_sun(world_pos);
 	fog_v = aerial(world_pos, CAMERA_POSITION_WORLD);
 }
@@ -38,6 +80,7 @@ void fragment() {
 	// manchas de vento: trechos lisos e trechos crespos
 	float gust = 0.55 + 0.45 * sin(p.x * 0.11 + sin(p.y * 0.07 + TIME * 0.05) * 2.0 + TIME * 0.12);
 	vec2 s = ripple(p, TIME, amp * mix(0.6, 1.25, gust));
+	s += swell;
 	vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
 	float fres = 0.03 + 0.97 * pow(1.0 - clamp(dot(view, n), 0.0, 1.0), 5.0);
 	vec3 light = hemi_ambient(n) + v3_sun.rgb * cloud_v * max(v3_sun_dir.y, 0.0) * 0.55;
@@ -45,13 +88,14 @@ void fragment() {
 	vec3 r = reflect(-view, n);
 	r.y = abs(r.y);
 	float toward = max(dot(r, v3_sun_dir.xyz), 0.0);
-	vec3 low = mix(v3_fog.rgb, v3_haze.rgb, toward * toward * toward);
-	vec3 sky = mix(low, v3_amb_sky.rgb * 1.35, smoothstep(0.0, 0.55, r.y));
+	vec3 sky = mirrored(r, toward);
 	vec3 lit = mix(body, sky, clamp(fres + 0.02 + (1.0 - wide) * 0.16, 0.0, 1.0));
 	lit += v3_sun.rgb * cloud_v * (pow(toward, 260.0) * 4.0 + pow(toward, 28.0) * 0.05);
 	// a marola que lambe a margem: só onde há água aberta por perto (COLOR.g)
 	float wash = depth + 0.05 * sin(p.x * 1.9 + TIME * 0.6) + 0.05 * sin(TIME * 0.9 + p.x * 0.45 + p.y * 0.4);
 	float foam = smoothstep(0.10, 0.02, abs(wash - 0.11)) * (0.5 + 0.5 * sin(p.x * 7.0 + p.y * 9.0 + sin(p.x * 2.3) * 3.0)) * wide;
+	// carneirinhos nas cristas, com vento forte
+	foam += smoothstep(0.42, 0.85, crest + 0.22 * sin(p.x * 3.1 + sin(p.y * 2.3) * 2.0) * sin(p.y * 3.7 + p.x)) * smoothstep(0.16, 0.45, v3_sea.x) * wide * smoothstep(0.4, 1.4, depth);
 	lit += foam * light * 0.42;
 	if (v3_fire0.w + v3_fire1.w > 0.0) {
 		lit += fire_light(world_pos, n) * 0.10;

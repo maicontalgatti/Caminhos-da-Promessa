@@ -10,12 +10,6 @@ uniform float yaw_b = 0.0;
 uniform vec4 veil = vec4(0.6, 0.6, 0.6, 0.0);
 uniform vec3 grade = vec3(1.0);
 
-vec3 pano(sampler2D s, vec3 d, float yaw) {
-	float u = atan(d.x, -d.z) / TAU + yaw / TAU + 0.5;
-	float v = 1.0 - asin(clamp(d.y, 0.0, 1.0)) / (PI * 0.5);
-	return textureLod(s, vec2(u, clamp(v, 0.002, 0.998)), 0.0).rgb;
-}
-
 vec3 photo(vec3 d) {
 	vec3 c = pano(sky_a, d, yaw_a);
 	if (blend > 0.001) {

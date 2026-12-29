@@ -682,6 +682,37 @@ func _shafts(view: View3D) -> void:
 	fx.shafts = before
 
 
+## A onda que move a malha (shader) e a que move quem boia (Sea3D) são a mesma.
+func test_sea() -> void:
+	var code := FileAccess.get_file_as_string(Materials3D.SHADERS + "open_water.gdshader")
+	var re := RegEx.create_from_string("vec4\\((-?[0-9.]+), (-?[0-9.]+), ([0-9.]+), ([0-9.]+)\\)")
+	var table := code.substr(code.find("WAVES[5]"), 400)
+	var got := []
+	for m in re.search_all(table.left(table.find(";"))):
+		got.append(Vector4(float(m.get_string(1)), float(m.get_string(2)), float(m.get_string(3)), float(m.get_string(4))))
+	check(got == Sea3D.WAVES, "as ondas do shader e de Sea3D são as mesmas %s" % [got])
+	var share := 0.0
+	for w: Vector4 in Sea3D.WAVES:
+		share += w.w
+		check(absf(Vector2(w.x, w.y).length() - 1.0) < 0.01, "direção de onda com tamanho 1")
+	check(is_equal_approx(share, 1.0), "as partes da altura somam 1")
+	var sea := Sea3D.new()
+	var tops := []
+	for storm: float in [0.0, 1.0]:
+		for i in 80:
+			sea.advance(0.1, storm, storm)
+		var top := 0.0
+		for i in 400:
+			top = maxf(top, absf(sea.height(i * 0.7, i * 0.31)))
+		check(top <= sea.amount + 0.001, "a onda não passa da altura pedida")
+		tops.append(top)
+	check(tops[0] < 0.06 and tops[1] > 0.35, "mar calmo quase liso, tempestade alta %s" % [tops])
+	# a inclinação é mesmo a derivada da altura
+	var e := 0.01
+	var d := (sea.height(5.0 + e, 3.0) - sea.height(5.0 - e, 3.0)) / (2.0 * e)
+	check(absf(d - sea.slope(5.0, 3.0).x) < 0.002, "a inclinação acompanha a altura")
+
+
 func test_shader_variants() -> void:
 	for n in ["surface", "terrain", "foliage", "grass", "actor"]:
 		check(ResourceLoader.exists(Materials3D.SHADERS + n + ".gdshader") and ResourceLoader.exists(Materials3D.SHADERS + n + "_fast.gdshader"),

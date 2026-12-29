@@ -69,8 +69,7 @@ func setup(stone: Mesh, jar: Mesh) -> void:
 
 
 func _material(mode: int) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = Materials3D.shader("water")
+	var m := Materials3D.small_water()
 	m.set_shader_parameter("mode", mode)
 	return m
 

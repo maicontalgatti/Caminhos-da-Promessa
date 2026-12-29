@@ -123,6 +123,10 @@ Aldeia, 1280×720, tempo limpo, duas rodadas de cada.
 | | Médio | 301 e 303 | 293 e 298 | 2,66 | 2,72 | 5,8 |
 | 4. De dia (sem feixes) | Baixo | 423 | 424 | 1,67 | 1,67 | 4,3 |
 | | Médio | 318 | 316 | 2,50 | 2,50 | 5,3 |
+| 5. Água, margem da Galileia | Baixo | 487 e 488 | 458 e 489 | 1,38 | 1,42 | 4,7 |
+| | Médio | 380 e 372 | 376 e 382 | 1,95 | 1,99 | 4,8 |
+| 5. Água, aldeia (só bebedouro) | Baixo | 426 | 422 | 1,66 | 1,67 | 4,8 |
+| | Médio | 317 | 319 | 2,50 | 2,52 | 4,8 |
 
 Na etapa 4 uma rodada do Baixo deu 200 FPS, com travadas de 46 ms. Repetida quatro vezes não voltou: tratada como interferência da máquina.
 

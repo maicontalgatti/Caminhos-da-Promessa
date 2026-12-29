@@ -47,8 +47,7 @@ func setup(v: View3D) -> void:
 	disc.radial_segments = 10
 	disc.rings = 0
 	_water.mesh = disc
-	var wet := ShaderMaterial.new()
-	wet.shader = Materials3D.shader("water")
+	var wet := Materials3D.small_water()
 	wet.set_shader_parameter("level", 0.6)
 	_water.material_override = wet
 	for i in 2:

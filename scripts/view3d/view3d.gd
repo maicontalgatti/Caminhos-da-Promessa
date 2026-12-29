@@ -100,6 +100,7 @@ var _bodies: Array[Node] = []
 ## Cena dirigida em andamento (null = nenhuma) e a cor de luz que ela pediu.
 var stage: Stage3D
 var _grade := Color.WHITE
+var sea := Sea3D.new()
 var _wired := {}
 var _said: Label
 var _extras: Array[Extra] = []
@@ -586,8 +587,7 @@ func _pool_water() -> MeshInstance3D:
 	q.size = Vector2(4.9, 2.75)
 	m.mesh = q
 	m.position.y = 0.09
-	var w := ShaderMaterial.new()
-	w.shader = Materials3D.shader("water")
+	var w := Materials3D.small_water()
 	w.set_shader_parameter("level", 0.8)
 	w.set_shader_parameter("stir", 0.0)
 	m.material_override = w
@@ -650,6 +650,8 @@ func _process(delta: float) -> void:
 	sky.set_opening(12.0 if rig.stage_zoom > 0.0 else 0.0)
 	sky.update_sky(_progress(), _weather(), delta)
 	scene.update_view(rig)
+	if is_finite(scene.water_level):
+		sea.advance(delta, sky.wind_strength(), stage.storm() if stage else 0.0)
 	fx.scene_dust.clear()
 	if stage:
 		fx.scene_dust.assign(stage.dust())

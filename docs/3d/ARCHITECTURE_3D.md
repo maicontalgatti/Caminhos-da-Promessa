@@ -45,6 +45,11 @@ Todas em `effects3d.gd`, um `MultiMesh` por tipo, com `puff.gdshader`. Contagem 
 
 **Armadilha:** shader que escreve `POSITION` em um ramo tem de escrever em todos; foi o que escondia as pegadas.
 
+## Água
+- **Ondas:** cinco, das longas às curtas, somadas nos vértices de `open_water.gdshader`; morrem no raso e ao longe, e ribeiro não se move. `Sea3D` (`sea3d.gd`) tem a mesma tabela para quem boia, e um teste compara as duas.
+- **Altura e relógio:** variável global `v3_sea`, atualizada por `Sea3D.advance()` com o vento e com `SceneFx.sea`.
+- **Reflexo:** as duas águas refletem a foto do céu da fase. `SkyLight3D` manda os valores por `Materials3D.set_sky()`; água nova deve nascer de `Materials3D.small_water()`.
+
 ## Cenas dirigidas
 O `SceneDirector` toca a cena no mapa 2D escondido, e o 3D mostra (`View3D.begin_scene()` / `end_scene()`).
 - **Figurantes:** cada `SceneActor` ganha corpo no mesmo quadro em que nasce. `Stage3D.CAST` diz o corpo de cada tipo; família são três e rebanho, cinco. Silhueta do 2D continua vulto: a mesma cor escura no corpo inteiro (`Actor3D.darken()`), sem rosto visível.

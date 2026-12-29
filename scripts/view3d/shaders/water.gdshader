@@ -16,6 +16,26 @@ uniform vec3 to = vec3(0.0);
 uniform float head = 0.0;
 uniform float tail = 0.0;
 
+uniform sampler2D sky_a : filter_linear, repeat_enable;
+uniform sampler2D sky_b : filter_linear, repeat_enable;
+uniform float blend = 0.0;
+uniform float yaw_a = 0.0;
+uniform float yaw_b = 0.0;
+uniform vec4 veil = vec4(0.6, 0.6, 0.6, 0.0);
+uniform vec3 grade = vec3(1.0);
+
+// O céu que a água reflete: a mesma foto do fundo, com o véu do tempo e a bruma do horizonte.
+vec3 mirrored(vec3 r, float toward) {
+	vec3 c = pano(sky_a, r, yaw_a);
+	if (blend > 0.001) {
+		c = mix(c, pano(sky_b, r, yaw_b), blend);
+	}
+	c = untone(mix(c * grade, veil.rgb, veil.a));
+	// água não é espelho limpo: perde parte do azul do alto do céu
+	c = mix(c, vec3(dot(c, vec3(0.30, 0.55, 0.15))) * vec3(0.94, 1.0, 1.04), 0.48);
+	return mix(mix(v3_fog.rgb, v3_haze.rgb, toward * toward * toward), c, smoothstep(0.0, 0.22, r.y));
+}
+
 varying vec3 world_pos;
 varying vec3 local_pos;
 varying float along;
@@ -59,8 +79,10 @@ void fragment() {
 	vec3 light = hemi_ambient(n) + v3_sun.rgb * cloud_v * max(dot(n, v3_sun_dir.xyz), 0.0) * 0.6;
 	vec3 body = mix(vec3(0.060, 0.075, 0.062), vec3(0.018, 0.040, 0.042), level) * light;
 	vec3 r = reflect(-view, n);
-	vec3 sky = mix(v3_fog.rgb, v3_amb_sky.rgb * 1.5, clamp(r.y, 0.0, 1.0));
-	float glint = pow(max(dot(r, v3_sun_dir.xyz), 0.0), 220.0);
+	r.y = abs(r.y);
+	float toward = max(dot(r, v3_sun_dir.xyz), 0.0);
+	vec3 sky = mirrored(r, toward);
+	float glint = pow(toward, 220.0);
 	vec3 lit = mix(body, sky, clamp(fres + 0.10, 0.0, 1.0)) + v3_sun.rgb * cloud_v * glint * 3.0 + foam * light * 0.55;
 	if (v3_fire0.w + v3_fire1.w > 0.0) {
 		lit += fire_light(world_pos, n) * 0.10;

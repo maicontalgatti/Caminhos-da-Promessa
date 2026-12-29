@@ -23,7 +23,7 @@ Fazer uma por vez, na ordem, com commit no fim de cada uma. As etapas 1, 3, 4 e 
 | 2 | Cenas dirigidas em 3D: base e as cenas simples | A1 a A4 | [x] 2026-12-29 |
 | 3 | Partículas novas e vapor | B2, B3 | [x] 2026-12-29 |
 | 4 | Raios de luz | B4 | [x] 2026-12-29 |
-| 5 | Ondas e reflexo do céu na água | B5, B6 | [ ] |
+| 5 | Ondas e reflexo do céu na água | B5, B6 | [x] 2026-12-29 |
 | 6 | Cenas com efeito: pastores, deserto, Galileia e mar | A5 | [ ] |
 | 7 | Cidade ao fundo e lente das cenas | B7, B8 | [ ] |
 
@@ -118,8 +118,8 @@ A lista "Fora do projeto" do [PERFORMANCE_BUDGET](PERFORMANCE_BUDGET.md) continu
 | Simulação de partículas | Feito | B2 |
 | Vapor volumétrico | Feito em cartas | B3 |
 | Raios de luz | Feito em cartas | B4 |
-| Espectro de ondas | Ampliar | B5 |
-| Reflexos com ray tracing | Adaptar | B6 |
+| Espectro de ondas | Feito: cinco ondas | B5 |
+| Reflexos com ray tracing | Feito: reflexo do céu | B6 |
 | Cidade procedural | Adaptar | B7 |
 | Lente anamórfica | Adaptar | B8 |
 
@@ -154,13 +154,13 @@ Padrão da casa em `scripts/view3d/effects3d.gd`: um `MultiMesh` por tipo, uma c
 
 ### B5. Ondas
 `scripts/view3d/shaders/open_water.gdshader` já soma quatro ondas, mas só na inclinação da luz: a superfície não se move.
-- [ ] Somar de quatro a seis ondas nos vértices, com direções e tamanhos tirados de um espectro simples (as longas mais altas e mais lentas).
-- [ ] Amortecer onde a água é rasa (`COLOR.r` guarda a profundidade) para não atravessar a margem. Canal e ribeiro quase não se movem (`COLOR.g` diz se a água é larga).
-- [ ] Força pelo vento e por `SceneFx.sea`. A malha vem de `water_object()` em `tools/art3d/bl_region.py` e pode precisar de mais divisões.
-- [ ] Barcos acompanham a onda: a mesma conta em GDScript para a malha solta de A4.
+- [x] Somar de quatro a seis ondas nos vértices, com direções e tamanhos tirados de um espectro simples (as longas mais altas e mais lentas).
+- [x] Amortecer onde a água é rasa (`COLOR.r` guarda a profundidade) para não atravessar a margem. Canal e ribeiro quase não se movem (`COLOR.g` diz se a água é larga).
+- [x] Força pelo vento e por `SceneFx.sea`. A malha vem de `water_object()` em `tools/art3d/bl_region.py` e pode precisar de mais divisões.
+- [ ] (Etapa 6; a conta já existe em `Sea3D`) Barcos acompanham a onda: a mesma conta em GDScript para a malha solta de A4.
 
 ### B6. Reflexos na água
-- [ ] Refletir a foto do céu da fase no lugar da cor única. Levar `pano()` de `sky.gdshader` para `common.gdshaderinc` e passar `sky_a`, `sky_b`, `blend`, `yaw_a` e `yaw_b` ao material da água em `SkyLight3D._apply()`. Vale para `open_water` e `water` (cocho e nascente).
+- [x] Refletir a foto do céu da fase no lugar da cor única. Levar `pano()` de `sky.gdshader` para `common.gdshaderinc` e passar `sky_a`, `sky_b`, `blend`, `yaw_a` e `yaw_b` ao material da água em `SkyLight3D._apply()`. Vale para `open_water` e `water` (cocho e nascente).
 - [ ] Reflexo do cenário com segunda câmera: só no Ultra e só se a medição permitir. É opcional.
 
 ### B7. Cidade ao fundo

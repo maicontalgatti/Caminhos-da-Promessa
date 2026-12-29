@@ -133,6 +133,33 @@ static func terrain() -> ShaderMaterial:
 	return _cache.terrain
 
 
+## O céu que a água reflete: SkyLight3D manda os mesmos valores que dá ao céu.
+static var _sky := {}
+static var _mirrors: Array[WeakRef] = []
+
+
+static func set_sky(values: Dictionary) -> void:
+	_sky = values
+	_mirrors = _mirrors.filter(func(r: WeakRef) -> bool: return r.get_ref() != null)
+	for r in _mirrors:
+		for k: String in values:
+			(r.get_ref() as ShaderMaterial).set_shader_parameter(k, values[k])
+
+
+static func _mirror(m: ShaderMaterial) -> ShaderMaterial:
+	_mirrors.append(weakref(m))
+	for k: String in _sky:
+		m.set_shader_parameter(k, _sky[k])
+	return m
+
+
+## Água pequena: bebedouro, nascente, tanque e a que cai do cântaro.
+static func small_water() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = shader("water")
+	return _mirror(m)
+
+
 ## Água aberta (ribeiro, lago, mar, canal): malha "water" do terreno, com a profundidade na cor.
 static func water() -> ShaderMaterial:
 	if not _cache.has("water"):
@@ -140,7 +167,7 @@ static func water() -> ShaderMaterial:
 		m.shader = shader("open_water")
 		m.set_meta("shader", "")
 		m.resource_name = "water"
-		_cache["water"] = m
+		_cache["water"] = _mirror(m)
 	return _cache.water
 
 

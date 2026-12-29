@@ -3,6 +3,10 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-29 — Versão 3D: ondas e reflexo (branch `feature/3d-migration`)
+- **Novo:** a superfície do lago, do mar e do canal se move, mais com vento; toda água reflete o céu da hora.
+- Suíte 3357/3357, fluxo 31/31. Sem custo de FPS perceptível.
+
 ## 2026-12-29 — Versão 3D: feixes de luz (branch `feature/3d-migration`)
 - **Novo:** sol entre as copas de manhã e à tarde, e luz entrando pelas janelas das casas. Só do nível Médio para cima.
 - Suíte 3345/3345, fluxo 31/31. Custo de uns 2% do FPS no Médio, só de manhã e à tarde.

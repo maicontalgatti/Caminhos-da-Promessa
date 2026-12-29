@@ -104,6 +104,14 @@ func weather() -> String:
 	return ""
 
 
+## Força da tempestade no mar (0..1), já animada pela cena.
+func storm() -> float:
+	var s := 0.0
+	for f in _live("waves"):
+		s = maxf(s, SceneFx.sea)
+	return clampf(s, 0.0, 1.0)
+
+
 ## Nuvens baixas de poeira: [{at: Vector2 (m), radius (m), count}].
 func dust() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

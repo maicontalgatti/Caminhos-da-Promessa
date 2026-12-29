@@ -182,6 +182,7 @@ func _apply(pa: String, pb: String, t: float) -> void:
 	sky_mat.set_shader_parameter("yaw_b", _yaw(pb))
 	sky_mat.set_shader_parameter("veil", Color(fog.r * 0.95, fog.g * 0.97, fog.b, float(_w[3])))
 	sky_mat.set_shader_parameter("grade", Vector3(grade.r, grade.g, grade.b))
+	_share_sky()
 
 
 func _apply_interior() -> void:
@@ -205,6 +206,15 @@ func _apply_interior() -> void:
 	sky_mat.set_shader_parameter("blend", 0.0)
 	sky_mat.set_shader_parameter("veil", Color(0.055, 0.045, 0.037, 1.0))
 	sky_mat.set_shader_parameter("grade", Vector3.ONE)
+	_share_sky()
+
+
+## A água reflete o céu que está no fundo.
+func _share_sky() -> void:
+	var v := {}
+	for k in ["sky_a", "sky_b", "blend", "yaw_a", "yaw_b", "veil", "grade"]:
+		v[k] = sky_mat.get_shader_parameter(k)
+	Materials3D.set_sky(v)
 
 
 ## Há sombra dinâmica nesta cena?

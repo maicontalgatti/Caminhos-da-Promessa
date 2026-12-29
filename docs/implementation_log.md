@@ -1,5 +1,26 @@
 # Histórico de implementação
 
+## 2026-12-29 — Versão 3D: ondas e reflexo (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 5 (B5 e B6).
+
+### O que mudou
+- `sea3d.gd`, `v3_sea`, ondas em `open_water.gdshader` e reflexo do céu nas duas águas. Ver "Água" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md). A malha gerada já tinha divisões bastantes (1 m).
+- `pano()` passou de `sky.gdshader` para `common.gdshaderinc`; `untone()` é o inverso de `tone()`.
+- O reflexo do cenário com segunda câmera, opcional no plano, não foi feito.
+
+### Verificado
+- Suíte 3357/3357 (`view3d` 518), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos: Galileia (Baixo e Médio, de dia; Médio à tarde e à noite), mar, ribeiro, canal egípcio e bebedouro (Médio). A saturação do reflexo foi reduzida depois das fotos do mar, do ribeiro e do bebedouro.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Limites conhecidos
+- Os barcos do cenário não balançam. Na cena da tempestade a imagem está escura demais: fica para a etapa 6.
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
 ## 2026-12-29 — Versão 3D: feixes de luz (Claude, branch `feature/3d-migration`)
 
 ### Pedido
