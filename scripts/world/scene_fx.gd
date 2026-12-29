@@ -6,6 +6,8 @@ extends Node2D
 ##   wind        partículas finas soprando de um lado (from, strength, size)
 ##   water_walls corredor entre duas paredes de água de "at" até params.to, abrindo em open_time (width, wall)
 ##   dust        poeira distante (radius, density: low, medium, high)
+##   rain        chuva inclinada numa área (strength, size)
+##   waves       cristas de onda numa área de água (strength 0..1, size, time); também balança os barcos
 ## Luzes (light_glow, pillar) ficam numa camada que a tinta do mapa não escurece.
 
 const GLOW_EFFECTS := ["light_glow", "pillar"]
@@ -20,6 +22,8 @@ const DUST := Color("#b89c74")
 const SAND_WIND := Color("#e9dcc0")
 
 static var _glow_tex: Texture2D
+## Agitação do mar na cena atual (0 = liso, 1 = tempestade): lida pelos barcos.
+static var sea := 0.0
 
 var key := ""
 var effect := ""
@@ -105,6 +109,16 @@ func start(fx_key: String, fx: String, at: Variant, p: Dictionary) -> float:
 			_particles = _dust_particles(p)
 			add_child(_particles)
 			strength = 1.0
+		"rain":
+			position = _vec(at)
+			z_index = 21
+			_particles = _rain_particles(p)
+			add_child(_particles)
+			strength = 1.0
+		"waves":
+			position = _vec(at)
+			z_index = -4
+			_tween_to({"strength": clampf(float(p.get("strength", 0.6)), 0.0, 1.0)}, dur)
 	return dur
 
 
@@ -116,7 +130,9 @@ func update(at: Variant, p: Dictionary) -> float:
 	match effect:
 		"light_glow":
 			_tween_to({"strength": float(p.get("intensity", strength)), "glow_radius": float(p.get("radius", glow_radius))}, dur)
-		"pillar", "wind", "dust":
+		"waves":
+			_tween_to({"strength": clampf(float(p.get("strength", strength)), 0.0, 1.0)}, dur)
+		"pillar", "wind", "dust", "rain":
 			if SceneDatabase._is_point(at):
 				_tween_to({"position": _vec(at)}, dur)
 	return dur
@@ -185,6 +201,14 @@ func _process(delta: float) -> void:
 			_core.queue_redraw()
 	elif effect == "light_glow" and strength > 0.0:
 		queue_redraw()
+	elif effect == "waves":
+		sea = strength
+		queue_redraw()
+
+
+func _exit_tree() -> void:
+	if effect == "waves":
+		sea = 0.0
 
 
 func _draw() -> void:
@@ -195,6 +219,30 @@ func _draw() -> void:
 			_draw_pillar()
 		"water_walls":
 			_draw_water()
+		"waves":
+			_draw_waves()
+
+
+## Fileiras de cristas que sobem e quebram; com a agitação em zero somem.
+func _draw_waves() -> void:
+	if strength <= 0.01:
+		return
+	var size := _vec(params.get("size", [520, 200]))
+	var rows := int(size.y / 14.0)
+	for r in rows:
+		var y := -size.y / 2.0 + r * 14.0
+		var drift := _t * (16.0 + 34.0 * strength) * (0.8 + 0.1 * (r % 4))
+		var n := int(size.x / 44.0)
+		for i in n:
+			var x := fposmod(i * 44.0 + r * 19.0 - drift, size.x) - size.x / 2.0
+			var lift := maxf(sin(_t * 1.7 + i * 1.9 + r * 0.8), 0.0) * strength
+			if lift < 0.12:
+				continue
+			var w := 10.0 + 16.0 * lift
+			var h := 2.0 + 7.0 * lift
+			draw_colored_polygon(PackedVector2Array([Vector2(x - w, y), Vector2(x - w * 0.2, y - h), Vector2(x + w * 0.5, y - h * 0.5), Vector2(x + w, y)]), Color(WATER.darkened(0.25), 0.85))
+			draw_line(Vector2(x - w * 0.6, y - h * 0.6), Vector2(x - w * 0.2, y - h), Color(FOAM, 0.9), 1.0)
+			draw_line(Vector2(x - w * 0.2, y - h), Vector2(x + w * 0.5, y - h * 0.5), Color(FOAM, 0.55), 1.0)
 
 
 func _draw_glow() -> void:
@@ -284,6 +332,33 @@ func _wind_particles(p: Dictionary) -> CPUParticles2D:
 	cp.scale_amount_max = 2.0
 	cp.color = Color(SAND_WIND, 0.35)
 	return cp
+
+
+func _rain_particles(p: Dictionary) -> CPUParticles2D:
+	var s := clampf(float(p.get("strength", 0.8)), 0.1, 1.0)
+	var cp := CPUParticles2D.new()
+	cp.amount = int(90 + 170 * s)
+	cp.lifetime = 1.0
+	cp.preprocess = 1.0
+	cp.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	cp.emission_rect_extents = _vec(p.get("size", [560, 360])) / 2.0
+	cp.direction = Vector2(-0.45, 1.0)
+	cp.spread = 2.0
+	cp.gravity = Vector2.ZERO
+	cp.initial_velocity_min = 260.0
+	cp.initial_velocity_max = 340.0
+	cp.scale_amount_min = 1.0
+	cp.scale_amount_max = 1.0
+	cp.texture = _streak_texture()
+	cp.particle_flag_align_y = true
+	cp.color = Color(0.78, 0.86, 0.94, 0.5)
+	return cp
+
+
+static func _streak_texture() -> ImageTexture:
+	var img := Image.create(1, 7, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	return ImageTexture.create_from_image(img)
 
 
 func _dust_particles(p: Dictionary) -> CPUParticles2D:

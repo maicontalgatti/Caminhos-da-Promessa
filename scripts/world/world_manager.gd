@@ -248,7 +248,23 @@ func experience_state(id: String) -> String:
 		return "active"
 	if e.get("active_with_quest", false) and done_quest != "" and QuestManager.status(done_quest) == "active":
 		return "active"
-	return "available" if Conditions.check(e.get("requires")) else "locked"
+	return "available" if PlayMode.opens_all() or Conditions.check(e.get("requires")) else "locked"
+
+
+## Experiência cuja missão final abre esta ("" na raiz da árvore).
+func experience_parent(id: String) -> String:
+	var need: Variant = experience(id).get("requires")
+	if need is Dictionary and need.get("any") is Array:
+		for alt in need["any"]:
+			if alt is Dictionary and alt.has("quest_completed"):
+				need = alt
+				break
+	if not (need is Dictionary) or not need.has("quest_completed"):
+		return ""
+	for xid in experience_order:
+		if String(experience(xid).get("completed_by", "")) == String(need.quest_completed):
+			return xid
+	return ""
 
 
 ## {region, entry} de um "travel": a primeira entrada de "entry_if" cuja

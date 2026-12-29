@@ -1,0 +1,74 @@
+{
+	"_comment": "Caminhos novos (mundo vivo). Sombra para Nava.",
+	"quests": [
+		{
+			"id": "sin_shade",
+			"title": "O som da sombra",
+			"category": "side",
+			"description": "O vento levou as cordas da cobertura de Nava. Encontre as duas e amarre o pano.",
+			"type": "assist",
+			"classification": "plausible_fiction",
+			"classification_note": "Pessoas, objetos e lugar são criados para o jogo. Nada aqui muda ou acrescenta algo ao relato bíblico.",
+			"region": "sin_desert",
+			"place_id": "sin_desert",
+			"era_id": "exodus",
+			"references": ["Exod 16:1"],
+			"theme": "Cuidado no meio do deserto",
+			"people": [],
+			"fictional_characters": ["sin_nava"],
+			"intro": "No deserto, uma corda perdida custa uma tarde inteira de sol.",
+			"start": {"event": "custom", "id": "sin_nava_ropes"},
+			"prerequisites": {"quests_completed": [], "flags": []},
+			"objectives": [
+				{
+					"id": "find_ropes",
+					"type": "collect_item",
+					"text": "Encontre as 2 cordas.",
+					"detail": "O vento soprou para o leste e para o sul.",
+					"complete_on": {"event": "inventory", "id": "rope", "count": 2},
+					"targets": [{"type": "pickup", "id": "sin_rope_1"}, {"type": "pickup", "id": "sin_rope_2"}],
+					"hints": [
+						"O vento tem lado preferido.",
+						"Uma foi parar perto das pedras, a leste; a outra, ao sul das tendas.",
+						"Procure a leste da cobertura caída e, depois, ao sul, junto da tenda."
+					],
+					"log": "Você encontrou as cordas."
+				},
+				{
+					"id": "tie_awning",
+					"type": "interact_with_object",
+					"text": "Amarre a cobertura.",
+					"detail": "Ela fica a leste do acampamento.",
+					"complete_on": {"event": "custom", "id": "sin_awning_tied"},
+					"targets": [{"type": "examinable", "id": "sin_awning"}],
+					"hints": ["Pano no chão não faz sombra.", "A cobertura caída fica a leste, depois da última tenda.", "Examine a cobertura com as 2 cordas na bolsa."],
+					"log": "O pano voltou a fazer sombra."
+				},
+				{
+					"id": "thank_nava",
+					"type": "talk_to_npc",
+					"text": "Avise Nava.",
+					"detail": "Ela está perto da tenda, no meio.",
+					"complete_on": {"event": "custom", "id": "sin_nava_thanks"},
+					"targets": [{"type": "npc", "id": "sin_nava"}],
+					"hints": ["Ela vai ouvir antes de ver.", "Nava está junto da tenda do centro-leste.", "Converse com Nava."],
+					"log": "Nava reconheceu o som da sombra."
+				}
+			],
+			"rewards": {"items": [{"item": "wool_cloth", "qty": 1}], "flags": ["nava_shade"]},
+			"discoveries": [],
+			"completion": {
+				"title": "O som da sombra",
+				"references": [],
+				"summary": ["Nava tem de novo onde passar o meio do dia.", "Nava é ficção do jogo."],
+				"unlock": [],
+				"next": ""
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Escrito pelo agente de IA com o texto da tradução carregada (bpm). Aguarda roteirista, verificador bíblico e revisão humana."
+			}
+		}
+	]
+}

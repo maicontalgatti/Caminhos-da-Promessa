@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/prison_house.png" id="1_rh1hd"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_18tkw"]
+size = Vector2(84, 24)
+
+[node name="PrisonHouse" type="StaticBody2D" unique_id=792403506]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=2141556217]
+texture = ExtResource("1_rh1hd")
+centered = false
+offset = Vector2(-44, -63)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=416641361]
+position = Vector2(0, -14)
+shape = SubResource("RectangleShape2D_18tkw")

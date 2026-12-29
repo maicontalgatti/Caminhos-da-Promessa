@@ -1,0 +1,58 @@
+{
+	"regions": [
+		{
+			"id": "galilee_shore",
+			"display_name": "Margem da Galileia",
+			"area_label": "Mar da Galileia, lado oeste",
+			"subtitle": "Dias do ministério de Jesus (datação aproximada)",
+			"biome": "lake_shore",
+			"map_scene": "res://scenes/maps/galilee_shore.tscn",
+			"classification": "plausible_fiction",
+			"notes": "Aldeia de pescadores fictícia na margem do mar da Galileia, que é um lago de água doce. Casas baixas de basalto, redes com pesos de pedra e barcos de tábuas com vela e remos combinam com achados da região (como o casco do século I encontrado em 1986 perto de Ginosar). Marcos 4:35-36 não diz de que ponto da margem o barco saiu; a aldeia não é Cafarnaum nem outra cidade citada.",
+			"related_stories": ["mark_004_storm"],
+			"context": {
+				"place_id": "galilee",
+				"era_id": "jesus_ministry",
+				"references": ["Mark 4:35-36", "Matt 4:18-22"],
+				"theme": "Pescadores, redes e o vento do lago",
+				"discoveries_on_enter": ["sea_of_galilee"]
+			},
+			"surface_layers": [["Jetty", "stone"], ["Paths", "dirt"], ["Village", "dirt"], ["Green", "grass"], ["Ground", "sand"]],
+			"weather": [{"if": {"all": [{"any": [{"event": "scene_finished", "id": "galilee_storm_boat"}, {"event": "scene_finished", "id": "galilee_storm_shore"}]}, {"not": {"quest_completed": "galilee_other_boats"}}]}, "state": "clear"}, {"if": {"quest_active": "galilee_other_boats"}, "state": "clouds"}],
+			"entries": {
+				"default": {"x": 24, "y": 194, "facing": "right"},
+				"from_scripture_map": {"x": 24, "y": 194, "facing": "right"},
+				"jetty": {"x": 512, "y": 388, "facing": "down"}
+			},
+			"exits": [],
+			"areas": [
+				{"id": "gl_jetty", "rect": [478, 368, 68, 108], "label": "Atracadouro"},
+				{"id": "gl_beach", "rect": [180, 280, 280, 120], "label": "Praia das redes"}
+			],
+			"npcs": [
+				{"id": "eitan", "character": "eitan", "x": 500, "y": 424},
+				{"id": "dalia", "character": "dalia", "x": 366, "y": 336, "schedule": {"evening": {"at": [292, 142], "do": "idle", "face": "left"}, "night": {"at": [292, 142], "do": "idle", "face": "left"}}},
+				{"id": "tovi", "character": "tovi", "x": 250, "y": 340, "schedule": {"evening": {"at": [250, 150], "do": "idle", "face": "up"}, "night": {"at": [250, 150], "do": "idle", "face": "up"}}}
+			],
+			"examinables": [
+				{"id": "gl_net", "x": 330, "y": 326, "dialogue": "gl_net", "prompt": "Examinar a rede", "radius": 20},
+				{"id": "gl_boat", "x": 540, "y": 452, "dialogue": "gl_boat", "prompt": "Examinar o barco", "radius": 18},
+				{"id": "gl_lake", "x": 512, "y": 470, "dialogue": "gl_lake", "prompt": "Olhar o lago", "radius": 16},
+				{"id": "gl_water", "x": 412, "y": 398, "dialogue": "gl_water", "prompt": "Beber do lago", "radius": 18},
+				{"id": "gl_mooring", "x": 470, "y": 406, "dialogue": "gl_mooring", "prompt": "Examinar a pedra furada", "radius": 14},
+				{"id": "gl_fire", "x": 250, "y": 300, "prop": "firepit_out", "dialogue": "gl_fire", "prompt": "Sentar junto ao fogo"},
+				{"id": "gl_oven", "x": 268, "y": 128, "dialogue": "gl_oven", "prompt": "Examinar o forno", "radius": 16},
+				{"id": "gl_far_hills", "x": 980, "y": 250, "prop": "rock_big", "dialogue": "gl_far_hills", "prompt": "Olhar a outra margem"}
+			],
+			"pickups": [
+				{"id": "gl_thread_1", "item": "linen_thread", "x": 160, "y": 150, "visible_if": {"objective": "galilee_other_boats/find_thread"}},
+				{"id": "gl_thread_2", "item": "linen_thread", "x": 660, "y": 158, "visible_if": {"objective": "galilee_other_boats/find_thread"}},
+				{"id": "gl_thread_3", "item": "linen_thread", "x": 840, "y": 240, "visible_if": {"objective": "galilee_other_boats/find_thread"}},
+				{"id": "gl_fish_1", "item": "dried_fish", "x": 700, "y": 340},
+				{"id": "gl_shell_1", "item": "sea_shell", "x": 150, "y": 390, "renewable": true},
+				{"id": "gl_wood_1", "item": "dry_wood", "x": 920, "y": 360, "renewable": true},
+				{"id": "gl_wood_2", "item": "dry_wood", "x": 560, "y": 220, "renewable": true}
+			]
+		}
+	]
+}

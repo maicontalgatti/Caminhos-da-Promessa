@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/boat_moored.png" id="1_qlul4"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_32gay"]
+size = Vector2(66, 11)
+
+[node name="BoatMoored" type="StaticBody2D" unique_id=1159879830]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1886853194]
+texture = ExtResource("1_qlul4")
+centered = false
+offset = Vector2(-38, -46)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1324642502]
+position = Vector2(0, -7.5)
+shape = SubResource("RectangleShape2D_32gay")

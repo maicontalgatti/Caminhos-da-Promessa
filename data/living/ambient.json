@@ -1,0 +1,11 @@
+{
+	"_comment": "Pequena vida do ambiente por bioma (scripts/world/ambient_life.gd): birds = bandos pousados que levantam voo; insects = borboletas de dia e vaga-lumes à noite. Fumaça e pegadas são automáticas.",
+	"biomes": {
+		"canaa": {"birds": 6, "insects": 8},
+		"judah_hills": {"birds": 7, "insects": 10},
+		"egito": {"birds": 6, "insects": 8},
+		"desert_coast": {"birds": 4, "insects": 0},
+		"desert": {"birds": 3, "insects": 0},
+		"lake_shore": {"birds": 8, "insects": 6}
+	}
+}

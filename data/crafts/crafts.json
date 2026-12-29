@@ -1,17 +1,87 @@
 {
-	"_comment": "Ofícios jogáveis (minijogos). Abertos pela ação de diálogo {\"craft\": id}. once_per_day limita a um sucesso por dia de jogo (WorldClock).",
+	"_comment": "Ofícios jogáveis (minijogos). Abertos pela ação de diálogo {\"craft\": id}. kind = timing|grind|bake|pattern (scripts/ui/craft_screen.gd); hits_needed = acertos, voltas, segundos no calor certo ou fileiras. once_per_day limita a um sucesso por dia de jogo (WorldClock). cost/give = itens gastos e recebidos.",
 	"crafts": [
 		{
 			"id": "pottery_wheel",
 			"title": "Roda de oleiro",
 			"subtitle": "Casa de Ezer",
+			"kind": "timing",
 			"hint": "Pressione E quando a marca estiver na faixa clara. Três acertos moldam o barro.",
 			"hits_needed": 3,
+			"sound": "interact_ceramic",
 			"once_per_day": true,
 			"give": [{"item": "small_clay_bowl", "qty": 1}],
 			"unlock": ["pottery_jars"],
-			"done_text": "Você moldou uma tigela pequena. Deixe secar à sombra — Ezer (ficção do jogo) faria o mesmo.",
+			"miss_text": "O barro escorregou. Tente de novo.",
+			"done_text": "Você moldou uma tigela pequena.",
 			"busy_text": "O barro desta roda já foi usado hoje. Volte amanhã (no ciclo do dia do jogo)."
+		},
+		{
+			"id": "grain_grinding",
+			"title": "Mó de mão",
+			"subtitle": "Um feixe de cevada vira farinha",
+			"kind": "grind",
+			"hint": "Empurre a pedra para um lado e para o outro (mover para a esquerda e para a direita), sem pressa. Catorze voltas moem o grão.",
+			"hits_needed": 14,
+			"sound": "amb_village_grind",
+			"cost": [{"item": "barley_sheaf", "qty": 1}],
+			"give": [{"item": "barley_flour", "qty": 1}],
+			"unlock": ["bread_ovens"],
+			"miss_text": "Devagar: com pressa, o grão salta para fora.",
+			"done_text": "Farinha grossa, ainda quente da pedra."
+		},
+		{
+			"id": "flat_bread",
+			"title": "Pão no forno de barro",
+			"subtitle": "Farinha, água e fogo certo",
+			"kind": "bake",
+			"hint": "Segure E para avivar o fogo e solte para deixá-lo baixar. Mantenha o calor na faixa clara por cinco segundos.",
+			"hits_needed": 5,
+			"sound": "interact_fire",
+			"cost": [{"item": "barley_flour", "qty": 1}],
+			"give": [{"item": "barley_bread", "qty": 2}],
+			"unlock": ["bread_ovens"],
+			"done_text": "Dois pães achatados saem do forno."
+		},
+		{
+			"id": "wool_weaving",
+			"title": "Tear de chão",
+			"subtitle": "Três tufos de lã viram pano",
+			"kind": "pattern",
+			"hint": "Veja a fileira e repita os movimentos na mesma ordem, com as teclas de andar. Três fileiras fecham o pano.",
+			"hits_needed": 3,
+			"sound": "interact_cloth",
+			"cost": [{"item": "wool_tuft", "qty": 3}],
+			"give": [{"item": "wool_cloth", "qty": 1}],
+			"unlock": ["wool_dyes"],
+			"miss_text": "O fio saiu do lugar. Veja a fileira de novo.",
+			"done_text": "O pano ficou firme, com a trama fechada."
+		},
+		{
+			"id": "barley_reaping",
+			"title": "Ceifa da cevada",
+			"subtitle": "Segure as hastes e corte rente",
+			"kind": "timing",
+			"speed": 1.15,
+			"hint": "Pressione E quando a foice passar pela faixa clara. Quatro cortes dão um feixe.",
+			"hits_needed": 4,
+			"sound": "footstep_grass",
+			"give": [{"item": "barley_sheaf", "qty": 1}],
+			"unlock": ["barley_harvest"],
+			"miss_text": "A foice passou por cima. Mais baixo, com calma.",
+			"done_text": "Um feixe amarrado. O canto do campo ficou de pé."
+		},
+		{
+			"id": "net_mending",
+			"title": "Conserto da rede",
+			"subtitle": "Nó por nó, malha por malha",
+			"kind": "pattern",
+			"hint": "Veja a sequência de nós e repita na mesma ordem, com as teclas de andar. Três remendos fecham o rasgo.",
+			"hits_needed": 3,
+			"sound": "interact_cloth",
+			"unlock": ["galilee_fishing"],
+			"miss_text": "Esse nó não segura. Veja a sequência de novo.",
+			"done_text": "A rede está inteira outra vez."
 		}
 	]
 }

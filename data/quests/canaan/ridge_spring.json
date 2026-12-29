@@ -1,0 +1,85 @@
+{
+	"_comment": "Caminhos novos (mundo vivo). Missão da trilha da serra, com várias soluções.",
+	"quests": [
+		{
+			"id": "ridge_spring",
+			"title": "A nascente da serra",
+			"category": "side",
+			"description": "Uma pastora e um carregador chegaram à mesma nascente na mesma hora. Ouça os dois e encontre uma saída.",
+			"type": "assist",
+			"classification": "plausible_fiction",
+			"classification_note": "Naama, Lavi e a nascente são criados para o jogo. Gênesis 26:19-22 registra disputas de pastores por poços; a semelhança é só de tema.",
+			"region": "hill_path",
+			"place_id": "canaan",
+			"era_id": "patriarchs",
+			"references": ["Gen 26:19-22"],
+			"theme": "Água dividida",
+			"people": ["isaac"],
+			"fictional_characters": ["naama", "lavi"],
+			"intro": "Na serra, quem chega à água primeiro quase sempre acha que chegou sozinho.",
+			"start": {"event": "custom", "id": "hp_spring_dispute"},
+			"prerequisites": {"quests_completed": [], "flags": []},
+			"objectives": [
+				{
+					"id": "hear_both",
+					"type": "wait_for_event",
+					"text": "Ouça os dois: a pastora e o carregador.",
+					"detail": "Eles estão um de cada lado da nascente.",
+					"complete_on": {"event": "condition", "id": "hp_heard_both", "condition": {"all": [{"flag": "hp_heard_naama"}, {"flag": "hp_heard_lavi"}]}},
+					"targets": [{"type": "npc", "id": "naama"}, {"type": "npc", "id": "lavi"}],
+					"hints": [
+						"Toda briga tem pelo menos duas histórias.",
+						"Naama está do lado das ovelhas; Lavi, do lado do jumento.",
+						"Converse com Naama e com Lavi, um de cada vez."
+					],
+					"log": "Você ouviu a pastora e o carregador."
+				},
+				{
+					"id": "solve",
+					"type": "wait_for_event",
+					"text": "Encontre um jeito de dividir a água.",
+					"detail": "Dá para combinar a vez, limpar o rego entupido ou usar o que você sabe fazer.",
+					"complete_on": {"event": "condition", "id": "hp_solved", "condition": {"flag": "hp_spring_solved"}},
+					"targets": [{"type": "npc", "id": "naama"}, {"type": "npc", "id": "lavi"}, {"type": "examinable", "id": "hp_channel"}],
+					"hints": [
+						"Às vezes falta combinar; às vezes, falta água chegando.",
+						"Fale de novo com qualquer um dos dois, ou examine o rego logo abaixo da nascente.",
+						"Escolha uma proposta na conversa com Naama ou Lavi; ou limpe o rego com 1 lenha seca. A sua origem abre outra saída."
+					],
+					"log": "A água da serra deu para os dois."
+				},
+				{
+					"id": "settle",
+					"type": "talk_to_npc",
+					"text": "Fale com Naama antes de seguir.",
+					"detail": "Ela parece mais leve.",
+					"complete_on": {"event": "custom", "id": "hp_settled"},
+					"targets": [{"type": "npc", "id": "naama"}],
+					"hints": ["Quem ajudou merece uma palavra.", "Naama continua junto da nascente.", "Converse com Naama."],
+					"log": "Naama agradeceu com um queijo."
+				}
+			],
+			"rewards": {"items": [{"item": "sheep_cheese", "qty": 1}], "flags": ["ridge_spring_done"]},
+			"discoveries": ["isaac_wells", "hill_country_paths"],
+			"completion": {
+				"title": "Água para dois",
+				"references": ["Gen 26:19-22"],
+				"summary": [
+					"Naama e Lavi acharam um jeito de usar a mesma nascente.",
+					"Gênesis 26:19-22 conta que Isaque deixou dois poços disputados e cavou um terceiro, sem contenda, a que chamou Reobote."
+				],
+				"variants": [
+					{"if": {"choice": "ridge_spring", "option": "channel"}, "next": "O rego limpo ainda corre. As ovelhas acham que foi obra delas."},
+					{"if": {"choice": "ridge_spring", "option": "pact"}, "next": "O acordo está riscado na pedra: um traço para o rebanho, um para os odres."}
+				],
+				"unlock": [],
+				"next": "A trilha segue pela crista até Dotã."
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Escrito pelo agente de IA com o texto da tradução carregada (bpm). Aguarda roteirista, verificador bíblico e revisão humana."
+			}
+		}
+	]
+}

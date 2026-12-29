@@ -1,0 +1,225 @@
+{
+	"_comment": "Moradores e viajantes fictícios dos caminhos novos (trilha da serra, celeiros do Egito, deserto de Sim, colinas de Belém e margem da Galileia). Nenhum é personagem bíblico.",
+	"characters": [
+		{
+			"id": "naama",
+			"display_name": "Naama",
+			"role": "Pastora da serra",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Pastora fictícia que leva o rebanho da família às nascentes das colinas. Não é personagem bíblica.",
+			"dialogue_id": "naama_talk",
+			"sprite": {"sheet": "res://assets/characters/naama.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "lavi",
+			"display_name": "Lavi",
+			"role": "Carregador das caravanas",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Carregador fictício que sobe a serra para encher os odres de uma caravana. Não é personagem bíblico.",
+			"dialogue_id": "lavi_talk",
+			"sprite": {"sheet": "res://assets/characters/lavi.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "keren",
+			"display_name": "Keren",
+			"role": "Viajante idosa",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Viúva fictícia que atravessa a serra a pé para ver a filha. Não é personagem bíblica.",
+			"dialogue_id": "keren_talk",
+			"sprite": {"sheet": "res://assets/characters/keren.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "hapu",
+			"display_name": "Hapu",
+			"role": "Escriba dos celeiros",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Escriba egípcio fictício que conta a medida do cereal. Trabalha para a casa do governador, mas não conversa sobre o que não viu. Não é personagem bíblico.",
+			"dialogue_id": "hapu_talk",
+			"sprite": {"sheet": "res://assets/characters/hapu.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "teti",
+			"display_name": "Teti",
+			"role": "Trabalhadora dos silos",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Trabalhadora egípcia fictícia que carrega e seca o cereal. Não é personagem bíblica.",
+			"dialogue_id": "teti_talk",
+			"sprite": {"sheet": "res://assets/characters/teti.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "mirit",
+			"display_name": "Mirit",
+			"role": "Mãe vinda de Canaã",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Mulher fictícia que desceu de Canaã com o filho para comprar cereal nos anos de fome (Gn 41:57 diz que vinha gente de todas as terras). Não é personagem bíblica.",
+			"dialogue_id": "mirit_talk",
+			"sprite": {"sheet": "res://assets/characters/mirit.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "noam",
+			"display_name": "Noam",
+			"role": "Filho de Mirit",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Menino fictício que espera na fila com a mãe. Não é personagem bíblico.",
+			"dialogue_id": "noam_talk",
+			"sprite": {"sheet": "res://assets/characters/noam.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "sin_shira",
+			"display_name": "Shira",
+			"role": "Mãe de Beni",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Personagem fictícia do acampamento, a mesma família criada para a travessia do mar.",
+			"dialogue_id": "sin_shira_talk",
+			"sprite": {"sheet": "res://assets/characters/sea_shira.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "sin_beni",
+			"display_name": "Beni",
+			"role": "Menino, filho de Shira",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Menino fictício que pergunta sobre tudo. As respostas não explicam o relato além do texto.",
+			"dialogue_id": "sin_beni_talk",
+			"sprite": {"sheet": "res://assets/characters/sea_beni.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "wander", "speed": 16, "wander_radius": 16}
+		},
+		{
+			"id": "sin_beni_dawn",
+			"display_name": "Beni",
+			"role": "Menino, filho de Shira",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Menino fictício que pergunta sobre tudo. As respostas não explicam o relato além do texto.",
+			"dialogue_id": "sin_beni_talk",
+			"sprite": {"sheet": "res://assets/characters/sea_beni.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "wander", "speed": 16, "wander_radius": 16}
+		},
+		{
+			"id": "sin_tzvi",
+			"display_name": "Tzvi",
+			"role": "Ancião do acampamento",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Ancião fictício do acampamento. Não é um dos líderes citados em Êxodo 16:22.",
+			"dialogue_id": "sin_tzvi_talk",
+			"sprite": {"sheet": "res://assets/characters/sea_tzvi.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "sin_nava",
+			"display_name": "Nava",
+			"role": "Viúva do acampamento",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Viúva fictícia que descansa à sombra da tenda.",
+			"dialogue_id": "sin_nava_talk",
+			"sprite": {"sheet": "res://assets/characters/sea_nava.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "hadar",
+			"display_name": "Hadar",
+			"role": "Guarda de rebanhos",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Pastor fictício mais velho que guarda rebanhos de várias famílias perto de Belém. 1 Samuel 17:20 fala de um guarda com quem Davi deixou as ovelhas, sem dizer o nome; Hadar é criação do jogo.",
+			"dialogue_id": "hadar_talk",
+			"sprite": {"sheet": "res://assets/characters/hadar.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "gadi",
+			"display_name": "Gadi",
+			"role": "Jovem pastor",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Ajudante fictício de Hadar. Gosta de tocar enquanto o rebanho descansa. Não é personagem bíblico.",
+			"dialogue_id": "gadi_talk",
+			"sprite": {"sheet": "res://assets/characters/gadi.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "eitan",
+			"display_name": "Eitan",
+			"role": "Pescador",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Pescador fictício da margem da Galileia. Marcos 4:36 diz que outros barquinhos acompanhavam o de Jesus, sem dizer de quem eram; o de Eitan é criação do jogo.",
+			"dialogue_id": "eitan_talk",
+			"sprite": {"sheet": "res://assets/characters/eitan.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "dalia",
+			"display_name": "Dalia",
+			"role": "Remendeira de redes",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Mulher fictícia que remenda redes e cuida da venda do peixe. Não é personagem bíblica.",
+			"dialogue_id": "dalia_talk",
+			"sprite": {"sheet": "res://assets/characters/dalia.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "idle", "facing_x": 0, "facing_y": 1}
+		},
+		{
+			"id": "tovi",
+			"display_name": "Tovi",
+			"role": "Filho de Dalia e Eitan",
+			"kind": "person",
+			"classification": "plausible_fiction",
+			"description": "Menino fictício da aldeia de pescadores.",
+			"dialogue_id": "tovi_talk",
+			"sprite": {"sheet": "res://assets/characters/tovi.png", "hframes": 6, "vframes": 4, "directions": 4},
+			"behavior": {"type": "wander", "speed": 18, "wander_radius": 20}
+		},
+		{
+			"id": "hp_donkey",
+			"display_name": "Jumento de carga",
+			"role": "Animal de Lavi",
+			"kind": "animal",
+			"classification": "historical_context",
+			"description": "Jumento carregado de odres vazios.",
+			"dialogue_id": "hp_donkey_talk",
+			"sprite": {"sheet": "res://assets/characters/donkey.png", "hframes": 6, "vframes": 2, "directions": 2, "portrait": false},
+			"behavior": {"type": "idle", "facing_x": -1, "facing_y": 0}
+		},
+		{
+			"id": "gr_donkey",
+			"display_name": "Jumento de carga",
+			"role": "Animal dos celeiros",
+			"kind": "animal",
+			"classification": "historical_context",
+			"description": "Jumento que leva sacos de cereal até o pátio.",
+			"dialogue_id": "gr_donkey_talk",
+			"sprite": {"sheet": "res://assets/characters/egypt_donkey.png", "hframes": 6, "vframes": 2, "directions": 2, "portrait": false},
+			"behavior": {"type": "idle", "facing_x": 1, "facing_y": 0}
+		},
+		{
+			"id": "sin_goat",
+			"display_name": "Cabra",
+			"role": "Animal do acampamento",
+			"kind": "animal",
+			"classification": "historical_context",
+			"description": "Cabra que procura o que mastigar no deserto.",
+			"dialogue_id": "sin_goat_talk",
+			"sprite": {"sheet": "res://assets/characters/goat.png", "hframes": 6, "vframes": 2, "directions": 2, "portrait": false},
+			"behavior": {"type": "wander", "speed": 12, "wander_radius": 28}
+		}
+	]
+}

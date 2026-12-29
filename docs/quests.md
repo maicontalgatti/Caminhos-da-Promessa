@@ -227,7 +227,7 @@ Efeitos (`params`; todos aceitam `time` de entrada/saída e `color: "#rrggbb"`).
 
 | `effect` | `params` |
 |---|---|
-| `light_glow` | `radius`, `radius_from` (começa nesse raio e cresce), `intensity` (0–1); `at` pode ser um ponto, uma lista de pontos ou um ponto + `points` (quantidade) + `spread: [l, a]`; ao desligar, `rise` (sobe N px) e `radius` |
+| `light_glow` | `height` (m; só no 3D: põe os pontos no céu), `radius`, `radius_from` (começa nesse raio e cresce), `intensity` (0–1); `at` pode ser um ponto, uma lista de pontos ou um ponto + `points` (quantidade) + `spread: [l, a]`; ao desligar, `rise` (sobe N px) e `radius` |
 | `pillar` | `form` (`cloud`, `fire`, `cloud_fire`), `height`, `width`, `light_radius`, `opacity` |
 | `wind` | `from` (`east`, `west`, `north`, `south`), `strength` (0–1), `size: [l, a]` |
 | `water_walls` | `to: [x,y]` (fim do corredor; obrigatório), `width`, `wall`, `open_time` (abre aos poucos; padrão 6) |

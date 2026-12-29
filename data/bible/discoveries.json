@@ -741,6 +741,591 @@
 			],
 			"related": {"people": ["david"], "places": ["bethlehem"], "events": ["david_shepherd", "shepherds_bethlehem"], "stories": ["luke_002_shepherds"]},
 			"verification": {"status": "pending_review", "reviewer": "", "notes": "Paráfrase conferida pelo agente de IA com bpm.json (1Sam 16:11, 17:34-35) e research_biblical.md (1Sam 17:15). Aguarda revisão humana."}
+		},
+		{
+			"id": "rain_in_season",
+			"title": "A chuva no tempo certo",
+			"classification": "historical_context",
+			"presentation": "toast",
+			"era_id": "patriarchs",
+			"summary": "Em Canaã quase não chove no verão. As primeiras chuvas do outono amolecem a terra, e as últimas, na primavera, enchem a espiga.",
+			"bible_note": "Deuteronômio 11:14 fala da chuva \"no seu tempo\", a temporã e a serôdia.",
+			"references": ["Deut 11:14", "Lev 26:4"],
+			"sections": [
+				{
+					"kind": "historical",
+					"title": "Duas chuvas importantes",
+					"text": "A chuva temporã, no outono, permitia arar e semear; a serôdia, no começo da primavera, enchia o grão antes da colheita. Se uma das duas faltava, a fome podia vir no ano seguinte."
+				},
+				{
+					"kind": "biblical_text",
+					"title": "Chuva como cuidado",
+					"text": "Deuteronômio 11:14 e Levítico 26:4 falam da chuva dada no tempo certo, para que a terra produza cereal, vinho e azeite."
+				},
+				{"kind": "fiction", "title": "No jogo", "text": "O tempo do jogo muda com os dias, mas não segue um calendário real."}
+			],
+			"related": {"people": [], "places": ["canaan"], "events": [], "stories": []},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "east_wind",
+			"title": "O vento leste",
+			"classification": "historical_context",
+			"presentation": "toast",
+			"era_id": "patriarchs",
+			"summary": "Quando sopra do deserto, o vento leste chega quente e seco, cheio de poeira, e pode queimar uma plantação em poucos dias.",
+			"bible_note": "Gênesis 41:6 fala de espigas ressequidas pelo vento leste.",
+			"references": ["Gen 41:6", "Exod 10:13"],
+			"sections": [
+				{
+					"kind": "historical",
+					"title": "Vento do deserto",
+					"text": "Na primavera e no outono, ventos vindos do deserto secam o ar e levantam poeira. Quem trabalhava no campo aprendia a reconhecê-los pela cor do céu."
+				},
+				{
+					"kind": "biblical_text",
+					"title": "No sonho e nas pragas",
+					"text": "No sonho do faraó, espigas magras aparecem ressequidas pelo vento leste (Gn 41:6). Em Êxodo 10:13, um vento leste traz os gafanhotos."
+				}
+			],
+			"related": {"people": [], "places": ["egypt"], "events": [], "stories": ["gen_045_joseph_brothers"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "hill_country_paths",
+			"title": "Pelo alto da serra",
+			"classification": "historical_context",
+			"presentation": "toast",
+			"era_id": "patriarchs",
+			"summary": "A região central de Canaã é de colinas. Um caminho antigo seguia pela crista, ligando Hebrom, Belém, Betel e Siquém.",
+			"bible_note": "Gênesis 37:14-17 cita Hebrom, Siquém e Dotã no caminho de José.",
+			"references": ["Gen 37:14-17"],
+			"sections": [
+				{
+					"kind": "historical",
+					"title": "Andar pela crista",
+					"text": "Andar pelo alto evitava descer e subir cada vale. Muitas cidades citadas em Gênesis ficam perto dessa linha de colinas."
+				},
+				{
+					"kind": "biblical_text",
+					"title": "Os lugares de Gênesis 37",
+					"text": "José sai do vale de Hebrom, procura os irmãos em Siquém e os encontra em Dotã. O texto cita os lugares, mas não descreve o caminho."
+				},
+				{"kind": "fiction", "title": "No jogo", "text": "A trilha, a nascente e o acampamento são criações do jogo."}
+			],
+			"related": {"people": ["joseph"], "places": ["shechem", "dothan"], "events": ["joseph_sold"], "stories": ["gen_037_joseph_sold"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "jacob_stone_pillow",
+			"title": "Uma pedra por travesseiro",
+			"classification": "recorded_event",
+			"presentation": "toast",
+			"era_id": "patriarchs",
+			"summary": "Jacó, viajando sozinho, dormiu ao relento com uma pedra sob a cabeça e sonhou com uma escada entre a terra e o céu.",
+			"bible_note": "Gênesis 28:10-19.",
+			"references": ["Gen 28:10-12", "Gen 28:18-19"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "A noite no caminho",
+					"text": "Jacó parte de Berseba para Harã. O sol se põe, ele passa a noite num certo lugar e usa uma pedra para apoiar a cabeça. Sonha com uma escada apoiada na terra, cujo topo chegava ao céu, e anjos de Deus subiam e desciam por ela (Gn 28:10-12)."
+				},
+				{"kind": "biblical_text", "title": "O nome do lugar", "text": "De manhã, Jacó levanta a pedra como coluna e chama o lugar de Betel (Gn 28:18-19)."},
+				{"kind": "fiction", "title": "No jogo", "text": "O acampamento da serra é outro lugar, criado para o jogo."}
+			],
+			"related": {"people": ["jacob"], "places": ["canaan"], "events": [], "stories": []},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "seven_years_storehouses",
+			"title": "Celeiros de sete anos",
+			"classification": "recorded_event",
+			"presentation": "card",
+			"era_id": "patriarchs",
+			"summary": "Nos anos de fartura, o alimento foi guardado nas cidades do Egito, em cada uma o dos campos ao redor.",
+			"bible_note": "Gênesis 41:47-49.",
+			"references": ["Gen 41:47-49"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "Como a areia do mar",
+					"text": "José juntou o alimento dos sete anos e o guardou nas cidades. Era tanto cereal que pararam de contar (Gn 41:48-49)."
+				},
+				{
+					"kind": "historical",
+					"title": "Silos egípcios",
+					"text": "Pinturas e maquetes de túmulos mostram silos de tijolo com o topo arredondado, enchidos por cima, com escada, e esvaziados por uma abertura embaixo, enquanto escribas anotam a medida."
+				},
+				{"kind": "fiction", "title": "No jogo", "text": "O pátio é inventado. O texto não diz em que cidades ficavam os celeiros nem quem era o faraó."}
+			],
+			"related": {"people": ["joseph"], "places": ["egypt"], "events": [], "stories": ["gen_045_joseph_brothers"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "joseph_prison_to_palace",
+			"title": "Da prisão ao governo",
+			"classification": "recorded_event",
+			"presentation": "card",
+			"era_id": "patriarchs",
+			"summary": "Preso por uma acusação falsa, José interpretou sonhos na prisão. Dois anos depois, foi chamado para ouvir os sonhos do faraó.",
+			"bible_note": "Gênesis 39:20-23; 40; 41:1-46.",
+			"references": ["Gen 39:20-23", "Gen 40:5-8", "Gen 41:14-16", "Gen 41:46"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "Na prisão",
+					"text": "O carcereiro confiou a José os outros presos, e o texto repete que o SENHOR estava com ele (Gn 39:21-23)."
+				},
+				{
+					"kind": "biblical_text",
+					"title": "Diante do faraó",
+					"text": "José responde ao faraó que a resposta não vem dele, mas de Deus (Gn 41:16). Ele tinha trinta anos quando entrou a serviço do faraó (Gn 41:46)."
+				},
+				{
+					"kind": "chronology",
+					"title": "Quanto tempo",
+					"text": "Gênesis 37:2 fala de José com dezessete anos, e 41:46, com trinta. São treze anos entre a túnica e o governo."
+				}
+			],
+			"related": {"people": ["joseph"], "places": ["egypt"], "events": ["joseph_sold"], "stories": ["gen_039_joseph_prison", "gen_045_joseph_brothers"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "famine_all_lands",
+			"title": "Fome em todas as terras",
+			"classification": "recorded_event",
+			"presentation": "toast",
+			"era_id": "patriarchs",
+			"summary": "Quando a fome chegou, vinha gente de todos os países comprar cereal no Egito, inclusive de Canaã.",
+			"bible_note": "Gênesis 41:53-57; 42:1-5.",
+			"references": ["Gen 41:53-57", "Gen 42:1-5"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "Havia pão no Egito",
+					"text": "Houve fome em todas as terras, mas no Egito havia pão. José abriu os armazéns e vendeu cereal (Gn 41:54-57)."
+				},
+				{
+					"kind": "biblical_text",
+					"title": "Dez irmãos",
+					"text": "Jacó mandou dez filhos comprar cereal e não deixou Benjamim ir, com medo de perdê-lo (Gn 42:1-4)."
+				},
+				{
+					"kind": "historical",
+					"title": "A cheia do Nilo",
+					"text": "A colheita no Egito dependia da cheia do rio; em Canaã, da chuva. Por isso uma seca podia atingir um lugar e poupar o outro. Em Gênesis, a fome atinge os dois."
+				}
+			],
+			"related": {"people": ["joseph", "jacob"], "places": ["egypt", "canaan"], "events": [], "stories": ["gen_045_joseph_brothers"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "joseph_reconciled",
+			"title": "\"Eu sou José\"",
+			"classification": "recorded_event",
+			"presentation": "card",
+			"era_id": "patriarchs",
+			"summary": "Sem conseguir mais se conter, José mandou todos saírem, chorou em voz alta e disse aos irmãos quem era.",
+			"bible_note": "Gênesis 45:1-8.",
+			"references": ["Gen 45:1-8", "Gen 42:24", "Gen 50:19-21"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "O choro ouvido de fora",
+					"text": "José chorou tão alto que os egípcios ouviram, e a casa do faraó também (Gn 45:2)."
+				},
+				{
+					"kind": "biblical_text",
+					"title": "Cheguem perto",
+					"text": "José pede que os irmãos se aproximem e diz que Deus o enviou adiante deles para preservar vidas (Gn 45:4-5)."
+				},
+				{
+					"kind": "interpretation",
+					"title": "Perdão e memória",
+					"text": "José não nega o que os irmãos fizeram: ele diz \"a quem vocês venderam\". Muitos leitores destacam que, no texto, o perdão não apaga o fato; ele muda o que vem depois. É uma leitura."
+				}
+			],
+			"related": {"people": ["joseph", "judah", "reuben", "jacob"], "places": ["egypt"], "events": ["joseph_sold"], "stories": ["gen_045_joseph_brothers"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "desert_of_sin",
+			"title": "O deserto de Sim",
+			"classification": "historical_context",
+			"presentation": "toast",
+			"era_id": "exodus",
+			"summary": "Trecho do caminho do Êxodo entre Elim e o Sinai. O lugar exato é debatido.",
+			"bible_note": "Êxodo 16:1.",
+			"references": ["Exod 16:1", "Num 33:11"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "Um mês e meio depois",
+					"text": "O povo chegou ao deserto de Sim no décimo quinto dia do segundo mês depois da saída do Egito (Êx 16:1)."
+				},
+				{
+					"kind": "historical",
+					"title": "Onde ficava",
+					"text": "Há várias propostas para a rota do Êxodo e para o monte Sinai; cada uma coloca o deserto de Sim num ponto diferente. O nome não tem relação com a palavra portuguesa \"sim\"."
+				}
+			],
+			"related": {"people": ["moses"], "places": ["sin_desert"], "events": [], "stories": ["exod_016_manna"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "quails_evening",
+			"title": "Codornizes ao entardecer",
+			"classification": "recorded_event",
+			"presentation": "toast",
+			"era_id": "exodus",
+			"summary": "Naquela tarde, codornizes subiram e cobriram o acampamento.",
+			"bible_note": "Êxodo 16:13.",
+			"references": ["Exod 16:12-13", "Num 11:31"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "Carne à tarde, pão de manhã",
+					"text": "O texto diz que o povo comeria carne à tarde e pão pela manhã (Êx 16:12), e que codornizes cobriram o acampamento (16:13)."
+				},
+				{
+					"kind": "historical",
+					"title": "Aves de passagem",
+					"text": "Codornizes migram entre a Europa e a África e, em certas épocas, chegam cansadas e voando baixo à região do Sinai."
+				},
+				{
+					"kind": "interpretation",
+					"title": "Como ler",
+					"text": "Alguns leitores ligam o relato a essa migração; para o texto, em qualquer caso, a comida vem do SENHOR."
+				}
+			],
+			"related": {"people": ["moses"], "places": ["sin_desert"], "events": [], "stories": ["exod_016_manna"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "manna_bread",
+			"title": "\"O que é isso?\"",
+			"classification": "recorded_event",
+			"presentation": "card",
+			"era_id": "exodus",
+			"summary": "De manhã, uma coisa pequena e redonda cobria o chão, como geada. O povo não sabia o que era.",
+			"bible_note": "Êxodo 16:14-15, 31.",
+			"references": ["Exod 16:14-15", "Exod 16:31", "Exod 16:35"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "Como era",
+					"text": "Pequeno, redondo, branco, como semente de coentro, com sabor de biscoito com mel (Êx 16:14, 31)."
+				},
+				{
+					"kind": "biblical_text",
+					"title": "O nome",
+					"text": "O povo perguntou: \"O que é isso?\", em hebraico, man hu. Dali veio o nome maná (Êx 16:15, 31)."
+				},
+				{"kind": "fiction", "title": "No jogo", "text": "O viajante não colhe nem prova o maná. O jogo mostra só o chão claro, sem brilho."}
+			],
+			"related": {"people": ["moses", "aaron"], "places": ["sin_desert"], "events": [], "stories": ["exod_016_manna"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "omer_measure",
+			"title": "Um ômer por pessoa",
+			"classification": "recorded_event",
+			"presentation": "toast",
+			"era_id": "exodus",
+			"summary": "Cada um colhia o que podia comer. Na medida, ninguém ficou com sobra nem com falta.",
+			"bible_note": "Êxodo 16:16-24, 36.",
+			"references": ["Exod 16:16-24", "Exod 16:36"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "Sem sobra e sem falta",
+					"text": "Uns colheram mais, outros menos. Ao medir, quem colheu muito não teve sobra, e quem colheu pouco não teve falta (Êx 16:17-18)."
+				},
+				{
+					"kind": "biblical_text",
+					"title": "O que era guardado",
+					"text": "O que alguns guardaram para o dia seguinte estragou (16:20). No sexto dia colhiam o dobro, e o que ficava para o sábado se conservava (16:22-24)."
+				},
+				{
+					"kind": "historical",
+					"title": "Quanto era",
+					"text": "Êxodo 16:36 explica que um ômer é a décima parte de um efa. Em medidas de hoje, as estimativas ficam em torno de dois litros."
+				}
+			],
+			"related": {"people": ["moses"], "places": ["sin_desert"], "events": [], "stories": ["exod_016_manna"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "bethlehem_of_jesse",
+			"title": "A Belém de Jessé",
+			"classification": "recorded_event",
+			"presentation": "toast",
+			"era_id": "united_monarchy",
+			"summary": "Nos dias de Saul, Samuel foi a Belém procurar um rei entre os filhos de Jessé.",
+			"bible_note": "1 Samuel 16:1.",
+			"references": ["1Sam 16:1", "1Sam 17:12", "Ruth 4:17"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "A família",
+					"text": "Jessé era efrateu, de Belém de Judá, e tinha oito filhos (1Sm 17:12). O livro de Rute termina lembrando que Obede, filho de Rute, foi o avô de Davi (Rt 4:17)."
+				},
+				{
+					"kind": "chronology",
+					"title": "Quando",
+					"text": "A época de Samuel, Saul e Davi costuma ser situada por volta do século XI ao X a.C. As datas são aproximadas."
+				}
+			],
+			"related": {
+				"people": ["david", "samuel", "jesse", "ruth"],
+				"places": ["bethlehem"],
+				"events": ["david_shepherd"],
+				"stories": ["1sam_016_david", "ruth_002_gleaning"]
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "david_called",
+			"title": "\"Mande buscá-lo\"",
+			"classification": "recorded_event",
+			"presentation": "card",
+			"era_id": "united_monarchy",
+			"summary": "Sete irmãos passaram diante de Samuel. O mais novo estava no pasto, e mandaram buscá-lo.",
+			"bible_note": "1 Samuel 16:10-13.",
+			"references": ["1Sam 16:6-7", "1Sam 16:10-13"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "O que Deus vê",
+					"text": "Quando Samuel olha para Eliabe, ouve que o homem olha para a aparência, mas o SENHOR olha para o coração (1Sm 16:7)."
+				},
+				{
+					"kind": "biblical_text",
+					"title": "O caçula",
+					"text": "Jessé diz que falta o mais novo, que está apascentando as ovelhas. Samuel não quer se sentar para comer antes que ele chegue. Davi é ungido no meio dos irmãos (16:11-13)."
+				},
+				{"kind": "fiction", "title": "No jogo", "text": "O viajante vê só o pasto e o caminho. O que aconteceu dentro da casa está no texto."}
+			],
+			"related": {"people": ["david", "samuel", "jesse"], "places": ["bethlehem"], "events": ["david_shepherd"], "stories": ["1sam_016_david"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "shepherd_keeper",
+			"title": "O guarda do rebanho",
+			"classification": "recorded_event",
+			"presentation": "toast",
+			"era_id": "united_monarchy",
+			"summary": "Quando saiu para levar comida aos irmãos, Davi deixou as ovelhas com um guarda.",
+			"bible_note": "1 Samuel 17:20.",
+			"references": ["1Sam 17:15", "1Sam 17:20", "1Sam 17:28"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "De madrugada",
+					"text": "Davi se levanta cedo, deixa as ovelhas com um guarda e parte com as provisões (1Sm 17:20). O irmão mais velho pergunta com quem ele deixou \"aquelas poucas ovelhas\" (17:28)."
+				},
+				{"kind": "fiction", "title": "No jogo", "text": "O texto não dá o nome do guarda. Hadar é inventado, e o jogo não afirma que fosse ele."}
+			],
+			"related": {"people": ["david"], "places": ["bethlehem"], "events": ["david_shepherd"], "stories": ["1sam_016_david"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "lion_and_bear",
+			"title": "Leões e ursos nas colinas",
+			"classification": "historical_context",
+			"presentation": "toast",
+			"era_id": "united_monarchy",
+			"summary": "No tempo de Davi, leões e ursos ainda viviam na região e atacavam rebanhos.",
+			"bible_note": "1 Samuel 17:34-37.",
+			"references": ["1Sam 17:34-37"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "A fala de Davi",
+					"text": "Davi conta a Saul que ia atrás da fera e tirava a ovelha da boca dela, e diz que foi o SENHOR quem o livrou (1Sm 17:34-37)."
+				},
+				{
+					"kind": "historical",
+					"title": "Bichos que sumiram",
+					"text": "O leão desapareceu da região há séculos, e o urso-pardo da Síria, há bem menos tempo. Outros textos bíblicos também citam os dois."
+				}
+			],
+			"related": {"people": ["david"], "places": ["bethlehem"], "events": ["david_shepherd"], "stories": ["1sam_016_david"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "sea_of_galilee",
+			"title": "Um lago chamado de mar",
+			"classification": "historical_context",
+			"presentation": "toast",
+			"era_id": "jesus_ministry",
+			"summary": "O mar da Galileia é um lago de água doce, com cerca de vinte quilômetros de comprimento, no fundo de um vale.",
+			"bible_note": "Marcos 4:35-41 se passa nele.",
+			"references": ["Mark 4:35", "Mark 1:16"],
+			"sections": [
+				{
+					"kind": "historical",
+					"title": "Vento de repente",
+					"text": "O lago fica cerca de duzentos metros abaixo do nível do mar, cercado de colinas. Ventos fortes descem pelos vales e levantam ondas em pouco tempo."
+				},
+				{
+					"kind": "historical",
+					"title": "Vários nomes",
+					"text": "Os evangelhos o chamam de mar da Galileia; Lucas fala em lago de Genesaré, e João, em mar de Tiberíades."
+				}
+			],
+			"related": {"people": ["jesus"], "places": ["galilee"], "events": [], "stories": ["mark_004_storm"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "galilee_fishing",
+			"title": "Redes para remendar",
+			"classification": "historical_context",
+			"presentation": "toast",
+			"era_id": "jesus_ministry",
+			"summary": "Pescar no lago era trabalho de família e de toda noite. De dia, as redes eram lavadas, secas e remendadas.",
+			"bible_note": "Mateus 4:18-22; Marcos 1:16-20.",
+			"references": ["Matt 4:18-22", "Mark 1:16-20"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "Chamados junto às redes",
+					"text": "Simão e André lançavam a rede; Tiago e João consertavam as redes no barco com o pai, Zebedeu, quando Jesus os chamou (Mt 4:18-22)."
+				},
+				{
+					"kind": "historical",
+					"title": "Linho e pedra",
+					"text": "As redes eram de linho, com pesos de pedra na borda de baixo. Centenas desses pesos foram achados em volta do lago."
+				}
+			],
+			"related": {"people": ["jesus"], "places": ["galilee"], "events": [], "stories": ["mark_004_storm"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "galilee_boats",
+			"title": "Barcos do lago",
+			"classification": "historical_context",
+			"presentation": "toast",
+			"era_id": "jesus_ministry",
+			"summary": "Em 1986, uma seca deixou à mostra o casco de um barco do século I na margem do lago, perto de Ginosar.",
+			"bible_note": "Marcos 4:36 fala de outros barquinhos junto do barco de Jesus.",
+			"references": ["Mark 4:36", "Mark 4:38"],
+			"sections": [
+				{
+					"kind": "historical",
+					"title": "O barco da lama",
+					"text": "O casco tem pouco mais de oito metros, com tábuas de cedro, estrutura de carvalho e muitos remendos de outras madeiras. Não há como saber de quem foi."
+				},
+				{"kind": "biblical_text", "title": "A popa", "text": "Marcos diz que Jesus dormia na popa, sobre um travesseiro (4:38)."}
+			],
+			"related": {"people": ["jesus"], "places": ["galilee"], "events": [], "stories": ["mark_004_storm"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
+		},
+		{
+			"id": "storm_calmed",
+			"title": "\"Quem é este?\"",
+			"classification": "recorded_event",
+			"presentation": "card",
+			"era_id": "jesus_ministry",
+			"summary": "Jesus repreendeu o vento, e houve grande calmaria. Os que estavam no barco perguntaram quem era ele.",
+			"bible_note": "Marcos 4:37-41.",
+			"references": ["Mark 4:37-41"],
+			"sections": [
+				{
+					"kind": "biblical_text",
+					"title": "Na popa",
+					"text": "As ondas batiam no barco, que já se enchia de água. Jesus dormia. Eles o acordaram, ele falou ao vento e ao mar, e tudo se acalmou (Mc 4:37-39)."
+				},
+				{
+					"kind": "biblical_text",
+					"title": "Duas perguntas",
+					"text": "Jesus pergunta por que estão com tanto medo; eles perguntam uns aos outros quem é ele (4:40-41). O relato termina aí."
+				},
+				{"kind": "fiction", "title": "No jogo", "text": "O barco de Eitan é inventado. O texto diz só que outros barquinhos estavam com eles (4:36)."}
+			],
+			"related": {"people": ["jesus"], "places": ["galilee"], "events": [], "stories": ["mark_004_storm"]},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
 		}
 	]
 }

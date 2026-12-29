@@ -1,0 +1,339 @@
+{
+	"_comment": "Deserto de Sim (Êxodo 16). As famílias são as fictícias do acampamento junto ao mar; o viajante não colhe nem prova o maná.",
+	"dialogues": [
+		{
+			"id": "sin_shira_talk",
+			"start": "greet",
+			"start_if": [
+				{"if": {"quest_completed": "manna_morning"}, "node": "after"},
+				{"objective": "manna_morning/beni_leftover", "node": "beni"},
+				{"objective": "manna_morning/measure", "node": "vessels"},
+				{"objective": "manna_morning/read_story", "node": "after"},
+				{"flag": "sin_met_shira", "node": "waiting"},
+				{"if": {"not": {"quest_completed": "exodus_sea_crossing"}}, "node": "greet_new"}
+			],
+			"nodes": {
+				"greet_new": {
+					"speaker": "sin_shira",
+					"text": "Paz. Pés de quem andou muito... os nossos também. A massa que eu trouxe do Egito já acabou.",
+					"next": "greet2",
+					"set_flags": ["sin_met_shira"]
+				},
+				"greet": {
+					"speaker": "sin_shira",
+					"text": "Você de novo! Da outra margem até aqui, e a massa que eu trouxe do Egito já acabou.",
+					"next": "greet2",
+					"set_flags": ["sin_met_shira"]
+				},
+				"greet2": {
+					"speaker": "sin_shira",
+					"text": "As crianças pedem pão. Os homens falam alto contra Moisés e Arão. Eu não falo nada, mas também tenho fome.",
+					"next": "greet3"
+				},
+				"greet3": {
+					"speaker": "narrator",
+					"text": "(Êxodo 16:1-3 conta que, no deserto de Sim, todo o povo murmurou contra Moisés e Arão, com saudade da comida do Egito. Shira e a família dela são ficção do jogo.)",
+					"next": "greet4",
+					"scripture": "Exod 16:2-3"
+				},
+				"greet4": {
+					"speaker": "sin_shira",
+					"text": "Antes de escurecer, junte uns galhos e leve a Tzvi, no fogo do meio. Barriga vazia sente mais frio.",
+					"next": "end",
+					"event": "sin_shira_hungry"
+				},
+				"waiting": {"speaker": "sin_shira", "text": "Três feixes de galho já seguram a noite. Tem mato seco para os lados das pedras.", "next": "end"},
+				"vessels": {
+					"speaker": "sin_shira",
+					"text": "Traga os olhos até aqui. Estamos medindo, e eu quero que alguém de fora veja isto. As vasilhas estão ali, junto da tenda.",
+					"next": "end"
+				},
+				"beni": {"speaker": "sin_shira", "text": "Beni sumiu quando a medida acabou. Quando ele fica quieto, eu me preocupo.", "next": "end"},
+				"after": {
+					"speaker": "sin_shira",
+					"text": "Todo dia de manhã, o chão. Todo dia, o bastante. Eu ainda acordo antes, para ver.",
+					"choices": [{"text": "Você não guarda nenhum?", "next": "keep"}, {"text": "Que gosto tem?", "next": "taste"}, {"text": "Este pote tem um trinco. Eu trabalho com barro.", "next": "potter", "if": {"origin": "potter"}}, {"text": "Onde vocês dão de beber aos bichos?", "next": "shepherd", "if": {"origin": "shepherd"}}, {"text": "Fique em paz, Shira.", "next": "end"}]
+				},
+				"potter": {"speaker": "sin_shira", "text": "Eu sei. Veio do Egito comigo, e eu não troco. Mas ponha o dedo aqui: dá para vedar? Então vede. Agora ele tem uma mão sua também.", "next": "after"},
+				"shepherd": {"speaker": "sin_shira", "text": "Onde dá. Tzvi leva os cabritos de poça em poça antes do sol. Ele ia gostar de falar com quem entende disso.", "next": "after"},
+				"keep": {
+					"speaker": "sin_shira",
+					"text": "Só na véspera do descanso, em dobro. Nos outros dias, a gente dorme sem nada no pote. É mais difícil do que parece.",
+					"next": "keep2"
+				},
+				"keep2": {
+					"speaker": "narrator",
+					"text": "(Êxodo 16:22-24: no sexto dia colhiam o dobro, e o que guardavam para o sábado não estragava.)",
+					"next": "after",
+					"scripture": "Exod 16:23-24",
+					"unlock": ["omer_measure"]
+				},
+				"taste": {"speaker": "sin_shira", "text": "De bolo com mel. Beni diz que é de abraço, mas Beni diz isso de tudo.", "next": "taste2"},
+				"taste2": {
+					"speaker": "narrator",
+					"text": "(Êxodo 16:31 compara o sabor com o de biscoitos com mel. O viajante não prova: o texto fala do pão dado ao povo.)",
+					"next": "after",
+					"scripture": "Exod 16:31"
+				}
+			}
+		},
+		{
+			"id": "sin_tzvi_talk",
+			"start": "idle",
+			"start_if": [
+				{"if": {"all": [{"objective": "manna_morning/give_tzvi"}, {"has_item": "brushwood", "count": 3}]}, "node": "deliver"},
+				{"objective": "manna_morning/night_fire", "node": "wait_fire"},
+				{"flag": "sin_manna_morning", "node": "after"}
+			],
+			"nodes": {
+				"idle": {"speaker": "sin_tzvi", "text": "No Egito eu sabia onde ficava cada panela. Aqui eu só sei onde fica o norte. Quase sempre.", "next": "end"},
+				"deliver": {"speaker": "sin_tzvi", "text": "Galho seco! Você andou longe para achar isso.", "next": "deliver2", "take": [{"item": "brushwood", "qty": 3}]},
+				"deliver2": {
+					"speaker": "sin_tzvi",
+					"text": "Disseram que à tarde teríamos carne, e de manhã, pão. Já sou velho para duvidar depressa e para acreditar depressa.",
+					"next": "deliver3"
+				},
+				"deliver3": {"speaker": "sin_tzvi", "text": "Sente junto ao fogo. Se vier alguma coisa, vem para todos.", "next": "end"},
+				"wait_fire": {"speaker": "sin_tzvi", "text": "Sente. A noite passa melhor com alguém do lado.", "next": "end"},
+				"after": {"speaker": "sin_tzvi", "text": "Comi pão de escravo a vida inteira. Este ninguém me cobrou.", "next": "after2"},
+				"after2": {
+					"speaker": "narrator",
+					"text": "(Êxodo 16:35 diz que o povo comeu o maná por quarenta anos, até chegar à terra habitada.)",
+					"next": "end",
+					"scripture": "Exod 16:35"
+				}
+			}
+		},
+		{
+			"id": "sin_nava_talk",
+			"start": "greet",
+			"start_if": [
+				{"objective": "sin_shade/thank_nava", "node": "thanks"},
+				{"if": {"quest_active": "sin_shade"}, "node": "waiting"},
+				{"if": {"quest_completed": "sin_shade"}, "node": "after"}
+			],
+			"nodes": {
+				"greet": {
+					"speaker": "sin_nava",
+					"text": "O vento desta noite levou as cordas da minha cobertura. O pano ficou, a sombra não.",
+					"choices": [
+						{"text": "Eu acho as cordas e amarro para você.", "next": "yes", "if": {"not": {"quest_started": "sin_shade"}}},
+						{"text": "O sol castiga aqui.", "next": "sun"},
+						{"text": "Fique bem, Nava.", "next": "end"}
+					]
+				},
+				"yes": {
+					"speaker": "sin_nava",
+					"text": "Uma rolou para o lado das pedras, a leste. A outra... quem sabe. O deserto guarda o que quer.",
+					"next": "end",
+					"event": "sin_nava_ropes"
+				},
+				"sun": {"speaker": "sin_nava", "text": "No Egito eu reclamava da lama. A gente reclama do que tem.", "next": "greet"},
+				"waiting": {"speaker": "sin_nava", "text": "A cobertura é aquela, a leste, depois da tenda. São duas cordas.", "next": "end"},
+				"thanks": {"speaker": "sin_nava", "text": "Escute. ... É o som da sombra. Pouca gente conhece.", "next": "thanks2", "event": "sin_nava_thanks"},
+				"thanks2": {"speaker": "sin_nava", "text": "Fique com este pano. Eu trouxe do Egito achando que ia precisar de tudo.", "next": "end"},
+				"after": {"speaker": "sin_nava", "text": "A corda aguentou. O nó é bom. Quem ensinou?", "next": "end"}
+			}
+		},
+		{
+			"id": "sin_beni_talk",
+			"start": "day",
+			"start_if": [
+				{"if": {"choice": "sin_leftover", "option": "tell"}, "node": "after_tell"},
+				{"if": {"choice": "sin_leftover", "option": "word"}, "node": "after_word"},
+				{"if": {"choice": "sin_leftover", "option": "listen"}, "node": "after_listen"},
+				{"objective": "manna_morning/beni_leftover", "node": "hide"},
+				{"flag": "sin_manna_morning", "node": "see"}
+			],
+			"nodes": {
+				"day": {
+					"speaker": "sin_beni",
+					"text": "Meu irmão de tenda disse que amanhã vai chover pão. Pão molhado?",
+					"choices": [{"text": "O que você acha?", "next": "think"}, {"text": "Vamos esperar e ver.", "next": "end"}]
+				},
+				"think": {"speaker": "sin_beni", "text": "Eu acho que pão molhado é melhor que pão nenhum.", "next": "end"},
+				"see": {"speaker": "sin_beni", "text": "Vem ver! O chão está diferente!", "next": "end"},
+				"hide": {"speaker": "sin_beni", "text": "Posso contar uma coisa? Eu guardei um pouco. Está debaixo da minha esteira.", "next": "hide2"},
+				"hide2": {
+					"speaker": "sin_beni",
+					"text": "E se amanhã não tiver? Ontem não tinha. Anteontem também não.",
+					"choices": [
+						{"text": "Conte para a sua mãe antes de dormir.", "next": "tell"},
+						{"text": "Moisés pediu que ninguém guardasse até a manhã.", "next": "word"},
+						{"text": "Você ficou com medo de passar fome de novo, não foi?", "next": "listen"}
+					]
+				},
+				"tell": {
+					"speaker": "sin_beni",
+					"text": "Ela vai fazer aquela cara. ... Tá bom. Eu conto.",
+					"next": "night",
+					"decision": {"id": "sin_leftover", "option": "tell"}
+				},
+				"word": {"speaker": "sin_beni", "text": "Eu ouvi. Mas a barriga não ouve.", "next": "night", "decision": {"id": "sin_leftover", "option": "word"}},
+				"listen": {
+					"speaker": "sin_beni",
+					"text": "... Fiquei. No caminho eu sonhei com a panela da minha avó, e quando acordei era só areia.",
+					"next": "night",
+					"decision": {"id": "sin_leftover", "option": "listen"}
+				},
+				"night": {
+					"speaker": "narrator",
+					"text": "Naquela manhã seguinte, outras tendas também acordaram com um cheiro ruim. (Êxodo 16:20 conta que alguns guardaram, e o que sobrou criou bichos.)",
+					"next": "morning",
+					"scripture": "Exod 16:19-20",
+					"set_flags": ["sin_manna_melted"]
+				},
+				"morning": {
+					"speaker": "sin_beni",
+					"text": "Estragou tudo. Aí eu saí da tenda, e o chão estava branco outra vez. O mesmo tanto. Como se ninguém tivesse guardado nada.",
+					"next": "morning2"
+				},
+				"morning2": {
+					"speaker": "narrator",
+					"text": "O sol subiu, e o que ficou no chão derreteu. (Êxodo 16:21: colhiam a cada manhã, cada um o que podia comer.)",
+					"next": "end",
+					"scripture": "Exod 16:21"
+				},
+				"after_tell": {"speaker": "sin_beni", "text": "Minha mãe não fez a cara. Ela disse que também tinha pensado em guardar.", "next": "end"},
+				"after_word": {"speaker": "sin_beni", "text": "Hoje eu não guardei. Dormi mal, mas não guardei.", "next": "end"},
+				"after_listen": {"speaker": "sin_beni", "text": "Eu ainda sonho com a panela da vovó. Mas agora, no sonho, tem gente sentada em volta.", "next": "end"}
+			}
+		},
+		{
+			"id": "sin_goat_talk",
+			"start": "n1",
+			"nodes": {"n1": {"speaker": "narrator", "text": "A cabra mastiga um pedaço de corda velha com ar de quem encontrou um banquete.", "next": "end"}}
+		},
+		{
+			"id": "sin_fire",
+			"start": "idle",
+			"start_if": [{"objective": "manna_morning/night_fire", "node": "wait"}, {"flag": "sin_manna_morning", "node": "hub"}],
+			"nodes": {
+				"idle": {"speaker": "narrator", "text": "Um círculo de pedras com pouca lenha. À noite, o acampamento inteiro olha para cá.", "next": "end"},
+				"wait": {"speaker": "narrator", "text": "Você se senta ao lado de Tzvi. O sol encosta na areia, e as conversas vão ficando baixas.", "next": "wait2"},
+				"wait2": {
+					"speaker": "narrator",
+					"text": "Você só vai olhar. O que acontece agora está contado em Êxodo 16. (Esc pula a cena.)",
+					"next": "end",
+					"action": {"scene": "sin_quails_dew"}
+				},
+				"hub": {
+					"speaker": "narrator",
+					"text": "O fogo do acampamento. Sempre há lugar para mais um.",
+					"choices": [
+						{"text": "Descansar até o meio do dia.", "next": "rest_day", "if": {"not": {"day_phase": "day"}}},
+						{"text": "Descansar até o entardecer.", "next": "rest_evening", "if": {"not": {"day_phase": "evening"}}},
+						{"text": "Esperar a noite.", "next": "rest_night", "if": {"not": {"day_phase": "night"}}},
+						{"text": "Dormir até o amanhecer.", "next": "rest_morning", "if": {"not": {"day_phase": "morning"}}},
+						{"text": "Agora não.", "next": "end"}
+					]
+				},
+				"rest_day": {"speaker": "narrator", "text": "Você cochila à sombra até o sol ficar alto.", "next": "end", "action": {"rest": "day"}},
+				"rest_evening": {"speaker": "narrator", "text": "A tarde passa devagar. Quando você abre os olhos, a luz já é outra.", "next": "end", "action": {"rest": "evening"}},
+				"rest_night": {"speaker": "narrator", "text": "O fogo vai ficando mais claro que o céu.", "next": "end", "action": {"rest": "night"}},
+				"rest_morning": {
+					"speaker": "narrator",
+					"text": "Você se enrola no manto e dorme. Quando você acorda, o orvalho ainda molha a areia.",
+					"next": "end",
+					"action": {"rest": "morning"}
+				}
+			}
+		},
+		{
+			"id": "sin_ground",
+			"start": "n1",
+			"start_if": [{"if": {"event": "custom", "id": "sin_ground_seen"}, "node": "again"}],
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "Uma coisa miúda e redonda cobre o chão, fina como geada. O orvalho acabou de secar.", "next": "n2"},
+				"n2": {"speaker": "sin_beni", "text": "Mãe! O que é isso?", "next": "n3"},
+				"n3": {
+					"speaker": "narrator",
+					"text": "(Em hebraico, a pergunta soa como \"man hu\". É a explicação que Êxodo 16:15 e 16:31 dão para o nome: maná.)",
+					"next": "n4",
+					"scripture": "Exod 16:14-15"
+				},
+				"n4": {
+					"speaker": "narrator",
+					"text": "As famílias saem com vasilhas. Você fica de lado: o texto fala do pão que o SENHOR deu ao povo, e o viajante só olha.",
+					"next": "end",
+					"event": "sin_ground_seen",
+					"unlock": ["manna_bread"]
+				},
+				"again": {"speaker": "narrator", "text": "Fino como geada sobre a terra. Onde alguém já colheu, aparece a areia.", "next": "end"}
+			}
+		},
+		{
+			"id": "sin_vessels",
+			"start": "idle",
+			"start_if": [
+				{"objective": "manna_morning/measure", "node": "measure"},
+				{"objective": "manna_morning/read_story", "node": "read"},
+				{"if": {"quest_completed": "manna_morning"}, "node": "again"}
+			],
+			"nodes": {
+				"idle": {"speaker": "narrator", "text": "Vasilhas de barro, uma maior e outra menor. Estão vazias e limpas, à espera.", "next": "end"},
+				"measure": {
+					"speaker": "narrator",
+					"text": "Shira colheu muito, com pressa. Nava, que anda devagar, colheu pouco. As duas despejam na mesma medida.",
+					"next": "measure2"
+				},
+				"measure2": {"speaker": "sin_shira", "text": "Olhe. O meu não passou da borda. E o dela não ficou faltando.", "next": "measure3"},
+				"measure3": {
+					"speaker": "narrator",
+					"text": "(Êxodo 16:16-18: um ômer por pessoa. Quem colheu muito não teve sobra, e quem colheu pouco não teve falta. O texto diz que um ômer é a décima parte de um efa; em medidas de hoje, as estimativas ficam em torno de dois litros.)",
+					"next": "end",
+					"scripture": "Exod 16:16-18",
+					"event": "sin_measured",
+					"unlock": ["omer_measure"]
+				},
+				"read": {
+					"speaker": "narrator",
+					"text": "Com a tenda em silêncio, você abre o diário em Êxodo 16.",
+					"next": "end",
+					"action": {"presentation": "exod_016_manna"}
+				},
+				"again": {
+					"speaker": "narrator",
+					"text": "As vasilhas estão lavadas, de boca para baixo.",
+					"choices": [{"text": "Reler o relato no diário.", "next": "read"}, {"text": "Deixar ali.", "next": "end"}]
+				}
+			}
+		},
+		{
+			"id": "sin_horizon",
+			"start": "n1",
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "Pedra de um lado, areia do outro. Atrás ficou Elim, com fontes e palmeiras; adiante, o Sinai.", "next": "n2"},
+				"n2": {
+					"speaker": "narrator",
+					"text": "(Êxodo 16:1 situa o deserto de Sim entre Elim e o Sinai. O lugar exato é debatido, e o jogo não escolhe um ponto no mapa.)",
+					"next": "end",
+					"scripture": "Exod 16:1",
+					"unlock": ["desert_of_sin"]
+				}
+			}
+		},
+		{
+			"id": "sin_skins",
+			"start": "n1",
+			"nodes": {"n1": {"speaker": "narrator", "text": "Odres pendurados em três varas. A água tem gosto de couro, e ninguém reclama.", "next": "end"}}
+		},
+		{
+			"id": "sin_awning",
+			"start": "idle",
+			"start_if": [{"if": {"all": [{"objective": "sin_shade/tie_awning"}, {"has_item": "rope", "count": 2}]}, "node": "tie"}, {"flag": "sin_awning_up", "node": "up"}],
+			"nodes": {
+				"idle": {"speaker": "narrator", "text": "Um pano grosso caído de um lado. Sem corda, não faz sombra para ninguém.", "next": "end"},
+				"tie": {
+					"speaker": "narrator",
+					"text": "Duas voltas na estaca, um nó que aperta sozinho. O pano sobe, estala com o vento e fica.",
+					"next": "end",
+					"event": "sin_awning_tied",
+					"take": [{"item": "rope", "qty": 2}],
+					"set_flags": ["sin_awning_up"]
+				},
+				"up": {"speaker": "narrator", "text": "O pano está firme. Debaixo dele, a areia já esfriou.", "next": "end"}
+			}
+		}
+	]
+}

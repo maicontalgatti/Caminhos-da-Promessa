@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/sleep_mats.png" id="1_tlv55"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_irvkl"]
+size = Vector2(36, 18)
+
+[node name="SleepMats" type="StaticBody2D" unique_id=295809248]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1048681651]
+texture = ExtResource("1_tlv55")
+centered = false
+offset = Vector2(-20, -26)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1067344572]
+position = Vector2(0, -11)
+shape = SubResource("RectangleShape2D_irvkl")

@@ -5,12 +5,12 @@ Severidade: **alta** (risco de perda ou de conteúdo errado), **média** (afeta 
 
 ## Abertos
 
-### KI-02 — Nenhum teste jogando por uma pessoa (alta)
-- **Situação:** v0.1 e v0.2 foram verificadas por testes automatizados, simulação de entrada e capturas, mas ninguém jogou com teclado. Critérios de saída da fase 3 em [docs/roadmap.md](../roadmap.md) continuam desmarcados.
-- **Ação:** seguir [docs/game-design/PLAYTEST_ROTEIRO.md](../game-design/PLAYTEST_ROTEIRO.md) (poços + trecho Dotã) e, se sobrar tempo, o roteiro curto em [docs/quests.md](../quests.md); registrar as respostas.
+### KI-02 — Poucos testes jogando por uma pessoa (alta)
+- **Situação:** testadores jogaram partes da v0.6 em outubro de 2026 e apontaram oito defeitos (corrigidos no PR #7). Não há roteiro respondido nem sessão completa registrada, e **a v0.7 ainda não foi jogada por ninguém** (KI-27). Critérios de saída da fase 3 em [docs/roadmap.md](../roadmap.md) continuam desmarcados.
+- **Ação:** seguir [docs/game-design/PLAYTEST_ROTEIRO.md](../game-design/PLAYTEST_ROTEIRO.md) e registrar as respostas.
 
 ### KI-03 — Conteúdo bíblico sem revisão humana (alta)
-- **Situação:** 63 itens sem aprovação: 62 em `pending_review` (61 do catálogo mais a missão) e 1 história em `draft`; nada `approved`. Detalhamento em [CURRENT_STATE.md](CURRENT_STATE.md). Referências foram conferidas pelo agente de IA, o que **não** conta como verificação.
+- **Situação:** 187 itens sem aprovação humana (contagem de `tools/validate_content.gd` em 2026-12-28); nada `approved`. Referências foram conferidas pelo agente de IA, o que **não** conta como verificação.
 - **Consequência:** no canal `public`, a missão, as descobertas e a cronologia não aparecem.
 - **Ação:** revisão pelo criador seguindo [docs/bible_catalog.md](../bible_catalog.md).
 
@@ -69,6 +69,8 @@ Sem áudio gravado: efeitos e ambiente existem desde a v0.5, mas são procedurai
 ### KI-17 — Falha intermitente da suíte dentro do build (baixa, em observação)
 - **Situação:** em 2026-10-14, uma execução do build (14:48) teve 11 falhas encadeadas nos testes de gameplay ("J fecha o diário", "jogador anda para a esquerda (480 -> 480)"...), com sintoma de jogo pausado. Não se repetiu em três execuções avulsas nem no build seguinte (665/0). Hipótese: o teste de áudio esperava a viagem entre regiões por número de quadros e, em headless, podia liberar o jogo no meio da transição. A espera passou a ser por tempo real e o teste agora falha (e despausa) se deixar o jogo pausado.
 - **Segunda ocorrência (checkpoint, 15:11):** build com 4 falhas ("H revela a primeira pista", "Tab expande o painel de contexto", "J abre o diário e pausa", "Tab troca a seção do diário"), sem jogo pausado. Causa provável identificada no código de teste: `_press` enfileirava a tecla com `Input.parse_input_event` e esperava 2 quadros de física; com a máquina ocupada, o Godot roda quadros de física de recuperação na mesma iteração, antes de processar a fila de entrada, e a verificação acontecia antes de a tecla chegar. Correção só nos testes: `Input.flush_buffered_events()` logo após enfileirar (`tests/test_runner.gd` e `tests/flow_smoke.gd`); todos os receptores do jogo reagem ao evento, não a consulta por quadro. Depois disso: build 665/0.
+- **Terceira (2026-12-28, vista na branch do 3D):** `routines` falhou em 2 de 10 execuções avulsas ("bh_flock: dá para reunir o rebanho andando"). O rastreio (`HERD_TRACE=1`) mostra uma ovelha presa por fora à cerca do aprisco, em (560, 452), e o pastor automático parado ao lado até acabar o tempo. As ovelhas andam por sorteio, por isso é intermitente. O código do rebanho é o do 2D, sem mudança; falta ver se uma pessoa também empaca ali.
+- **Também em 2026-12-28:** `tools/run_tests.ps1` parava com "arquivo em uso" ao ler a saída logo após o fim do processo; nesta branch ele tenta de novo por até 5 s.
 - **Situação atual:** em observação, **não declarado resolvido**: duas hipóteses tratadas, sem prova de que eram as únicas causas.
 - **Ação:** se voltar a acontecer, ver qual teste anterior deixou `get_tree().paused` ligado (mensagem "teste de áudio não deixa o jogo pausado"), se alguma tecla simulada ainda depende da fila, e o log completo em `dist/logs/`.
 
@@ -83,10 +85,6 @@ Sem áudio gravado: efeitos e ambiente existem desde a v0.5, mas são procedurai
 ### KI-20 — Cenas dirigidas vistas só em capturas automáticas (média)
 - **Situação:** as cinco cenas reais da v0.6 (`data/scenes/`) rodaram até o fim numa captura em janela com GPU (`tools/screenshot/capture_v06.tscn`, quadros em `docs/images/v06_*.png`), mas **nenhuma pessoa** as assistiu jogando. Silhuetas e efeitos são desenhados por código (arte provisória). Chaves desconhecidas dentro de passos ou `params` são **ignoradas** sem aviso. Não há efeitos nem sons de ambiente contínuos por estado da região: os campos `_ambient_effects_proposed` e `_ambient_sfx_proposed` de `sea_camp.json` e `bethlehem_night.json` são só registro da proposta. Legendas sem `"wait": true` seguidas de outra legenda agora são recusadas pelo validador.
 - **Ação:** o criador assiste às cenas no jogo; implementar ambiente por estado se for desejado.
-
-### KI-24 — Interiores com piso de grama e paredes invisíveis (baixa)
-- **Situação:** a tenda e a casa de Ezer (`build_interior.gd`) usam tiles de grama no piso; as paredes são só colisão, sem desenho. Visto em captura na auditoria de 2026-10-16 (AUD-05 em [docs/auditoria-tecnica.md](../auditoria-tecnica.md)).
-- **Ação:** o criador decide o visual; proposta: terra batida no piso e pedra na borda, regenerando as cenas com `build_interior.gd`.
 
 ### KI-25 — No controle, B não fecha telas (baixa)
 - **Situação:** telas fecham pela ação `pause` (Start/Back, Esc); B só atende os menus do Godot (`ui_cancel`). AUD-09 da auditoria.
@@ -108,6 +106,19 @@ Sem áudio gravado: efeitos e ambiente existem desde a v0.5, mas são procedurai
 - **Situação:** as 9 faixas de `assets/audio/music/` são arranjos procedurais (`tools/audio/generate_music.gd`). As melodias de Old Hundredth, Noite Feliz, Amazing Grace e Hino da Alegria (`tools/audio/scores/`) foram escritas de memória por um agente de IA; podem ter notas ou ritmos errados. A escolha de hino por momento (`data/audio/music.json`) também é proposta do agente (`pending_review`). Testes conferem arquivos, níveis, regras de licença e quando cada faixa toca, não a qualidade.
 - **Ação:** o criador (ou um músico) ouve cada faixa no jogo e compara com um hinário; corrige a partitura e roda o gerador, ou troca por gravação (`.ogg`, docs/audio.md). Ajustar volumes e intervalo entre faixas depois de jogar.
 
+### KI-27 — Mundo vivo, modos, ofícios e novas histórias sem jogo humano (alta)
+- **Situação:** a v0.7 foi conferida por testes automáticos (inclusive um jogador automático que termina as dez missões novas e um pastor automático que reúne os dois rebanhos) e por capturas. Ninguém avaliou: ritmo das conversas soltas, frequência de chuva e neblina, tempo da água e da comida no Peregrino, dificuldade dos ofícios, cansaço do pastoreio, duração das cenas. Os sons novos (chuva, vento, ondas, lira) são procedurais e não foram ouvidos (como KI-16).
+- **Ação:** jogar um trecho em cada modo; ajustar `data/living/*.json` e `data/crafts/crafts.json`.
+
+### KI-29 — Sacos e marco de pedras no mesmo ponto em Dotã (baixa)
+- **Situação:** em `dothan.tscn` há um `sacks` em (214, 110) px, e o examinável `do_ridge_trail` (`cairn`) fica em (212, 110): um cobre o outro no 2D. Visto ao montar Dotã em 3D, onde os sacos foram para baixo do toldo (`tools/art3d/regions.py`).
+- **Ação:** no 2D, afastar os sacos cerca de 1 bloco. Depois disso, reexportar a disposição para o 3D e tirar o desvio.
+
+### KI-28 — Pontos de conteúdo da v0.7 em aberto (média)
+- **Decidido pelo criador em 2026-12-28:** Jesus só como vulto num barco distante (ADR-036) e os ecos fictícios entre épocas, marcados como ficção (ADR-033), ficam como estão.
+- **Situação:** as quatro histórias novas e as missões da aldeia e da serra continuam `pending_review`; a decisão acima é de direção do jogo, não aprovação bíblica. Ainda não foram levados ao criador um a um: a cena em que José vira o rosto (gesto do jogo, marcado como ficção); alguém que fica com o rebanho quando Davi é chamado (ficção marcada); as referências temáticas das missões da aldeia (Jr 18:3-4, Pv 31:13, Js 4:6-7), de outra época que a cena; o viajante não provar o maná.
+- **Ação:** o criador confere esses pontos jogando; revisor bíblico e histórico antes de qualquer canal público.
+
 ## Divergências documentação × código encontradas na auditoria de 2026-10-14
 | Onde | Divergência | Situação |
 |---|---|---|
@@ -117,6 +128,9 @@ Sem áudio gravado: efeitos e ambiente existem desde a v0.5, mas são procedurai
 | `docs/implementation_log.md` (entrada v0.1) | Cita status antigos de verificação (anteriores aos 4 status atuais) | Mantido: é histórico; status atuais em bible_catalog.md |
 
 ## Resolvidos
+
+### KI-24 — Interiores com piso de grama e paredes invisíveis (resolvido em 2026-12-28)
+- **Solução:** `build_interior.gd` desenha piso de terra batida, paredes e mobília; casa do tear (nova), casa de Ezer e tenda regeneradas.
 
 ### KI-01 — Repositório Git sem commits (resolvido em 2026-10-14)
 - **Situação:** o branch `master` não tinha nenhum commit nem remoto; não havia como desfazer alterações ou recuperar arquivos.

@@ -1,0 +1,45 @@
+{
+	"sets": [{"id": "granary_life", "title": "A vida nos celeiros", "region": "egypt_granaries"}],
+	"collectibles": [
+		{
+			"id": "gr_silo",
+			"set": "granary_life",
+			"title": "Silo de tijolo",
+			"category": "object",
+			"region": "egypt_granaries",
+			"classification": "historical_context",
+			"summary": "Silos egípcios tinham o topo arredondado, uma abertura em cima para encher e outra embaixo para retirar. Maquetes de túmulos mostram a escada e os carregadores. Este é criado para o jogo.",
+			"references": []
+		},
+		{
+			"id": "gr_scribe_marks",
+			"set": "granary_life",
+			"title": "Contagem do escriba",
+			"category": "cultural",
+			"region": "egypt_granaries",
+			"classification": "historical_context",
+			"summary": "Escribas anotavam cada medida de cereal em papiro ou em lascas de pedra. Gênesis 41:49 conta que José parou de contar, porque não havia número.",
+			"references": ["Gen 41:49"]
+		},
+		{
+			"id": "gr_prison",
+			"set": "granary_life",
+			"title": "Porta da casa do cárcere",
+			"category": "cultural",
+			"region": "egypt_granaries",
+			"classification": "historical_context",
+			"summary": "Gênesis 39:20 e 40:3 falam da prisão onde José ficou. O texto não descreve o prédio; esta casa é criada para o jogo.",
+			"references": ["Gen 39:20", "Gen 40:3"]
+		},
+		{
+			"id": "gr_sealed_jar",
+			"set": "granary_life",
+			"title": "Jarro selado",
+			"category": "object",
+			"region": "egypt_granaries",
+			"classification": "historical_context",
+			"summary": "Tampas de barro com marcas de selo mostravam quem era responsável pelo conteúdo e se alguém tinha aberto. Este jarro é criado para o jogo.",
+			"references": []
+		}
+	]
+}

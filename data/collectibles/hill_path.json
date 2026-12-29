@@ -1,0 +1,35 @@
+{
+	"sets": [{"id": "hill_signs", "title": "Sinais da serra", "region": "hill_path"}],
+	"collectibles": [
+		{
+			"id": "hp_cairn",
+			"set": "hill_signs",
+			"title": "Marco de pedras",
+			"category": "cultural",
+			"region": "hill_path",
+			"classification": "historical_context",
+			"summary": "Montes de pedra marcavam trilhas, limites e lembranças. Em Gênesis 31:45-48, Jacó e Labão juntam pedras num montão como testemunho do acordo entre eles. Este marco é criado para o jogo.",
+			"references": ["Gen 31:45-48"]
+		},
+		{
+			"id": "hp_lookout",
+			"set": "hill_signs",
+			"title": "Vista da crista",
+			"category": "geographic",
+			"region": "hill_path",
+			"classification": "historical_context",
+			"summary": "Do alto, dá para ver os vales dos dois lados. Quem levava rebanhos aprendia o caminho pelo desenho dos morros. A vista é uma composição do jogo.",
+			"references": []
+		},
+		{
+			"id": "hp_camp",
+			"set": "hill_signs",
+			"title": "Pouso de pastores",
+			"category": "cultural",
+			"region": "hill_path",
+			"classification": "historical_context",
+			"summary": "Um círculo de pedras com cinza velha: noite após noite, gente diferente usa o mesmo lugar abrigado do vento. Este pouso é criado para o jogo.",
+			"references": []
+		}
+	]
+}

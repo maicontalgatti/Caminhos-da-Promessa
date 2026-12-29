@@ -1,0 +1,355 @@
+{
+	"_comment": "Colinas de Belém (1 Samuel 16-17). Hadar, Gadi e o aprisco são fictícios; Davi só aparece de longe, na cena dirigida.",
+	"dialogues": [
+		{
+			"id": "hadar_talk",
+			"start": "greet",
+			"start_if": [
+				{"if": {"quest_completed": "david_keeper"}, "node": "after"},
+				{"objective": "david_keeper/read_story", "node": "read_hint"},
+				{"objective": "david_keeper/dawn_count", "node": "dawn"},
+				{"objective": "david_keeper/night_watch", "node": "watch"},
+				{"objective": "david_keeper/guard_fold", "node": "guard"},
+				{"objective": "david_keeper/find_tracks", "node": "tracks"},
+				{"objective": "david_keeper/watch_hill", "node": "gathered"},
+				{"objective": "david_keeper/gather_flock", "node": "waiting"},
+				{"flag": "bh_met_hadar", "node": "waiting"}
+			],
+			"nodes": {
+				"greet": {
+					"speaker": "hadar",
+					"text": "Paz. Se veio ver a cidade, é por ali. Se veio ver ovelha, chegou na hora errada: espalharam-se todas.",
+					"next": "greet2",
+					"set_flags": ["bh_met_hadar"]
+				},
+				"greet2": {
+					"speaker": "hadar",
+					"text": "São cinco. Chegue por trás, devagar, que ovelha anda para longe de quem vem. A abertura do aprisco fica ao norte, no fim deste caminho.",
+					"next": "end",
+					"event": "bh_hadar_flock"
+				},
+				"waiting": {"speaker": "hadar", "text": "Sem correr. Quem corre atrás de ovelha termina o dia com cinco problemas em cinco lugares.", "next": "end"},
+				"gathered": {"speaker": "hadar", "text": "Cinco. Deixe-me contar de novo... cinco. Você tem jeito.", "next": "gathered2"},
+				"gathered2": {
+					"speaker": "hadar",
+					"text": "Descanse o olho na laje, perto do caminho. O rebanho do alto é da casa de Jessé. O caçula fica com ele o dia inteiro.",
+					"next": "end"
+				},
+				"tracks": {
+					"speaker": "hadar",
+					"text": "Mandaram buscar o menino, foi? Com aquela pressa... Bom. Enquanto isso, olhe o chão perto do riacho. Meus joelhos não descem mais até lá.",
+					"next": "end"
+				},
+				"guard": {
+					"speaker": "hadar",
+					"text": "Marca larga assim eu não via desde moço. A cerca tem uma falha no lado leste. Resolva como achar melhor; eu fico com a frente.",
+					"next": "end"
+				},
+				"watch": {"speaker": "hadar", "text": "Hoje ninguém dorme antes da lua. O fogo é logo ali.", "next": "end"},
+				"dawn": {"speaker": "hadar", "text": "Cinco. Ninguém entrou. Foi noite boa, dessas que não viram história.", "next": "dawn2"},
+				"dawn2": {
+					"speaker": "hadar",
+					"text": "O caçula de Jessé, dizem, já correu atrás de fera para tirar ovelha da boca dela. Eu, na idade dele, corria para o outro lado.",
+					"next": "dawn3"
+				},
+				"dawn3": {
+					"speaker": "narrator",
+					"text": "(1 Samuel 17:34-35 traz isso na fala de Davi a Saul. Hadar é personagem do jogo e só repete o que se conta.)",
+					"next": "read_hint",
+					"scripture": "1Sam 17:34-35",
+					"event": "bh_dawn",
+					"unlock": ["lion_and_bear"]
+				},
+				"read_hint": {"speaker": "hadar", "text": "Sente na laje e leia, se é isso que você faz quando fica quieto. Eu conto ovelha.", "next": "end"},
+				"after": {
+					"speaker": "hadar",
+					"text": "Guardar rebanho dos outros é isto: ninguém lembra do seu nome, e todas as ovelhas voltam.",
+					"choices": [
+						{"text": "Você já guardou o rebanho de Jessé?", "next": "keeper"},
+						{"text": "O que acontece quando uma se perde?", "next": "lost"},
+						{"text": "Fique em paz, Hadar.", "next": "end"}
+					]
+				},
+				"keeper": {
+					"speaker": "hadar",
+					"text": "Quando ele precisa ir longe, deixa com alguém. Não vou dizer que fui eu. Também não vou dizer que não fui.",
+					"next": "keeper2"
+				},
+				"keeper2": {
+					"speaker": "narrator",
+					"text": "(1 Samuel 17:20 conta que Davi se levantou de madrugada e deixou as ovelhas com um guarda, para levar comida aos irmãos. O texto não diz quem era.)",
+					"next": "after",
+					"scripture": "1Sam 17:20",
+					"unlock": ["shepherd_keeper"]
+				},
+				"lost": {"speaker": "hadar", "text": "Você vai atrás. As outras esperam. É a única conta que não fecha e, mesmo assim, está certa.", "next": "after"}
+			}
+		},
+		{
+			"id": "gadi_talk",
+			"start": "greet",
+			"start_if": [{"flag": "bh_met_gadi", "node": "hub"}],
+			"nodes": {
+				"greet": {"speaker": "gadi", "text": "Shhh. Elas estão quase deitando. ... Pronto, já pode falar. Eu sou Gadi.", "next": "hub", "set_flags": ["bh_met_gadi"]},
+				"hub": {
+					"speaker": "gadi",
+					"text": "Hadar cuida das ovelhas. Eu cuido do barulho.",
+					"choices": [
+						{"text": "O que você toca?", "next": "play"},
+						{"text": "Essa melodia... eu conheço.", "next": "song", "if": {"all": [{"flag": "malik_song"}, {"not_flag": "bh_song_heard"}]}},
+						{"text": "Vigiaria a cerca comigo hoje?", "next": "watch", "if": {"objective": "david_keeper/guard_fold"}},
+						{"text": "Continue tocando.", "next": "end"}
+					]
+				},
+				"play": {"speaker": "gadi", "text": "O que vier. De noite, uma coisa lenta. Ovelha reconhece voz, mas dorme com som.", "next": "end"},
+				"song": {
+					"speaker": "gadi",
+					"text": "Conhece? Minha avó cantava, a avó dela também. Diz que veio da estrada, de gente que andava com jumento.",
+					"next": "song2"
+				},
+				"song2": {
+					"speaker": "narrator",
+					"text": "São as mesmas notas que Malik assobiava na estrada das caravanas. Falta um pedaço no fim, e Gadi inventou outro.",
+					"next": "song3",
+					"grant_collectible": "trace_song",
+					"set_flags": ["bh_song_heard"]
+				},
+				"song3": {
+					"speaker": "narrator",
+					"text": "(Ficção do jogo: séculos separam Malik de Gadi. É só um jeito de lembrar que as coisas pequenas também viajam.)",
+					"next": "hub"
+				},
+				"watch": {
+					"speaker": "gadi",
+					"text": "Nós dois, de olho aberto até o sol nascer? Combinado. Se eu dormir, me jogue água.",
+					"next": "watch2",
+					"decision": {"id": "bh_guard", "option": "watch"},
+					"set_flags": ["bh_protected"]
+				},
+				"watch2": {"speaker": "narrator", "text": "Gadi já escolheu a pedra mais desconfortável do lugar, para não pegar no sono.", "next": "end"}
+			}
+		},
+		{
+			"id": "bh_hill_view",
+			"start": "before",
+			"start_if": [
+				{"objective": "david_keeper/watch_hill", "node": "first"},
+				{"objective": "david_keeper/read_story", "node": "read"},
+				{"if": {"event": "scene_finished", "id": "david_called"}, "node": "again"}
+			],
+			"nodes": {
+				"before": {"speaker": "narrator", "text": "Uma laje quente de sol. No pasto do alto, outro rebanho, e alguém pequeno andando entre as ovelhas.", "next": "end"},
+				"first": {"speaker": "narrator", "text": "Do lado da cidade, um homem sai pela porta e vem subindo depressa. Não olha para você.", "next": "first2"},
+				"first2": {
+					"speaker": "narrator",
+					"text": "Você só vai olhar, de longe. O que acontece está contado em 1 Samuel 16. (Esc pula a cena.)",
+					"next": "end",
+					"action": {"scene": "david_called"}
+				},
+				"read": {"speaker": "narrator", "text": "Você se senta na laje e abre o diário em 1 Samuel.", "next": "end", "action": {"presentation": "1sam_016_david"}},
+				"again": {
+					"speaker": "narrator",
+					"text": "O pasto do alto continua verde.",
+					"choices": [{"text": "Reler o relato no diário.", "next": "read", "if": {"quest_completed": "david_keeper"}}, {"text": "Descer.", "next": "end"}]
+				}
+			}
+		},
+		{
+			"id": "bh_tracks",
+			"start": "n1",
+			"start_if": [{"if": {"event": "custom", "id": "bh_tracks_seen"}, "node": "again"}],
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "Marcas largas na terra úmida, com cinco pontas na frente. Vieram do riacho até a cerca e voltaram.", "next": "n2"},
+				"n2": {
+					"speaker": "narrator",
+					"text": "(Ursos e leões viviam na região naquele tempo; hoje não vivem mais ali. 1 Samuel 17:34 cita os dois.)",
+					"next": "end",
+					"event": "bh_tracks_seen"
+				},
+				"again": {"speaker": "narrator", "text": "A mesma marca, já com a borda seca. Quem quer que fosse, não teve pressa.", "next": "end"}
+			}
+		},
+		{
+			"id": "bh_gap",
+			"start": "n1",
+			"start_if": [{"objective": "david_keeper/guard_fold", "node": "choose"}],
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "Os espinhos do alto do muro caíram neste ponto. Uma ovelha não sai por aqui. Mas alguma coisa entra.", "next": "end"},
+				"choose": {
+					"speaker": "narrator",
+					"text": "A falha tem dois passos de largura. Antes de escurecer, é preciso dar um jeito.",
+					"choices": [
+						{
+							"text": "Fechar com dois feixes de espinheiro.",
+							"next": "thorns",
+							"if": {"has_item": "thorn_bundle", "count": 2},
+							"take": [{"item": "thorn_bundle", "qty": 2}]
+						},
+						{
+							"text": "Acender um fogo grande do lado de fora.",
+							"next": "fire",
+							"if": {"has_item": "dry_wood", "count": 2},
+							"take": [{"item": "dry_wood", "qty": 2}]
+						},
+						{"text": "Deitar na abertura, como porta.", "next": "door", "if": {"origin": "shepherd"}},
+						{"text": "Erguer uma mureta de pedra e barro.", "next": "wall", "if": {"origin": "potter"}},
+						{"text": "Pagar um vizinho para vigiar com os cães.", "next": "dogs", "if": {"all": [{"origin": "merchant"}, {"has_silver": 2}]}, "spend_silver": 2},
+						{"text": "Riscar os turnos da vigia numa pedra.", "next": "turns", "if": {"origin": "scribe"}},
+						{"text": "Pensar em outra coisa. (Gadi talvez ajude.)", "next": "end"}
+					]
+				},
+				"thorns": {
+					"speaker": "narrator",
+					"text": "Você encaixa os feixes, um para cada lado, e arranha os dois braços. Nada passa ali sem reclamar.",
+					"next": "done",
+					"decision": {"id": "bh_guard", "option": "thorns"},
+					"set_flags": ["bh_protected"]
+				},
+				"fire": {
+					"speaker": "narrator",
+					"text": "A lenha pega depressa. A luz alcança o riacho, e as ovelhas se viram de costas para ela, aborrecidas.",
+					"next": "done",
+					"decision": {"id": "bh_guard", "option": "fire"},
+					"set_flags": ["bh_protected"]
+				},
+				"door": {
+					"speaker": "narrator",
+					"text": "Você estende o manto na abertura. Quem quiser entrar vai ter que passar por cima de você. Hadar olha, e não diz nada, o que nele é muito.",
+					"next": "done",
+					"decision": {"id": "bh_guard", "option": "door"},
+					"set_flags": ["bh_protected"]
+				},
+				"wall": {
+					"speaker": "narrator",
+					"text": "Pedra, barro, pedra. Fica torta e fica firme. O barro seca antes da lua.",
+					"next": "done",
+					"decision": {"id": "bh_guard", "option": "wall"},
+					"set_flags": ["bh_protected"]
+				},
+				"dogs": {
+					"speaker": "narrator",
+					"text": "O vizinho vem com dois cães magros e barulhentos. Eles latem até para a própria sombra.",
+					"next": "done",
+					"decision": {"id": "bh_guard", "option": "dogs"},
+					"set_flags": ["bh_protected"]
+				},
+				"turns": {
+					"speaker": "narrator",
+					"text": "Hadar até a lua subir, Gadi até ela descer, você até o sol. Cada um confere a pedra e finge que já sabia.",
+					"next": "done",
+					"decision": {"id": "bh_guard", "option": "turns"},
+					"set_flags": ["bh_protected"]
+				},
+				"done": {"speaker": "narrator", "text": "A falha está guardada. O sol já encostou nas colinas.", "next": "end"}
+			}
+		},
+		{
+			"id": "bh_fire",
+			"start": "hub",
+			"start_if": [{"objective": "david_keeper/night_watch", "node": "watch"}],
+			"nodes": {
+				"hub": {
+					"speaker": "narrator",
+					"text": "Um fogo pequeno, um abrigo de ramos e um odre pendurado.",
+					"choices": [
+						{"text": "Descansar até o meio do dia.", "next": "rest_day", "if": {"not": {"day_phase": "day"}}},
+						{"text": "Descansar até o entardecer.", "next": "rest_evening", "if": {"not": {"day_phase": "evening"}}},
+						{"text": "Esperar a noite.", "next": "rest_night", "if": {"not": {"day_phase": "night"}}},
+						{"text": "Dormir até o amanhecer.", "next": "rest_morning", "if": {"not": {"day_phase": "morning"}}},
+						{"text": "Agora não.", "next": "end"}
+					]
+				},
+				"watch": {
+					"speaker": "narrator",
+					"text": "O céu escurece de uma vez. O rebanho se junta no meio do aprisco, e o fogo vira a única luz da encosta.",
+					"next": "w_none"
+				},
+				"w_none": {
+					"speaker": "narrator",
+					"text": "Perto da madrugada, alguma coisa grande para do lado de fora. Você ouve a respiração. Ela dá uma volta inteira na cerca.",
+					"next": "w_end"
+				},
+				"w_end": {
+					"speaker": "narrator",
+					"text": "Depois, o barulho do riacho e mais nada. Ninguém dormiu, nem as ovelhas.",
+					"next": "end",
+					"action": {"rest": "morning"},
+					"event": "bh_night_kept"
+				},
+				"rest_day": {"speaker": "narrator", "text": "Você cochila à sombra até o sol ficar alto.", "next": "end", "action": {"rest": "day"}},
+				"rest_evening": {"speaker": "narrator", "text": "A tarde passa devagar. Quando você abre os olhos, a luz já é outra.", "next": "end", "action": {"rest": "evening"}},
+				"rest_night": {"speaker": "narrator", "text": "O fogo vai ficando mais claro que o céu.", "next": "end", "action": {"rest": "night"}},
+				"rest_morning": {
+					"speaker": "narrator",
+					"text": "Você se enrola no manto e dorme. O frio da madrugada acorda você antes do sol.",
+					"next": "end",
+					"action": {"rest": "morning"}
+				}
+			}
+		},
+		{
+			"id": "bh_stream",
+			"start": "n1",
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "O riacho alisou estas pedras por mais tempo do que alguém consegue contar. Cabem na palma da mão.", "next": "n2"},
+				"n2": {
+					"speaker": "narrator",
+					"text": "(Pastores usavam a funda para afastar animais do rebanho. 1 Samuel 17:40 conta que Davi escolheu cinco pedras lisas do riacho, em outro lugar e outro dia. Estas são só pedras.)",
+					"next": "end",
+					"scripture": "1Sam 17:40",
+					"grant_collectible": "bh_sling_stones"
+				}
+			}
+		},
+		{
+			"id": "bh_cairn",
+			"start": "n1",
+			"start_if": [{"if": {"quest_completed": "ari_pebble"}, "node": "trace"}],
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "Um monte de pedras na beira do caminho, como os que marcam as trilhas altas.", "next": "end"},
+				"trace": {
+					"speaker": "narrator",
+					"text": "Um monte de pedras na beira do caminho. Quase no topo, uma pedrinha lisa, de fundo de poço, a menor de todas.",
+					"next": "trace2"
+				},
+				"trace2": {
+					"speaker": "narrator",
+					"text": "Quem passou por aqui trouxe o costume de outro lugar: uma pedra por viajante. Você conhece um menino que gostaria de saber disso.",
+					"next": "trace3",
+					"grant_collectible": "trace_pebble"
+				},
+				"trace3": {
+					"speaker": "narrator",
+					"text": "(Ficção do jogo: não é a pedra de Ari, que ficou na serra, muito longe e muito antes. É só o mesmo gesto.)",
+					"next": "end"
+				}
+			}
+		},
+		{
+			"id": "bh_cave",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Uma gruta baixa, com o chão preto de fogueiras antigas. Pastores recolhem o rebanho em lugares assim quando chove.",
+					"next": "end",
+					"grant_collectible": "bh_cave"
+				}
+			}
+		},
+		{
+			"id": "bh_wall",
+			"start": "n1",
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "Belém, vista de fora: poucas casas, um muro baixo, fumaça de pão.", "next": "n2"},
+				"n2": {
+					"speaker": "narrator",
+					"text": "(1 Samuel 16 conta que Samuel veio a Belém à procura de um rei entre os filhos de Jessé. O viajante não entra na casa: o que houve lá dentro está no texto.)",
+					"next": "end",
+					"scripture": "1Sam 16:1",
+					"grant_collectible": "bh_town"
+				}
+			}
+		}
+	]
+}

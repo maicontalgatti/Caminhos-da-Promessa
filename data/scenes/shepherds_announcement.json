@@ -30,7 +30,7 @@
 				{"type": "caption", "scripture": "Luke 2:11", "wait": true},
 				{"type": "caption", "scripture": "Luke 2:12", "wait": true},
 				{"type": "camera", "to": [480, 400], "time": 2, "zoom": 0.85, "wait": true},
-				{"type": "effect", "id": "host", "effect": "light_glow", "on": true, "at": [520, 300], "params": {"color": "#FFF8E0", "points": 28, "spread": [360, 180], "radius": 6, "radius_from": 0, "time": 2}},
+				{"type": "effect", "id": "host", "effect": "light_glow", "on": true, "at": [520, 300], "params": {"color": "#FFF8E0", "points": 28, "spread": [360, 180], "height": 9, "radius": 6, "radius_from": 0, "time": 2}},
 				{"type": "caption", "scripture": "Luke 2:13", "wait": true},
 				{"type": "caption", "scripture": "Luke 2:14", "wait": true},
 				{"type": "wait", "time": 1.5},

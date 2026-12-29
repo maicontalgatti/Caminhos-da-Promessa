@@ -66,6 +66,11 @@ Conferido contra o código em 2026-10-14 (assinaturas abaixo copiadas dos script
 - **Interfaces:** `Game.play_scene(id) -> bool`; ação de diálogo `{"scene": id}`; `SceneDirector.play(id, map)`, `play_data(cena, map)`, `refusal(cena, map)`, `skip()`, `is_playing()`, sinais `scene_started(id)`, `scene_finished(id, skipped)`; evento de missão `scene_finished`.
 - **Cuidados:** bloqueia a UI com o dono `"scene"`; Esc pula (aplica `on_end`); sem campos novos no save (flags `ev:scene_finished:<id>`); viagem e fechamento da janela pulam a cena antes. Camadas: brilhos na CanvasLayer 1 (`SceneGlow`, acima da tinta), legendas na 39. Formato em [docs/quests.md](../quests.md#cenas-dirigidas-datascenesjson-chave-scenes--adr-028).
 
+### Mundo vivo (ADR-033 a ADR-037)
+- **Arquivos:** `scripts/world/living_world.gd` (`LivingWorld`, criado por `GameMap` como `map.living`), `map_nav.gd` (`MapNav`), `weather.gd` (`Weather`), `weather_fx.gd`, `ambient_life.gd`, `bonds.gd` (`Bonds`), `needs.gd` (`Needs`), `herd.gd` + `herd_sheep.gd`; `scripts/core/play_mode.gd` (`PlayMode`). Dados em `data/living/`.
+- **Interfaces:** `Weather.current()/at(região, dia, fase)`; `WorldClock.now()/day_index()/advance_to(fase)`; `Bonds.level(id)`; `PlayMode.mode()/set_mode()/set_origin()`; `Needs.level(tipo)/eat(item)/drink_at(diálogo)`; condições `origin`, `bond`, `weather`; ação de diálogo `rest`.
+- **Cuidados:** nada aqui altera missão ou relato; personagens bíblicos não entram em conversas soltas nem laços; parada de rotina precisa estar livre e com caminho (seção `routines` confere); estado só em flags (save v3).
+
 ### Itens e colecionáveis (v0.4)
 - **Arquivos:** `scripts/items/inventory.gd` (autoload `Inventory`), `collectibles.gd` (autoload `Collectibles`), `pickup.gd` (coletável no mapa); dados em `data/items/items.json` e `data/collectibles/*.json`; ícones gerados por `tools/art_gen/generate_art.gd`.
 - **Interfaces:** `Inventory.add(id, qtd, origem)`, `remove()`, `count()`, `room_for(id, qtd)`, `discard()`, sinal `changed`; `Collectibles.find(id)`, `is_found()`, `found_in_set()`, `set_total()`, sinal `collectible_found`.
@@ -103,7 +108,9 @@ Conferido contra o código em 2026-10-14 (assinaturas abaixo copiadas dos script
 - **Arte e mundo:** `tools/art_gen/` (`generate_art.gd`, `build_world.gd`, `preview.gd`).
 - **Capturas:** `tools/screenshot/capture.tscn` (precisa de GPU) → `docs/images/`.
 - **Build:** `tools/build_windows.ps1`, `criar_exe_atualizado.bat`, `tools/build_all.ps1`, `tools/install_export_templates.ps1`; autoteste do exe em `scripts/build/export_self_test.gd`.
+- **Testes em paralelo:** `tools/run_tests.ps1`.
+- **Versão 3D:** `scripts/view3d/` (apresentação), `assets/3d/` (gerado), `tools/art3d/` (geradores), `tools/view3d/` (medição e fotos), `tools/sync_2d.py`; detalhes em [docs/3d/ARCHITECTURE_3D.md](../3d/ARCHITECTURE_3D.md).
 - **Wiki:** `tools/check_wiki.ps1`.
 
 ### Testes
-`tests/test_runner.gd` + `tests/test_runner.tscn` (suíte principal; chama `tests/world_tests.gd` para regiões, bolsa, escolhas, missões entre regiões e telas, `tests/audio_tests.gd` para áudio e `tests/scene_tests.gd` para cenas dirigidas, luz por estado e experiências; falha se esses scripts não compilarem), `tests/flow_smoke.gd` (fluxo pelos menus). Capturas da v0.4: `tools/screenshot/capture_v04.tscn`. Ver [TESTING.md](TESTING.md).
+`tests/test_runner.gd` + `tests/test_runner.tscn` (suíte principal, em seções `--only=`; chama `tests/playthrough_tests.gd` para missões jogadas de ponta a ponta, `tests/living_tests.gd` para o mundo vivo, `tests/world_tests.gd` para regiões, bolsa, escolhas, missões entre regiões e telas, `tests/audio_tests.gd` para áudio e `tests/scene_tests.gd` para cenas dirigidas, luz por estado e experiências; falha se esses scripts não compilarem), `tests/flow_smoke.gd` (fluxo pelos menus). Capturas da v0.4: `tools/screenshot/capture_v04.tscn`. Ver [TESTING.md](TESTING.md).

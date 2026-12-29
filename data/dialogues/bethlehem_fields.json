@@ -225,6 +225,51 @@
 				"lore2": {"speaker": "narrator", "text": "(Liora é uma personagem do jogo; o texto bíblico não diz quais ervas se vendiam em Belém.)", "next": "hub"},
 				"again": {"speaker": "liora", "text": "Voltou para a minha esteira? Fique à vontade.", "next": "hub"}
 			}
+		},
+		{
+			"id": "bf_old_shard",
+			"start": "n1",
+			"start_if": [{"if": {"choice": "ezer_mark", "option": "sun"}, "node": "sun0"}, {"if": {"choice": "ezer_mark", "option": "wave"}, "node": "wave0"}],
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "Um caco de barro na beira do campo, virado pela enxada. A borda é torta de um lado.", "next": "leaf"},
+				"leaf": {
+					"speaker": "narrator",
+					"text": "No fundo, quase apagada, uma marca riscada antes do forno: uma folha.",
+					"next": "end2",
+					"grant_collectible": "trace_shard"
+				},
+				"sun0": {"speaker": "narrator", "text": "Um caco de barro na beira do campo, virado pela enxada. A borda é torta de um lado.", "next": "sun"},
+				"sun": {
+					"speaker": "narrator",
+					"text": "No fundo, quase apagada, uma marca riscada antes do forno: um sol.",
+					"next": "end2",
+					"grant_collectible": "trace_shard"
+				},
+				"wave0": {"speaker": "narrator", "text": "Um caco de barro na beira do campo, virado pela enxada. A borda é torta de um lado.", "next": "wave"},
+				"wave": {
+					"speaker": "narrator",
+					"text": "No fundo, quase apagada, uma marca riscada antes do forno: uma onda.",
+					"next": "end2",
+					"grant_collectible": "trace_shard"
+				},
+				"end2": {
+					"speaker": "narrator",
+					"text": "(Ficção do jogo: séculos separam a roda de Ezer destes campos. Barro cozido dura, e às vezes viaja. Quem moldou, ninguém aqui sabe. Você sabe.)",
+					"next": "end"
+				}
+			}
+		},
+		{
+			"id": "bf_reaping_row",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Uma faixa de cevada madura, na altura da mão. Alguém deixou uma foice de sílex apoiada numa pedra.",
+					"choices": [{"text": "Ceifar um feixe.", "next": "reap"}, {"text": "Deixar para os ceifeiros.", "next": "end"}]
+				},
+				"reap": {"speaker": "narrator", "text": "Você junta as hastes com a mão esquerda, como viu fazerem.", "next": "end", "action": {"craft": "barley_reaping"}}
+			}
 		}
 	]
 }

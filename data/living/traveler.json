@@ -1,0 +1,22 @@
+{
+	"_comment": "Modos de jogo e origem do viajante (scripts/core/play_mode.gd). guide = seta e marcador do objetivo; tracker = full|short|none; needs = água e comida; open_map = todas as experiências prontas abertas. A origem é ficção: dá um presente de partida, falas e soluções próprias (condição {\"origin\": id}).",
+	"modes": [
+		{"id": "journey", "label": "Jornada", "description": "A experiência completa: missões, seta para o objetivo e pistas quando você pedir.", "guide": true, "tracker": "full"},
+		{"id": "pilgrim", "label": "Peregrino", "description": "Sem seta. Você se guia pelo que ouve e vê. Água e comida importam: sem elas, não dá para correr. Chuva e areia atrasam o passo.", "guide": false, "tracker": "short", "needs": true},
+		{"id": "contemplative", "label": "Contemplativo", "description": "Só passear, ouvir e ler. Todas as experiências ficam abertas no Mapa das Escrituras e nada cobra a sua atenção.", "guide": false, "tracker": "none", "open_map": true}
+	],
+	"origins": [
+		{"id": "shepherd", "label": "Pastor", "description": "Você cresceu atrás de um rebanho. Conhece pasto, água e o humor das ovelhas.", "gift": [{"item": "wool_tuft", "qty": 2}, {"item": "sheep_cheese", "qty": 1}]},
+		{"id": "potter", "label": "Oleiro", "description": "Você aprendeu a ouvir o barro. Sabe quando um jarro vai rachar e como vedar uma cisterna.", "gift": [{"item": "small_clay_bowl", "qty": 1}, {"item": "barley_bread", "qty": 1}]},
+		{"id": "merchant", "label": "Mercador", "description": "Você cresceu entre fardos e balanças. Sabe o preço das coisas e como duas partes chegam a um acordo.", "gift": [{"item": "almonds", "qty": 2}, {"item": "dried_figs", "qty": 1}]},
+		{"id": "scribe", "label": "Escriba", "description": "Você aprendeu a contar, medir e guardar palavras. Repara no que os outros esquecem.", "gift": [{"item": "dried_figs", "qty": 2}]}
+	],
+	"needs": {
+		"water_span": 420,
+		"food_span": 780,
+		"skin_item": "water_skin",
+		"skin_factor": 1.8,
+		"foods": ["barley_bread", "dried_figs", "sheep_cheese", "almonds", "dates", "dried_fish"],
+		"water_dialogues": ["well_examine", "canaan_trough", "hp_spring", "gr_canal", "sin_skins", "gl_water", "bh_stream", "sea_seep"]
+	}
+}

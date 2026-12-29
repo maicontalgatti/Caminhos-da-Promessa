@@ -1,0 +1,90 @@
+{
+	"regions": [
+		{
+			"id": "egypt_granaries",
+			"display_name": "Celeiros do Egito",
+			"area_label": "Egito, junto ao Nilo",
+			"subtitle": "Época dos patriarcas (datação aproximada e debatida)",
+			"biome": "egito",
+			"map_scene": "res://scenes/maps/egypt_granaries.tscn",
+			"classification": "plausible_fiction",
+			"notes": "Pátio de celeiros fictício numa cidade egípcia não nomeada. Gênesis 41:48 diz que o alimento foi guardado nas cidades, em cada uma o dos campos ao redor. Silos de topo abobadado, escribas que contavam a medida e pátios murados aparecem em maquetes e pinturas egípcias; o traçado e as pessoas são do jogo. A casa do cárcere e a casa do governador aparecem só por fora: o texto não diz em que cidade ficavam.",
+			"related_stories": ["gen_039_joseph_prison", "gen_045_joseph_brothers"],
+			"context": {
+				"place_id": "egypt",
+				"era_id": "patriarchs",
+				"references": ["Gen 41:47-49", "Gen 41:53-57"],
+				"theme": "Anos de fartura, anos de fome e o cuidado de guardar",
+				"discoveries_on_enter": ["seven_years_storehouses"]
+			},
+			"surface_layers": [["Paths", "dirt"], ["Floors", "dirt"], ["Green", "grass"], ["Soil", "dirt"], ["Ground", "sand"]],
+			"entries": {
+				"default": {"x": 24, "y": 498, "facing": "right"},
+				"from_scripture_map": {"x": 24, "y": 498, "facing": "right"},
+				"court": {"x": 736, "y": 316, "facing": "right"}
+			},
+			"exits": [],
+			"areas": [
+				{"id": "gr_yard", "rect": [128, 150, 576, 280], "label": "Pátio dos celeiros"},
+				{"id": "gr_court", "rect": [752, 250, 190, 150], "label": "Diante da casa do governador"},
+				{"id": "gr_queue", "rect": [330, 476, 250, 90], "label": "Fila do cereal"}
+			],
+			"npcs": [
+				{"id": "hapu", "character": "hapu", "x": 430, "y": 310},
+				{"id": "teti", "character": "teti", "x": 300, "y": 262, "schedule": {"day": {"at": [360, 250], "do": "wander", "radius": 30}}, "visible_if": {"not_flag": "gr_famine"}},
+				{"id": "teti_famine", "character": "teti", "x": 470, "y": 350, "visible_if": {"flag": "gr_famine"}},
+				{"id": "mirit", "character": "mirit", "x": 470, "y": 526, "visible_if": {"flag": "gr_famine"}},
+				{"id": "noam", "character": "noam", "x": 492, "y": 538, "visible_if": {"flag": "gr_famine"}},
+				{"id": "gr_donkey", "character": "gr_donkey", "x": 210, "y": 500}
+			],
+			"examinables": [
+				{"id": "gr_silos", "x": 290, "y": 216, "dialogue": "gr_silos", "prompt": "Examinar os silos", "radius": 22},
+				{"id": "gr_table", "x": 392, "y": 308, "dialogue": "gr_table", "prompt": "Examinar as marcas da contagem", "radius": 16},
+				{"id": "gr_prison", "x": 58, "y": 306, "dialogue": "gr_prison", "prompt": "Olhar a casa do cárcere", "radius": 20},
+				{"id": "gr_quern", "x": 572, "y": 396, "dialogue": "gr_quern", "prompt": "Moer na pedra", "radius": 16},
+				{"id": "gr_oven", "x": 620, "y": 330, "prop": "egypt_oven", "dialogue": "gr_oven", "prompt": "Assar no forno", "prompt_y": -28},
+				{
+					"id": "gr_court_view",
+					"x": 764,
+					"y": 372,
+					"prop": "sacks",
+					"dialogue": "gr_court_view",
+					"prompt": "Observar de longe",
+					"radius": 16,
+					"visible_if": {"flag": "gr_famine"}
+				},
+				{
+					"id": "gr_house_gate",
+					"x": 848,
+					"y": 270,
+					"dialogue": "gr_house_gate",
+					"prompt": "Aproximar-se da porta",
+					"radius": 22,
+					"visible_if": {"flag": "gr_famine"}
+				},
+				{"id": "gr_canal", "x": 300, "y": 596, "dialogue": "gr_canal", "prompt": "Beber do canal", "radius": 20, "center_y": -10},
+				{"id": "gr_storage", "x": 170, "y": 400, "dialogue": "gr_storage", "prompt": "Examinar os jarros selados", "radius": 18}
+			],
+			"decor": [
+				{"id": "gr_full_1", "prop": "sack_pile", "x": 240, "y": 346, "visible_if": {"not_flag": "gr_famine"}},
+				{"id": "gr_full_2", "prop": "sack_pile", "x": 540, "y": 300, "visible_if": {"not_flag": "gr_famine"}},
+				{"id": "gr_full_3", "prop": "grain_heap", "x": 340, "y": 240, "visible_if": {"not_flag": "gr_famine"}},
+				{"id": "gr_flax", "prop": "flax_bundles", "x": 620, "y": 540, "visible_if": {"not_flag": "gr_famine"}},
+				{"id": "gr_empty_1", "prop": "empty_baskets", "x": 240, "y": 346, "visible_if": {"flag": "gr_famine"}},
+				{"id": "gr_empty_2", "prop": "empty_baskets", "x": 540, "y": 300, "visible_if": {"flag": "gr_famine"}},
+				{"id": "gr_crowd_1", "prop": "crowd_group_a", "x": 330, "y": 544, "visible_if": {"flag": "gr_famine"}},
+				{"id": "gr_crowd_2", "prop": "crowd_group_b", "x": 560, "y": 552, "visible_if": {"flag": "gr_famine"}}
+			],
+			"pickups": [
+				{"id": "gr_sack_1", "item": "barley_sack", "x": 70, "y": 556, "visible_if": {"objective": "joseph_famine_years/fill_silos"}},
+				{"id": "gr_sack_2", "item": "barley_sack", "x": 210, "y": 552, "visible_if": {"objective": "joseph_famine_years/fill_silos"}},
+				{"id": "gr_sack_3", "item": "barley_sack", "x": 540, "y": 556, "visible_if": {"objective": "joseph_famine_years/fill_silos"}},
+				{"id": "gr_sack_4", "item": "barley_sack", "x": 760, "y": 552, "visible_if": {"objective": "joseph_famine_years/fill_silos"}},
+				{"id": "gr_barley_1", "item": "barley_sheaf", "x": 140, "y": 540, "renewable": true},
+				{"id": "gr_barley_2", "item": "barley_sheaf", "x": 640, "y": 560, "renewable": true},
+				{"id": "gr_papyrus", "item": "papyrus_stalks", "x": 860, "y": 590, "renewable": true},
+				{"id": "gr_dates", "item": "dates", "x": 90, "y": 150, "renewable": true}
+			]
+		}
+	]
+}

@@ -11,6 +11,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process_unhandled_input(false)
 	add_theme_constant_override("separation", 2)
+	add_child(MouseSpeedRow.new())
 	add_child(UiStyle.label("Teclado (clique e pressione a nova tecla)", 6, UiStyle.MUTED, true))
 	for action in InputBindings.REMAPPABLE:
 		_add_row(action)

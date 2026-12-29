@@ -14,6 +14,7 @@ const CHARS_PER_SECOND := 48.0
 var _typing := false
 var _shown_chars := 0.0
 var _choices: Array = []
+var _slim := false
 var _voice := AudioStreamPlayer.new()
 
 
@@ -28,12 +29,31 @@ func _ready() -> void:
 	t.tween_property(next_icon, "position:y", -1.0, 0.4).as_relative()
 
 
+## Na versão 3D a caixa é estreita e tem só a altura do texto, para não tapar a cena.
+func _fit() -> void:
+	var slim := View3D.current != null and View3D.current.active
+	if slim == _slim and not slim:
+		return
+	_slim = slim
+	var side := maxf((panel.get_viewport_rect().size.x - 380.0) * 0.5, 36.0) if slim else 36.0
+	panel.offset_left = side
+	panel.offset_right = -side
+	# altura zero: quem manda é o conteúdo, crescendo para cima
+	panel.offset_top = -8.0 if slim else -78.0
+	panel.offset_bottom = -8.0
+	portrait.custom_minimum_size = Vector2(38, 36) if slim else Vector2(48, 44)
+	text_label.custom_minimum_size.y = 12.0 if slim else 30.0
+	text_label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING if slim else TextServer.VC_CHARS_BEFORE_SHAPING
+	next_icon.size_flags_vertical = Control.SIZE_SHRINK_END
+
+
 func _on_line_shown(line: Dictionary) -> void:
+	_fit()
 	panel.show()
 	var speaker_name := String(line.speaker_name)
 	name_label.text = speaker_name
 	name_label.visible = speaker_name != ""
-	portrait.texture = line.portrait
+	portrait.texture = Portraits3D.get_for(String(line.get("speaker_id", "")), line.portrait, portrait)
 	portrait.visible = line.portrait != null
 	text_label.text = String(line.text)
 	text_label.visible_characters = 0
@@ -44,6 +64,7 @@ func _on_line_shown(line: Dictionary) -> void:
 		c.queue_free()
 	choices_box.hide()
 	next_icon.modulate.a = 0.0
+	next_icon.visible = not _slim or _choices.is_empty()
 	_voice.stop()
 	var voice := String(line.get("voice", ""))
 	if voice != "":
@@ -71,7 +92,7 @@ func _finish_typing() -> void:
 		return
 	choices_box.show()
 	for i in _choices.size():
-		var b := Button.new()
+		var b := UiStyle.small_button("", 8, true) if _slim else Button.new()
 		b.text = "› " + String(_choices[i])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.set_meta("sfx", "dialogue_choice")

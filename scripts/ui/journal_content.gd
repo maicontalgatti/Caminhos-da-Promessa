@@ -433,6 +433,7 @@ static func characters() -> Array:
 		var t := _h(String(c.display_name))
 		t += _sub("%s · personagem fictício" % c.get("role", ""))
 		t += String(c.get("description", "")) + "\n\n"
+		t += bond_text(cid)
 		t += _muted("Criado para o jogo. Não aparece na Bíblia; ajuda a mostrar como era a vida cotidiana na época.")
 		out.append({"id": "char:" + cid, "title": String(c.display_name), "subtitle": "Fictício · " + String(c.get("role", "")),
 			"tag": "plausible_fiction", "text": t})
@@ -440,6 +441,22 @@ static func characters() -> Array:
 		out.append({"id": "characters:none", "title": "Ninguém ainda", "subtitle": "", "tag": "",
 			"text": _h("Personagens") + "Pessoas das Escrituras e moradores que você conhecer aparecem aqui. Os moradores criados para o jogo são identificados como fictícios."})
 	return out
+
+
+## Momentos vividos com um morador fictício ("" se ele não tem laço).
+static func bond_text(cid: String) -> String:
+	var total := Bonds.total(cid)
+	if total == 0:
+		return ""
+	var t := _c(UiStyle.BROWN, "VOCÊS DOIS") + "\n"
+	var lived := Bonds.moments(cid)
+	for m in lived:
+		t += "• %s\n" % m.text
+	if lived.is_empty():
+		t += "Vocês mal se conhecem.\n"
+	elif lived.size() < total:
+		t += _muted("Ainda há história para viver aqui.") + "\n"
+	return t + "\n"
 
 
 static func person_entry(pid: String) -> Dictionary:

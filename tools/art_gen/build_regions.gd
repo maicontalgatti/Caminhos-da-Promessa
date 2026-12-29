@@ -21,6 +21,8 @@ extends SceneTree
 
 const Spec = preload("res://tools/art_gen/art_spec.gd")
 const Lands = preload("res://tools/art_gen/art_lands.gd")
+const Living = preload("res://tools/art_gen/art_living.gd")
+const LivingLayouts = preload("res://tools/art_gen/layouts_living.gd")
 const T := 16
 const ENV_SCENE := "res://scenes/environments/%s.tscn"
 const LANDS_TILESET := "res://assets/tilesets/lands_tileset.tres"
@@ -42,7 +44,7 @@ const PROP_COLS := {
 }
 
 ## Objetos existentes que ganham uma cópia sem interação ("<id>_plain").
-const PLAIN_PROPS := ["boundary_stone", "tent"]
+const PLAIN_PROPS := ["boundary_stone", "tent", "oven"]
 
 const LAYOUTS := {
 	"caravan_road": {
@@ -192,9 +194,11 @@ func _initialize() -> void:
 	var only := OS.get_cmdline_user_args()
 	var ts: TileSet = load("res://assets/tilesets/canaan_tileset.tres")
 	var lands_ts: TileSet = null
-	for id in LAYOUTS:
+	var layouts := LAYOUTS.duplicate()
+	layouts.merge(LivingLayouts.LAYOUTS)
+	for id in layouts:
 		if only.is_empty() or id in only:
-			var L: Dictionary = LAYOUTS[id]
+			var L: Dictionary = layouts[id]
 			if L.get("tileset", "canaan") == "lands":
 				if lands_ts == null:
 					lands_ts = _build_lands_tileset()
@@ -210,6 +214,7 @@ func _initialize() -> void:
 func _build_new_props() -> void:
 	var defs := NEW_PROPS.duplicate()
 	defs.merge(Lands.PROPS)
+	defs.merge(Living.PROPS)
 	var sway: Material = load("res://assets/shaders/sway_material.tres")
 	for id in defs:
 		var def: Dictionary = defs[id]
@@ -289,7 +294,7 @@ func _col(id: String) -> Rect2:
 	id = id.trim_suffix("_plain")
 	if PROP_COLS.has(id):
 		return PROP_COLS[id]
-	var def: Dictionary = Lands.PROPS.get(id, {})
+	var def: Dictionary = Lands.PROPS.get(id, Living.PROPS.get(id, {}))
 	return def.get("col", Rect2(-6, -4, 12, 4))
 
 

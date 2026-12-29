@@ -1,0 +1,429 @@
+{
+	"_comment": "Celeiros do Egito (Gênesis 41-45). O viajante conhece só gente fictícia; José e os irmãos aparecem de longe, nas cenas dirigidas.",
+	"dialogues": [
+		{
+			"id": "hapu_talk",
+			"start": "greet",
+			"start_if": [
+				{"if": {"event": "scene_finished", "id": "egypt_weeping_heard"}, "node": "after_weeping"},
+				{"objective": "joseph_famine_years/hear_weeping", "node": "gate"},
+				{"objective": "joseph_famine_years/watch_brothers", "node": "point_court"},
+				{"if": {"all": [{"objective": "joseph_famine_years/help_line"}, {"flag": "gr_ask_hapu"}]}, "node": "ask_line"},
+				{"objective": "joseph_famine_years/help_line", "node": "famine_first"},
+				{"flag": "gr_famine", "node": "famine_idle"},
+				{"objective": "joseph_famine_years/years_pass", "node": "table"},
+				{"objective": "joseph_famine_years/ask_teti", "node": "ask_teti"},
+				{"objective": "joseph_famine_years/fill_silos", "node": "waiting"},
+				{"objective": "joseph_famine_years/deliver_sacks", "node": "waiting"},
+				{"flag": "gr_met_hapu", "node": "idle"}
+			],
+			"nodes": {
+				"greet": {
+					"speaker": "hapu",
+					"text": "Pare aí. Quem entra neste pátio entra na minha conta. Veio trazer ou veio medir?",
+					"next": "greet2",
+					"set_flags": ["gr_met_hapu"]
+				},
+				"greet2": {
+					"speaker": "hapu",
+					"text": "Trazer, então. Ficaram sacos na margem, junto à plantação. Junte três e entregue a Teti, perto dos silos.",
+					"next": "greet3",
+					"event": "gr_hapu_count"
+				},
+				"greet3": {
+					"speaker": "narrator",
+					"text": "(Gênesis 41:47-49 conta que, nos anos de fartura, o alimento foi guardado nas cidades. Este pátio, Hapu e Teti são ficção do jogo.)",
+					"next": "end",
+					"scripture": "Gen 41:47-48",
+					"unlock": ["seven_years_storehouses"]
+				},
+				"waiting": {"speaker": "hapu", "text": "Três sacos. Eu conto até dormindo, então não adianta trazer dois e um sorriso.", "next": "end"},
+				"ask_teti": {"speaker": "hapu", "text": "De quem foi a ideia? Eu escrevo números, não histórias. Pergunte a Teti: ela sabe as duas coisas.", "next": "end"},
+				"table": {
+					"speaker": "hapu",
+					"text": "As marcas estão na mesa. Cada fileira, uma colheita. Olhe com calma; eu já não consigo olhar sem me espantar.",
+					"next": "end"
+				},
+				"famine_first": {"speaker": "hapu", "text": "A mesma mesa, a mesma pena. Só mudou o lado da conta: antes entrava, agora sai.", "next": "famine_first2"},
+				"famine_first2": {
+					"speaker": "hapu",
+					"text": "Vem gente de toda parte. A fila passa do portão. Se quiser ajudar, comece por ali: há uma mulher de Canaã com um menino.",
+					"next": "end"
+				},
+				"ask_line": {"speaker": "hapu", "text": "Por aquela mulher? Todo mundo na fila tem um motivo.", "next": "ask_line2"},
+				"ask_line2": {
+					"speaker": "hapu",
+					"text": "... Criança pesa pouco na balança e muito no caminho. Mande os dois para a sombra. Eu chamo na próxima medida.",
+					"next": "end",
+					"set_flags": ["gr_mirit_helped"],
+					"decision": {"id": "gr_line", "option": "asked"}
+				},
+				"point_court": {
+					"speaker": "hapu",
+					"text": "Chegou um grupo de Canaã. Dez homens, todos irmãos, pelo que dizem. Foram levados à casa do governador, a leste do pátio.",
+					"next": "end"
+				},
+				"gate": {"speaker": "hapu", "text": "O governador mandou sair todo mundo. Todo mundo! Eu nunca vi aquela porta fechada de dia.", "next": "end"},
+				"after_weeping": {"speaker": "hapu", "text": "Ouvi daqui. A casa do faraó também ouviu. Trinta anos de conta, e eu não sei escrever um choro daqueles.", "next": "end"},
+				"idle": {"speaker": "hapu", "text": "Grão que não é contado some duas vezes: do silo e da memória.", "next": "end"},
+				"famine_idle": {"speaker": "hapu", "text": "Enquanto houver medida, a fila anda. Devagar, mas anda.", "next": "end"}
+			}
+		},
+		{
+			"id": "teti_talk",
+			"start": "greet",
+			"start_if": [
+				{"if": {"all": [{"objective": "joseph_famine_years/deliver_sacks"}, {"has_item": "barley_sack", "count": 3}]}, "node": "deliver"},
+				{"objective": "joseph_famine_years/ask_teti", "node": "deliver2"},
+				{"flag": "gr_famine", "node": "famine"},
+				{"flag": "gr_met_hapu", "node": "idle"}
+			],
+			"nodes": {
+				"greet": {"speaker": "teti", "text": "Cuidado com a escada. Ela já derrubou gente mais importante do que nós.", "next": "end"},
+				"deliver": {
+					"speaker": "teti",
+					"text": "Três sacos! Esses vão para o silo do canto, que ainda tem boca.",
+					"next": "deliver2",
+					"take": [{"item": "barley_sack", "qty": 3}]
+				},
+				"deliver2": {
+					"speaker": "teti",
+					"text": "Hapu diz que conta tudo. Mas já faz tempo que ninguém sabe o número. É como contar areia.",
+					"choices": [{"text": "De quem foi a ideia de guardar tanto?", "next": "man"}, {"text": "Descanso um pouco e já volto.", "next": "end"}]
+				},
+				"man": {
+					"speaker": "teti",
+					"text": "Do governador. Contam que ele era estrangeiro, e que saiu daquela casa de tijolo, do outro lado do muro. A do cárcere.",
+					"next": "man2"
+				},
+				"man2": {
+					"speaker": "narrator",
+					"text": "(José, vendido no Egito, foi preso por uma acusação falsa. O carcereiro confiou a ele os outros presos.)",
+					"next": "man3",
+					"scripture": "Gen 39:20-22"
+				},
+				"man3": {
+					"speaker": "teti",
+					"text": "Dizem que o faraó sonhou, e nenhum sábio soube explicar. Alguém se lembrou de um hebreu na prisão. Sete anos de sobra, ele disse. Depois, sete de falta.",
+					"next": "man4"
+				},
+				"man4": {
+					"speaker": "narrator",
+					"text": "(Gênesis 40 e 41 contam os sonhos e o que José respondeu ao faraó: a interpretação vinha de Deus, não dele. O relato está no diário.)",
+					"next": "end",
+					"event": "gr_prison_story",
+					"unlock": ["joseph_prison_to_palace"]
+				},
+				"idle": {
+					"speaker": "teti",
+					"text": "Quando o vento levanta a palha, o pátio inteiro parece neve... se é que neve existe. Um mercador me jurou que sim.",
+					"next": "end"
+				},
+				"famine": {
+					"speaker": "teti",
+					"text": "Agora a escada é para descer com o grão. As costas não notam a diferença; o coração, sim.",
+					"choices": [{"text": "Ainda dá para todos?", "next": "enough"}, {"text": "Força, Teti.", "next": "end"}]
+				},
+				"enough": {"speaker": "teti", "text": "Se ninguém guardar mais do que come, dá. O difícil não é encher silo. É abrir.", "next": "end"}
+			}
+		},
+		{
+			"id": "mirit_talk",
+			"start": "greet",
+			"start_if": [{"flag": "gr_mirit_helped", "node": "helped"}, {"flag": "gr_met_mirit", "node": "greet2"}],
+			"nodes": {
+				"greet": {
+					"speaker": "mirit",
+					"text": "Você trabalha aqui? Viemos de Canaã. Lá o pasto virou pó, e o poço, lama.",
+					"next": "greet2",
+					"set_flags": ["gr_met_mirit"]
+				},
+				"greet2": {
+					"speaker": "mirit",
+					"text": "Trouxe prata e o saco vazio. Mas a fila não anda, e Noam não come desde ontem.",
+					"choices": [
+						{"text": "Dar um pão a Noam.", "next": "fed", "if": {"has_item": "barley_bread"}, "take": [{"item": "barley_bread", "qty": 1}]},
+						{"text": "Fiquem no meu lugar, lá na frente.", "next": "place"},
+						{"text": "Vou falar com o escriba por vocês.", "next": "ask_scribe", "if": {"not_flag": "gr_ask_hapu"}},
+						{"text": "Eu sei escrever. Diga o nome e a medida, e a conta anda.", "next": "scribe", "if": {"origin": "scribe"}},
+						{"text": "Pese a prata de novo, com a minha pedra.", "next": "merchant", "if": {"origin": "merchant"}},
+						{"text": "Os jumentos travaram a passagem. Eu tiro.", "next": "shepherd", "if": {"origin": "shepherd"}},
+						{"text": "Seu jarro está rachado. Eu vedo antes que perca o grão.", "next": "potter", "if": {"origin": "potter"}},
+						{"text": "Aguentem firme.", "next": "end"}
+					]
+				},
+				"fed": {
+					"speaker": "mirit",
+					"text": "Ele vai comer devagar, para durar. Aprendeu sozinho, e eu preferia que não tivesse aprendido.",
+					"next": "thanks",
+					"decision": {"id": "gr_line", "option": "fed"}
+				},
+				"place": {"speaker": "mirit", "text": "O seu lugar? Mas você também espera...", "next": "thanks", "decision": {"id": "gr_line", "option": "place"}},
+				"ask_scribe": {"speaker": "mirit", "text": "Ele não levanta os olhos da mesa. Mas talvez levante para você.", "next": "end", "set_flags": ["gr_ask_hapu"]},
+				"scribe": {
+					"speaker": "mirit",
+					"text": "Mirit, de Canaã, uma medida. É a primeira vez que vejo o meu nome parado.",
+					"next": "thanks",
+					"decision": {"id": "gr_line", "option": "scribe"}
+				},
+				"merchant": {
+					"speaker": "mirit",
+					"text": "Mais dois dedos de prata! Eu ia pagar por uma medida e levar menos.",
+					"next": "thanks",
+					"decision": {"id": "gr_line", "option": "merchant"}
+				},
+				"shepherd": {
+					"speaker": "mirit",
+					"text": "Você assobiou, e eles foram. Olhe, a fila andou dez passos de uma vez.",
+					"next": "thanks",
+					"decision": {"id": "gr_line", "option": "shepherd"}
+				},
+				"potter": {
+					"speaker": "mirit",
+					"text": "Nem se vê o remendo. O grão da volta agradece, e eu também.",
+					"next": "thanks",
+					"decision": {"id": "gr_line", "option": "potter"}
+				},
+				"thanks": {
+					"speaker": "narrator",
+					"text": "Mirit segura a mão do menino e dá mais um passo na direção do portão.",
+					"next": "end",
+					"set_flags": ["gr_mirit_helped"]
+				},
+				"helped": {
+					"speaker": "mirit",
+					"text": "A medida já tem o meu nome. Quando voltarmos, vou contar que no Egito alguém olhou para trás na fila.",
+					"choices": [{"text": "Como está Canaã?", "next": "canaan"}, {"text": "Boa viagem de volta.", "next": "end"}]
+				},
+				"canaan": {"speaker": "mirit", "text": "Quieta. Você sabe que a seca é séria quando nem os cães latem. Mas a chuva volta. Sempre voltou.", "next": "helped"}
+			}
+		},
+		{
+			"id": "noam_talk",
+			"start": "greet",
+			"start_if": [
+				{"if": {"all": [{"objective": "granary_bread/give_bread"}, {"has_item": "barley_bread"}]}, "node": "deliver"},
+				{"if": {"quest_active": "granary_bread"}, "node": "waiting"},
+				{"if": {"quest_completed": "granary_bread"}, "node": "after"}
+			],
+			"nodes": {
+				"greet": {
+					"speaker": "noam",
+					"text": "Minha mãe disse que hoje tem pão. Ela disse isso ontem também.",
+					"choices": [
+						{"text": "Então hoje vai ter. Eu vou fazer.", "next": "promise", "if": {"not": {"quest_started": "granary_bread"}}},
+						{"text": "O que você mais gosta de comer?", "next": "likes"},
+						{"text": "Aguente firme, Noam.", "next": "end"}
+					]
+				},
+				"promise": {
+					"speaker": "noam",
+					"text": "Você sabe fazer? De verdade? A pedra de moer fica lá dentro, eu vi pelo portão.",
+					"next": "end",
+					"event": "gr_noam_bread"
+				},
+				"likes": {"speaker": "noam", "text": "Pão com figo. E pão sem figo.", "next": "greet"},
+				"waiting": {"speaker": "noam", "text": "Já está pronto? Eu não estou com pressa. Só com fome.", "next": "end"},
+				"deliver": {
+					"speaker": "noam",
+					"text": "Está quente! ... Posso guardar metade para a minha mãe? Ela diz que não quer, mas olha.",
+					"next": "deliver2",
+					"take": [{"item": "barley_bread", "qty": 1}]
+				},
+				"deliver2": {"speaker": "narrator", "text": "Noam parte o pão pelo meio, confere os dois pedaços e estende o maior para Mirit.", "next": "end"},
+				"after": {"speaker": "noam", "text": "Quando eu crescer, vou ter um forno. E uma fila só para entrar, não para esperar.", "next": "end"}
+			}
+		},
+		{
+			"id": "gr_donkey_talk",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Jumento de carga, com o lombo marcado de tanto saco. Ele sabe o caminho do portão melhor que os homens.",
+					"next": "end"
+				}
+			}
+		},
+		{
+			"id": "gr_silos",
+			"start": "full",
+			"start_if": [{"flag": "gr_famine", "node": "famine"}],
+			"nodes": {
+				"full": {
+					"speaker": "narrator",
+					"text": "Silos de tijolo com o topo arredondado. O grão entra por cima, pela escada, e sai por uma portinhola embaixo.",
+					"next": "full2"
+				},
+				"full2": {
+					"speaker": "narrator",
+					"text": "Encostando o ouvido na parede, dá para ouvir o cereal se acomodando.",
+					"next": "end",
+					"grant_collectible": "gr_silo",
+					"unlock": ["seven_years_storehouses"]
+				},
+				"famine": {
+					"speaker": "narrator",
+					"text": "As portinholas estão abertas. O nível baixa um pouco a cada dia, e ninguém sobe mais a escada.",
+					"next": "famine2",
+					"grant_collectible": "gr_silo"
+				},
+				"famine2": {"speaker": "narrator", "text": "(Gênesis 41:56 conta que José abriu os armazéns quando a fome apertou.)", "next": "end", "scripture": "Gen 41:56"}
+			}
+		},
+		{
+			"id": "gr_table",
+			"start": "n1",
+			"start_if": [{"objective": "joseph_famine_years/years_pass", "node": "years"}, {"flag": "gr_famine", "node": "famine"}],
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Tinta preta e vermelha, uma pena de junco e fileiras de riscos. Cada risco, uma medida.",
+					"next": "n2",
+					"grant_collectible": "gr_scribe_marks"
+				},
+				"n2": {"speaker": "narrator", "text": "Nas primeiras fileiras, os números são cuidadosos. Nas últimas, alguém só escreveu: muito.", "next": "end"},
+				"years": {"speaker": "narrator", "text": "Você conta as fileiras: sete colheitas. A última ainda está pela metade.", "next": "years2"},
+				"years2": {
+					"speaker": "narrator",
+					"text": "Quando levantar os olhos desta mesa, anos terão passado. (O Mapa das Escrituras vira as páginas de Gênesis 41.)",
+					"choices": [{"text": "Continuar a leitura.", "next": "go"}, {"text": "Ficar mais um pouco nos anos de fartura.", "next": "end"}]
+				},
+				"go": {"speaker": "narrator", "text": "Você passa o dedo pela última fileira.", "next": "end", "action": {"scene": "egypt_years_pass"}},
+				"famine": {"speaker": "narrator", "text": "Fileiras novas, agora riscadas uma a uma. Cada risco cortado é grão que saiu.", "next": "end"}
+			}
+		},
+		{
+			"id": "gr_prison",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Paredes altas, uma porta baixa, frestas em vez de janelas. A casa do cárcere.",
+					"next": "n2",
+					"grant_collectible": "gr_prison"
+				},
+				"n2": {
+					"speaker": "narrator",
+					"text": "(Gênesis 39:20-23 conta que José ficou preso numa prisão onde estavam os presos do rei. O texto não diz em que cidade; este prédio é representação do jogo.)",
+					"next": "end",
+					"scripture": "Gen 39:21"
+				}
+			}
+		},
+		{
+			"id": "gr_quern",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Uma pedra comprida, gasta no meio, e outra que cabe nas duas mãos. Um feixe de cevada vira um punhado de farinha.",
+					"choices": [
+						{"text": "Moer um feixe de cevada.", "next": "grind", "if": {"has_item": "barley_sheaf"}},
+						{"text": "Falta cevada. Há feixes na beira da plantação.", "next": "end", "if": {"lacks_item": "barley_sheaf"}},
+						{"text": "Agora não.", "next": "end"}
+					]
+				},
+				"grind": {"speaker": "narrator", "text": "Você ajoelha e apoia o peso nos braços.", "next": "end", "action": {"craft": "grain_grinding"}}
+			}
+		},
+		{
+			"id": "gr_oven",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Um forno de barro, estreito em cima. A massa vai colada na parede de dentro.",
+					"choices": [
+						{"text": "Assar com a farinha.", "next": "bake", "if": {"has_item": "barley_flour"}},
+						{"text": "Falta farinha.", "next": "end", "if": {"lacks_item": "barley_flour"}},
+						{"text": "Agora não.", "next": "end"}
+					]
+				},
+				"bake": {"speaker": "narrator", "text": "Você abre a massa com a palma da mão.", "next": "end", "action": {"craft": "flat_bread"}}
+			}
+		},
+		{
+			"id": "gr_storage",
+			"start": "n1",
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "Jarros altos com a boca fechada por uma tampa de barro. No barro ainda mole, alguém apertou um selo.", "next": "n2"},
+				"n2": {
+					"speaker": "narrator",
+					"text": "Selar era um jeito de saber, só de olhar, se alguém tinha aberto. Entre os egípcios, tampas de barro com selo aparecem em muitos achados.",
+					"next": "end",
+					"grant_collectible": "gr_sealed_jar"
+				}
+			}
+		},
+		{
+			"id": "gr_canal",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "A água do canal vem do Nilo, morna e um pouco barrenta. Você deixa assentar na concha das mãos e bebe.",
+					"next": "end"
+				}
+			}
+		},
+		{
+			"id": "gr_court_view",
+			"start": "view",
+			"start_if": [
+				{"objective": "joseph_famine_years/watch_brothers", "node": "view"},
+				{"if": {"event": "scene_finished", "id": "egypt_brothers_bow"}, "node": "again"},
+				{"if": {"not": {"event": "scene_finished", "id": "egypt_brothers_bow"}}, "node": "before"}
+			],
+			"nodes": {
+				"view": {
+					"speaker": "narrator",
+					"text": "Atrás dos sacos, dá para ver o pátio da casa sem chamar atenção. Um grupo de homens com roupa de Canaã espera diante da entrada.",
+					"next": "view2"
+				},
+				"view2": {
+					"speaker": "narrator",
+					"text": "Você só vai olhar, de longe. O que acontece ali está contado em Gênesis 42. (Esc pula a cena.)",
+					"next": "end",
+					"action": {"scene": "egypt_brothers_bow"}
+				},
+				"before": {"speaker": "narrator", "text": "O pátio da casa do governador está vazio, varrido e quieto.", "next": "end"},
+				"again": {"speaker": "narrator", "text": "O grupo já se foi. Na poeira do pátio ficaram dez marcas de joelhos.", "next": "end"}
+			}
+		},
+		{
+			"id": "gr_house_gate",
+			"start": "closed",
+			"start_if": [
+				{"objective": "joseph_famine_years/hear_weeping", "node": "gate"},
+				{"objective": "joseph_famine_years/read_story", "node": "read"},
+				{"if": {"event": "scene_finished", "id": "egypt_weeping_heard"}, "node": "again"}
+			],
+			"nodes": {
+				"closed": {"speaker": "narrator", "text": "A casa do governador. Colunas pintadas, chão varrido e um porteiro que olha através de você.", "next": "end"},
+				"gate": {
+					"speaker": "narrator",
+					"text": "Tempo depois. A fome não cedeu, e os irmãos desceram de novo ao Egito, desta vez com Benjamim (Gênesis 43).",
+					"next": "gate2"
+				},
+				"gate2": {
+					"speaker": "narrator",
+					"text": "Hoje a porta está fechada. Os servos saem um a um e esperam do lado de fora, sem saber por quê. (Esc pula a cena.)",
+					"next": "end",
+					"action": {"scene": "egypt_weeping_heard"}
+				},
+				"read": {
+					"speaker": "narrator",
+					"text": "Você se senta à sombra do muro e abre o diário no livro de Gênesis.",
+					"next": "end",
+					"action": {"presentation": "gen_045_reconciliation"}
+				},
+				"again": {
+					"speaker": "narrator",
+					"text": "A porta está aberta de novo. Lá dentro, alguém ri.",
+					"choices": [{"text": "Reler o relato no diário.", "next": "read"}, {"text": "Seguir caminho.", "next": "end"}]
+				}
+			}
+		}
+	]
+}

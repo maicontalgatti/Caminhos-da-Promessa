@@ -1,0 +1,42 @@
+{
+	"_comment": "Clima (scripts/world/weather.gd). weather = estados possíveis; climates = pesos por fase do dia ('default' vale para as fases sem entrada); regions = clima de cada região (sem entrada, céu limpo). O tempo é sorteado de forma determinística por clima, dia e fase: não ocupa o save e é igual para quem volta. Uma região pode impor o tempo com 'weather': [{if, state}] em data/regions. pace = ritmo da caminhada no modo Peregrino. unlock = descoberta na primeira vez.",
+	"weather": [
+		{"id": "clear", "label": "Céu limpo"},
+		{"id": "clouds", "label": "Nublado"},
+		{"id": "wind", "label": "Vento"},
+		{"id": "mist", "label": "Neblina"},
+		{"id": "rain", "label": "Chuva", "pace": 0.92, "unlock": "rain_in_season"},
+		{"id": "dust", "label": "Vento de areia", "pace": 0.86, "unlock": "east_wind"}
+	],
+	"climates": [
+		{"id": "hill_country", "weights": {
+			"default": {"clear": 5, "clouds": 3, "wind": 2, "rain": 2},
+			"morning": {"clear": 4, "clouds": 2, "mist": 3, "rain": 1},
+			"night": {"clear": 6, "clouds": 2, "mist": 1, "rain": 2}}},
+		{"id": "open_road", "weights": {
+			"default": {"clear": 5, "clouds": 2, "wind": 3, "dust": 2, "rain": 1},
+			"morning": {"clear": 5, "clouds": 2, "mist": 2, "wind": 1}}},
+		{"id": "nile", "weights": {
+			"default": {"clear": 8, "wind": 2, "dust": 2},
+			"morning": {"clear": 6, "mist": 3}}},
+		{"id": "desert", "weights": {
+			"default": {"clear": 6, "wind": 3, "dust": 3},
+			"night": {"clear": 7, "wind": 2}}},
+		{"id": "lake", "weights": {
+			"default": {"clear": 5, "clouds": 3, "wind": 3, "rain": 1},
+			"morning": {"mist": 4, "clear": 4, "clouds": 1}}}
+	],
+	"regions": [
+		{"id": "canaan_village", "climate": "hill_country"},
+		{"id": "caravan_road", "climate": "open_road"},
+		{"id": "hill_path", "climate": "hill_country"},
+		{"id": "dothan", "climate": "hill_country"},
+		{"id": "egypt_house", "climate": "nile"},
+		{"id": "egypt_granaries", "climate": "nile"},
+		{"id": "sea_camp", "climate": "desert"},
+		{"id": "sin_desert", "climate": "desert"},
+		{"id": "bethlehem_fields", "climate": "hill_country"},
+		{"id": "bethlehem_hills", "climate": "hill_country"},
+		{"id": "galilee_shore", "climate": "lake"}
+	]
+}

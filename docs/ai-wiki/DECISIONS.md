@@ -266,3 +266,38 @@ Fontes: [docs/implementation_log.md](../implementation_log.md), [docs/art_bible.
   - Aparência: flags `traveler:name` e `traveler:skin` (modulate); tela no novo jogo e na pausa. Cabelo/gênero ficam para depois.
   - Ofícios: `data/crafts` + autoload `Craft` + `CraftScreen`; ação `{"craft": id}`; primeiro ofício = roda de oleiro (timing, 1×/dia, tigela vendável).
 - **Consequências:** o ritmo do ciclo e os tons de pele não foram avaliados jogando; mais ofícios e rotinas ricas ficam para depois.
+
+### ADR-033 — Mundo vivo por dados: tempo, rotinas, conversas soltas e laços
+- **Data:** 2026-12-28 (v0.7.0) · **Status:** Adotada (o criador pediu mais imersão e autorizou os seis pacotes; as escolhas técnicas são do agente). Amplia a ADR-031.
+- **Problema:** a luz mudava em degraus, moradores ficavam parados, ninguém lembrava do que o viajante fez e o céu era sempre o mesmo.
+- **Decisão:**
+  - Dados em `data/living/`: `weather.json`, `barks.json`, `bonds.json`, `ambient.json`, `traveler.json`.
+  - O tempo que faz é **calculado** (região + dia + fase), não sorteado nem salvo: quem volta encontra o mesmo céu. Regiões com luz narrativa e interiores ficam de céu limpo.
+  - Descansar soma um deslocamento (`clock:offset`) ao relógio do mundo; `play_time` continua sendo só o tempo jogado.
+  - Rotina: `schedule` do personagem ou do NPC da região (por fase ou `rain`), com `at`, `do` e `face`; o caminho sai de `MapNav`, grade montada aos poucos. Quem dá missão nunca some.
+  - Conversas soltas e laços só com personagens `plausible_fiction`; o teste recusa outros. Laço é **derivado** de flags já existentes (nada novo no save).
+  - Ecos entre épocas (nó de Adina, caco de Ezer, canção de Malik, pedra de Ari) são sempre marcados como ficção na própria fala. O criador confirmou em 2026-12-28 que eles ficam.
+- **Consequências:** save continua v3. Região nova só ganha vida com dados. O ritmo das falas e o volume dos sons ainda dependem de alguém jogar (KI-27).
+
+### ADR-034 — Modos de jogo e origem do viajante, sem punição
+- **Data:** 2026-12-28 (v0.7.0) · **Status:** Adotada (proposta aceita pelo criador)
+- **Decisão:** três modos em `traveler:mode`, trocáveis na pausa: **Jornada** (como era), **Peregrino** (sem seta, painel curto, água e comida) e **Contemplativo** (todas as experiências abertas, sem painel). Faltar água ou comida só impede correr; nunca há morte nem perda. A origem (`traveler:origin`: pastor, oleiro, mercador, escriba) dá um presente único e saídas próprias em algumas missões; toda missão termina com qualquer origem.
+- **Impacto:** `QuestManager.missing_requirements` ignora pré-requisitos de missão no Contemplativo quando a missão começa por `experience_started`. Saves antigos entram como Jornada, sem origem.
+
+### ADR-035 — Experiências em árvore
+- **Data:** 2026-12-28 (v0.7.0) · **Status:** Adotada. Substitui a cadeia única da v0.6 (ADR-024 e ADR-028 continuam no resto).
+- **Decisão:** cada experiência tem `tree: [coluna, linha]` e `requires` (aceita `any`). Raiz: os poços de Isaque; dela saem o ramo José → Egito → fome ou mar → maná e o ramo Rute → Davi → pastores → Galileia. O mapa (M) desenha 5 × 3 cartões.
+- **Impacto:** Rute abre depois dos poços (antes exigia o mar); pastores aceita `david_keeper` concluída **ou** a missão já começada, para não fechar nada em saves antigos.
+
+### ADR-036 — Cenas com mar e chuva; Jesus nunca é identificado na imagem
+- **Data:** 2026-12-28 (v0.7.0) · **Status:** Adotada; o criador confirmou em 2026-12-28 que Jesus fica só como vulto num barco distante, sem ser identificado
+- **Decisão:** efeitos `rain` e `waves`, atores `boat` e `quail`, chave `hide` (NPCs que saem durante a cena) e `on_end.phase`. Na tempestade da Galileia vê-se só um barco ao longe, com vultos: nenhum deles é apontado como Jesus ou discípulo, e toda fala é o texto importado. Davi e José também aparecem só como silhuetas distantes. O jogador assiste de outro barco (Mc 4:36) ou da margem e não toma parte.
+- **Correção junto:** a caixa de legenda fica presa à base da tela (antes subia a cada troca).
+
+### ADR-037 — Ofícios variados, pastoreio e materiais renováveis
+- **Data:** 2026-12-28 (v0.7.0) · **Status:** Adotada. Amplia ADR-030 e ADR-031.
+- **Decisão:** `Craft` aceita `timing`, `grind`, `bake` e `pattern`, com custo e rendimento em itens; objetivo de missão `practice_craft`. Rebanhos (`herds` na região) fogem devagar de quem chega e entram no cercado. O maná **não** é item, comida nem recompensa.
+- **Regra afrouxada de propósito:** o validador exigia que toda coleta renovável fosse vendável; agora também aceita a categoria `material` (galhos, linho, espinhos), que serve aos ofícios e não à feira.
+
+## Decisões da versão 3D
+Numeradas à parte (3D-01 a 3D-05), em [docs/3d/MIGRATION_3D.md](../3d/MIGRATION_3D.md#decisões), para não colidir com os ADRs criados em paralelo no 2D. Nenhuma altera um ADR daqui: a 3D-02 mantém a ADR-002.

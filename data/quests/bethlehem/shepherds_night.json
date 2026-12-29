@@ -18,7 +18,7 @@
 			"fictional_characters": ["bn_tamir", "bn_shai"],
 			"intro": "Lucas conta que, quando Jesus nasceu em Belém, havia pastores nos campos da região vigiando o rebanho à noite (Lucas 2:8). Você chega a esses campos ao entardecer.",
 			"start": {"event": "experience_started", "id": "shepherds_bethlehem"},
-			"prerequisites": {"quests_completed": ["ruth_gleaning"], "flags": []},
+			"prerequisites": {"quests_completed": [], "flags": []},
 			"objectives": [
 				{
 					"id": "meet_tamir",
@@ -116,7 +116,7 @@
 					"O viajante, Tamir, Shai e o rebanho deles são criações do jogo. A luz, os três pastores e a casa são representação: o texto não descreve o anjo nem diz quantos pastores eram."
 				],
 				"unlock": [],
-				"next": "Lucas 2:21 continua com o oitavo dia; essa parte não faz parte desta experiência."
+				"next": "Lucas 2:21 continua com o oitavo dia; essa parte não faz parte desta experiência. No Mapa das Escrituras (M), abriu-se \"Os outros barquinhos\"."
 			},
 			"verification": {"status": "pending_review", "reviewer": "", "notes": "Proposta de design (IA). Referências conferidas contra a ficha bíblica do ep_048 e verse_counts.json. Textos do roteirista (IA) em dialogues/discoveries/presentations.proposal.json. Decisões do coordenador aplicadas: nota curta da variante de Lc 2:14 só no diário; Tamir só repete, em paráfrase identificada, o que Lc 2:17-18 permite (e a volta louvando, 2:20). Ids de personagens com prefixo bn_. Aguarda verificador bíblico e revisão humana."}
 		}

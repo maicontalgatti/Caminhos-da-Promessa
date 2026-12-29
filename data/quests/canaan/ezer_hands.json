@@ -1,0 +1,77 @@
+{
+	"_comment": "Caminhos novos (mundo vivo). História pessoal de Ezer.",
+	"quests": [
+		{
+			"id": "ezer_hands",
+			"title": "As mãos de Ezer",
+			"category": "side",
+			"description": "As mãos do oleiro já não obedecem. Molde a tigela que ele prometeu para um casamento.",
+			"type": "assist",
+			"classification": "plausible_fiction",
+			"classification_note": "Pessoas, objetos e lugar são criados para o jogo. Nada aqui muda ou acrescenta algo ao relato bíblico.",
+			"region": "canaan_village",
+			"place_id": "canaan_village",
+			"era_id": "patriarchs",
+			"references": ["Jer 18:3-4"],
+			"theme": "Ofício, memória e o que passa de mão em mão",
+			"people": [],
+			"fictional_characters": ["ezer"],
+			"intro": "Ezer ensina quem quiser aprender. Falta quem queira.",
+			"start": {"event": "custom", "id": "ezer_asks_hands"},
+			"prerequisites": {"quests_completed": ["canaan_wells"], "flags": []},
+			"objectives": [
+				{
+					"id": "mold_bowl",
+					"type": "collect_item",
+					"text": "Molde uma tigela na roda de Ezer.",
+					"detail": "A roda fica dentro da casa dele, ao norte da praça.",
+					"complete_on": {"event": "inventory", "id": "small_clay_bowl", "count": 1},
+					"targets": [{"type": "examinable", "id": "ezer_wheel", "region": "canaan_ezer_house"}],
+					"hints": [
+						"Barro não obedece a pressa.",
+						"A casa de Ezer fica ao norte da praça, perto dos jarros ao sol; a roda está lá dentro.",
+						"Entre na casa de Ezer (E na porta), examine a roda e escolha \"Experimentar a roda\"."
+					],
+					"log": "Você moldou uma tigela na roda de Ezer."
+				},
+				{
+					"id": "deliver_bowl",
+					"type": "deliver_item",
+					"text": "Mostre a tigela a Ezer.",
+					"detail": "Ele fica do lado de fora, junto dos jarros.",
+					"complete_on": {"event": "item_delivered", "id": "small_clay_bowl"},
+					"targets": [{"type": "npc", "id": "ezer"}],
+					"hints": ["Quem ensina quer ver o resultado.", "Ezer está perto de casa, ao norte da praça.", "Converse com Ezer com a tigela na bolsa."],
+					"log": "Ezer achou a borda torta, do lado certo."
+				},
+				{
+					"id": "choose_mark",
+					"type": "make_choice",
+					"text": "Escolha a marca do fundo da tigela.",
+					"detail": "Todo oleiro risca a sua.",
+					"complete_on": {"event": "choice_made", "id": "ezer_mark"},
+					"targets": [{"type": "npc", "id": "ezer"}],
+					"hints": ["O fundo da tigela ainda está liso.", "Ezer quer saber que marca é a sua.", "Converse com Ezer e escolha uma marca: folha, sol ou onda."],
+					"log": "A sua marca ficou no fundo da tigela."
+				}
+			],
+			"rewards": {"items": [{"item": "barley_bread", "qty": 2}], "flags": ["ezer_bowl_marked"]},
+			"discoveries": ["pottery_jars"],
+			"completion": {
+				"title": "Torta do lado certo",
+				"references": [],
+				"summary": [
+					"Você moldou uma tigela para um casamento da aldeia e riscou nela a sua marca.",
+					"Marcas em vasos antigos existem, e nem sempre se sabe o que queriam dizer. Muito depois dos patriarcas, Jeremias 18:3-4 descreve um oleiro que refaz, na roda, o vaso que se estragou. Ezer, a tigela e o casamento são ficção do jogo."
+				],
+				"unlock": [],
+				"next": "Barro cozido dura muito. Fique de olho no chão por onde passar."
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Escrito pelo agente de IA com o texto da tradução carregada (bpm). Aguarda roteirista, verificador bíblico e revisão humana."
+			}
+		}
+	]
+}

@@ -145,7 +145,9 @@ func _show_detail(id: String) -> void:
 	_desc.text = String(it.description)
 	_note.text = String(it.get("history_note", ""))
 	_tag_slot.add_child(UiStyle.classification_tag(String(it.classification)))
-	_use_btn.visible = String(it.get("use_text", "")) != ""
+	var edible := PlayMode.needs_enabled() and Needs.is_food(id)
+	_use_btn.visible = edible or String(it.get("use_text", "")) != ""
+	_use_btn.text = "Comer" if edible else "Usar"
 	_discard_btn.visible = Inventory.can_discard(id)
 	_discard_btn.text = "Descartar 1"
 	if Market.sales.has(id):
@@ -153,6 +155,11 @@ func _show_detail(id: String) -> void:
 
 
 func _on_use() -> void:
+	if PlayMode.needs_enabled() and Needs.is_food(_selected):
+		var why := Needs.eat(_selected)
+		refresh()
+		_feedback.text = why if why != "" else "Você come e recupera as forças."
+		return
 	_feedback.text = String(Inventory.item(_selected).get("use_text", ""))
 
 

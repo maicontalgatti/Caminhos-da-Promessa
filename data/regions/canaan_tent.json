@@ -39,7 +39,7 @@
 			"examinables": [
 				{
 					"id": "tent_sacks",
-					"x": 80, "y": 80,
+					"x": 62, "y": 78,
 					"prop": "sacks",
 					"kind": "examine",
 					"dialogue": "tent_interior_mat",

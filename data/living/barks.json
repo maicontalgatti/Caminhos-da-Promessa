@@ -1,0 +1,182 @@
+{
+	"_comment": "Conversas soltas entre personagens fictícios (scripts/world/living_world.gd). who = id do personagem; todos precisam estar perto um do outro. if = condição. Só ficção: nenhuma fala atribuída a personagem bíblico e nenhuma explicação do relato.",
+	"barks": [
+		{
+			"id": "v_well_1",
+			"if": {"any": [{"day_phase": "morning"}, {"day_phase": "day"}]},
+			"lines": [{"who": "yaron", "text": "Ari! O balde não é barco."}, {"who": "ari", "text": "Agora é."}]
+		},
+		{"id": "v_well_2", "lines": [{"who": "ari", "text": "Yaron, quem cavou o poço primeiro?"}, {"who": "yaron", "text": "Alguém com sede."}]},
+		{"id": "v_ari_stones", "if": {"day_phase": "day"}, "lines": [{"who": "ari", "text": "Dezessete, dezoito... perdi a conta."}]},
+		{
+			"id": "v_adina_1",
+			"if": {"any": [{"day_phase": "morning"}, {"day_phase": "day"}]},
+			"lines": [{"who": "adina", "text": "Essa ali vai fugir. Eu conheço esse olhar."}]
+		},
+		{"id": "v_adina_2", "lines": [{"who": "adina", "text": "Lã boa este ano. Os espinhos também acharam."}]},
+		{
+			"id": "v_ezer_1",
+			"if": {"any": [{"day_phase": "morning"}, {"day_phase": "day"}]},
+			"lines": [{"who": "ezer", "text": "Seca devagar, vai. Ninguém está com pressa."}]
+		},
+		{"id": "v_ezer_2", "lines": [{"who": "ezer", "text": "Rachou. Bom, agora é vaso de planta."}]},
+		{
+			"id": "v_fire_1",
+			"if": {"any": [{"day_phase": "evening"}, {"day_phase": "night"}]},
+			"lines": [
+				{"who": "yaron", "text": "No meu tempo a noite era mais escura."},
+				{"who": "ari", "text": "Mais escura como?"},
+				{"who": "yaron", "text": "Dava para tropeçar nela."}
+			]
+		},
+		{
+			"id": "v_fire_2",
+			"if": {"any": [{"day_phase": "evening"}, {"day_phase": "night"}]},
+			"lines": [{"who": "adina", "text": "Alguém viu a minha ovelha manca?"}, {"who": "yaron", "text": "Está dormindo atrás de você."}]
+		},
+		{
+			"id": "v_fire_3",
+			"if": {"any": [{"day_phase": "evening"}, {"day_phase": "night"}]},
+			"lines": [{"who": "ari", "text": "Conta a do lobo!"}, {"who": "adina", "text": "Só se você dormir depois."}, {"who": "ari", "text": "Eu durmo no meio."}]
+		},
+		{
+			"id": "v_rain_1",
+			"if": {"weather": "rain"},
+			"lines": [{"who": "yaron", "text": "Chuva! A cisterna agradece."}, {"who": "ari", "text": "Eu também!"}]
+		},
+		{"id": "v_rain_2", "if": {"weather": "rain"}, "lines": [{"who": "adina", "text": "Lã molhada pesa o dobro. Pergunte às minhas costas."}]},
+		{"id": "v_rain_3", "if": {"weather": "rain"}, "lines": [{"who": "ezer", "text": "Os jarros! Alguém cubra os jarros!"}]},
+		{"id": "v_mist", "if": {"weather": "mist"}, "lines": [{"who": "yaron", "text": "Com esta neblina, até o poço se esconde."}]},
+		{
+			"id": "v_wells_done",
+			"if": {"quest_completed": "canaan_wells"},
+			"lines": [{"who": "yaron", "text": "Quem ajudou no bebedouro passou por aqui hoje."}, {"who": "ari", "text": "Está bem ali, Yaron!"}]
+		},
+		{"id": "v_ezer_mark", "if": {"quest_completed": "ezer_hands"}, "lines": [{"who": "ezer", "text": "A noiva gostou da marca. Perguntou de quem era."}]},
+		{"id": "v_adina_cloth", "if": {"quest_completed": "adina_loom"}, "lines": [{"who": "adina", "text": "Minha irmã mandou dizer que o nó não soltou."}]},
+		{
+			"id": "v_ari_pebble",
+			"if": {"quest_completed": "ari_pebble"},
+			"lines": [{"who": "ari", "text": "Eu tenho uma pedra na serra. É verdade! Pergunta ali."}]
+		},
+		{
+			"id": "v_wells_turns",
+			"if": {"quest_completed": "canaan_wells"},
+			"lines": [{"who": "adina", "text": "Hoje era a vez do Yaron no poço."}, {"who": "yaron", "text": "Era. Eu dormi."}]
+		},
+		{"id": "r_malik_1", "lines": [{"who": "malik", "text": "Anda, bicho. Dotã não vai chegar até nós."}]},
+		{"id": "r_malik_2", "if": {"flag": "malik_song"}, "lines": [{"who": "malik", "text": "...e a última a gente segura. Assim."}]},
+		{"id": "r_malik_3", "lines": [{"who": "malik", "text": "Três jumentos, dois sacos, uma dor nas costas. Tudo certo."}]},
+		{
+			"id": "r_ozi_1",
+			"if": {"any": [{"day_phase": "morning"}, {"day_phase": "day"}]},
+			"lines": [{"who": "ozi", "text": "Pano! Corda! Notícia velha, de graça!"}]
+		},
+		{"id": "r_ozi_2", "lines": [{"who": "ozi", "text": "Ninguém compra corda até precisar de corda."}]},
+		{"id": "r_dust", "if": {"weather": "dust"}, "lines": [{"who": "malik", "text": "Cubra a boca! Lá vem areia."}]},
+		{"id": "r_night", "if": {"day_phase": "night"}, "lines": [{"who": "malik", "text": "De noite, a estrada muda de lugar."}]},
+		{
+			"id": "d_1",
+			"lines": [{"who": "rafi", "text": "O pasto de baixo aguenta mais uma semana."}, {"who": "oren", "text": "Você disse isso na semana passada."}]
+		},
+		{"id": "d_2", "lines": [{"who": "talia", "text": "Rafi conta ovelha em voz alta e erra em voz baixa."}]},
+		{"id": "d_3", "lines": [{"who": "rafi", "text": "A cisterna está seca de novo."}, {"who": "oren", "text": "Está. E funda."}]},
+		{
+			"id": "d_4",
+			"if": {"quest_completed": "dothan_families"},
+			"lines": [{"who": "oren", "text": "Sobrou figo?"}, {"who": "rafi", "text": "Para quem pergunta, nunca."}]
+		},
+		{"id": "d_rain", "if": {"weather": "rain"}, "lines": [{"who": "rafi", "text": "Se chover na serra, amanhã tem água embaixo."}]},
+		{
+			"id": "h_1",
+			"if": {"not": {"flag": "hp_spring_solved"}},
+			"lines": [{"who": "naama", "text": "Eu cheguei primeiro."}, {"who": "lavi", "text": "A água estava aqui antes de você."}]
+		},
+		{
+			"id": "h_2",
+			"if": {"flag": "hp_spring_solved"},
+			"lines": [{"who": "naama", "text": "O seu jumento bebe bonito."}, {"who": "lavi", "text": "Diga isso a ele. Ele gosta."}]
+		},
+		{
+			"id": "h_3",
+			"if": {"flag": "hp_spring_solved"},
+			"lines": [{"who": "lavi", "text": "Da próxima vez trago sal para as suas ovelhas."}, {"who": "naama", "text": "Da próxima vez eu acredito."}]
+		},
+		{"id": "h_keren_1", "lines": [{"who": "keren", "text": "Primeiro o pé esquerdo. Depois eu penso no direito."}]},
+		{"id": "h_mist", "if": {"weather": "mist"}, "lines": [{"who": "naama", "text": "Ovelha na neblina é uma nuvem que faz barulho."}]},
+		{
+			"id": "g_1",
+			"if": {"not_flag": "gr_famine"},
+			"lines": [{"who": "hapu", "text": "Quarenta e um, quarenta e dois..."}, {"who": "teti", "text": "Era quarenta."}, {"who": "hapu", "text": "... Quarenta."}]
+		},
+		{"id": "g_2", "if": {"not_flag": "gr_famine"}, "lines": [{"who": "teti", "text": "Se cair mais um saco no meu pé, eu viro contadora."}]},
+		{
+			"id": "g_3",
+			"if": {"flag": "gr_famine"},
+			"lines": [
+				{"who": "noam", "text": "Mãe, a fila andou?"},
+				{"who": "mirit", "text": "Andou."},
+				{"who": "noam", "text": "Um passo é andar?"},
+				{"who": "mirit", "text": "Hoje é."}
+			]
+		},
+		{"id": "g_4", "if": {"flag": "gr_famine"}, "lines": [{"who": "mirit", "text": "De onde viemos não tem uma folha. Aqui, até o ar cheira a grão."}]},
+		{"id": "g_5", "if": {"quest_completed": "granary_bread"}, "lines": [{"who": "noam", "text": "Eu dei o pedaço maior. Eu disse que era o menor."}]},
+		{"id": "g_6", "if": {"flag": "gr_famine"}, "lines": [{"who": "hapu", "text": "Próximo! ... Devagar. Tem para todos."}]},
+		{
+			"id": "s_1",
+			"if": {"not_flag": "sin_manna_morning"},
+			"lines": [
+				{"who": "sin_beni", "text": "Tzvi, falta muito?"},
+				{"who": "sin_tzvi", "text": "Para onde?"},
+				{"who": "sin_beni", "text": "Para chegar."},
+				{"who": "sin_tzvi", "text": "Eu também queria saber."}
+			]
+		},
+		{
+			"id": "s_2",
+			"if": {"not_flag": "sin_manna_morning"},
+			"lines": [{"who": "sin_shira", "text": "No Egito, a esta hora, cheirava a cebola."}, {"who": "sin_tzvi", "text": "Não fale de cebola."}]
+		},
+		{
+			"id": "s_3",
+			"lines": [{"who": "sin_nava", "text": "O vento parou. Escutem."}, {"who": "sin_shira", "text": "Não ouço nada."}, {"who": "sin_nava", "text": "É isso."}]
+		},
+		{"id": "s_4", "if": {"flag": "sin_manna_morning"}, "lines": [{"who": "sin_shira", "text": "Um ômer. Nem mais, nem menos. Eu medi duas vezes."}]},
+		{"id": "s_5", "if": {"flag": "sin_manna_melted"}, "lines": [{"who": "sin_beni_dawn", "text": "Está no chão TODO dia? Todo?"}]},
+		{"id": "bh_1", "lines": [{"who": "hadar", "text": "Gadi, mais baixo. Aquela ali assusta."}, {"who": "gadi", "text": "Aquela ali dança."}]},
+		{"id": "bh_2", "lines": [{"who": "hadar", "text": "Uma, duas, três... quem mexeu? Uma, duas..."}]},
+		{"id": "bh_3", "lines": [{"who": "gadi", "text": "Da casa de Jessé, só o menor canta para o rebanho."}]},
+		{"id": "bh_night", "if": {"day_phase": "night"}, "lines": [{"who": "hadar", "text": "Ouviu?"}, {"who": "gadi", "text": "Era a minha barriga."}]},
+		{"id": "bh_song", "if": {"flag": "bh_song_heard"}, "lines": [{"who": "gadi", "text": "Achei o final da melodia. Quer dizer, inventei."}]},
+		{"id": "bh_guarded", "if": {"flag": "bh_protected"}, "lines": [{"who": "hadar", "text": "Cerca boa é a que ninguém precisa testar."}]},
+		{
+			"id": "l_1",
+			"lines": [{"who": "tovi", "text": "Pulou quatro!"}, {"who": "dalia", "text": "Pulou duas."}, {"who": "tovi", "text": "As outras foram por baixo."}]
+		},
+		{"id": "l_2", "lines": [{"who": "dalia", "text": "Malha apertada pega peixe pequeno. Malha frouxa pega conversa."}]},
+		{
+			"id": "l_3",
+			"if": {"not": {"any": [{"event": "scene_finished", "id": "galilee_storm_boat"}, {"event": "scene_finished", "id": "galilee_storm_shore"}]}},
+			"lines": [{"who": "eitan", "text": "Vento do oeste. Fraco. Por enquanto."}]
+		},
+		{
+			"id": "l_4",
+			"if": {"quest_completed": "galilee_other_boats"},
+			"lines": [{"who": "eitan", "text": "Eu disse que não ia contar mais. Mas foi assim, ó..."}]
+		},
+		{"id": "l_5", "if": {"quest_completed": "galilee_other_boats"}, "lines": [{"who": "tovi", "text": "Mar, devolve a minha pedra!"}]},
+		{"id": "l_rain", "if": {"weather": "rain"}, "lines": [{"who": "dalia", "text": "Rede molhada seca. Pescador molhado reclama."}]},
+		{
+			"id": "f_1",
+			"if": {"any": [{"day_phase": "morning"}, {"day_phase": "day"}]},
+			"lines": [{"who": "bf_ilan", "text": "Deixem o canto! O canto não é nosso."}]
+		},
+		{"id": "f_2", "lines": [{"who": "bf_tova", "text": "Espiga por espiga. A noite é que junta tudo."}]},
+		{
+			"id": "f_3",
+			"if": {"day_phase": "day"},
+			"lines": [{"who": "bf_ilan", "text": "Quem ceifa cantando ceifa torto."}, {"who": "bf_reaper", "text": "Então o senhor não cante."}]
+		}
+	]
+}

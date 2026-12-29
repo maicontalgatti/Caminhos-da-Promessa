@@ -20,6 +20,8 @@
 				{"type": "effect", "effect": "pillar", "on": true, "at": [600, 300], "params": {"form": "cloud_fire", "height": 60, "light_radius": 40}},
 				{"type": "effect", "effect": "wind", "on": true, "at": [400, 300], "params": {"from": "east", "strength": 0.5}},
 				{"type": "effect", "effect": "dust", "on": true, "at": [700, 320], "params": {"density": "low"}},
+				{"type": "effect", "effect": "rain", "on": true, "at": [600, 320], "params": {"strength": 0.8, "size": [400, 240]}},
+				{"type": "effect", "effect": "waves", "on": true, "at": [600, 360], "params": {"strength": 0.7, "size": [400, 120], "time": 0.2}},
 				{"type": "effect", "effect": "water_walls", "on": true, "at": [520, 400], "params": {"to": [520, 250], "open_time": 0.2}, "wait": true},
 				{"type": "tint", "color": "#303050", "time": 0.2, "wait": true},
 				{"type": "caption", "scripture": "Gen 26:20", "time": 0.3, "wait": true},

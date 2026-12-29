@@ -19,6 +19,8 @@ const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 
 var audio_btn: Button
 var audio_panel: PanelContainer
+var graphics_btn: Button
+var graphics_panel: PanelContainer
 var controls_btn: Button
 var controls_panel: PanelContainer
 var look_btn: Button
@@ -26,6 +28,7 @@ var look_panel: PanelContainer
 var _look_name: LineEdit
 var _look_skin := 1
 var _look_skin_label: Label
+var _traveler: TravelerOptions
 
 
 func _ready() -> void:
@@ -50,6 +53,12 @@ func _ready() -> void:
 	$Panel/VBox.add_child(audio_btn)
 	$Panel/VBox.move_child(audio_btn, save_btn.get_index())
 	audio_btn.pressed.connect(_open_audio)
+	graphics_btn = Button.new()
+	graphics_btn.name = "Graphics"
+	graphics_btn.text = "Gráficos"
+	$Panel/VBox.add_child(graphics_btn)
+	$Panel/VBox.move_child(graphics_btn, save_btn.get_index())
+	graphics_btn.pressed.connect(_open_graphics)
 	controls_btn = Button.new()
 	controls_btn.name = "Controls"
 	controls_btn.text = "Controles"
@@ -62,9 +71,10 @@ func _ready() -> void:
 	$Panel/VBox.add_child(look_btn)
 	$Panel/VBox.move_child(look_btn, save_btn.get_index())
 	look_btn.pressed.connect(_open_look)
-	panel.offset_top -= 12
-	panel.offset_bottom += 12
+	panel.offset_top -= 20
+	panel.offset_bottom += 20
 	_build_audio_panel()
+	_build_graphics_panel()
 	_build_controls_panel()
 	_build_look_panel()
 	_refresh_edu()
@@ -79,6 +89,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if visible and audio_panel.visible:
 		_close_audio()
+	elif visible and graphics_panel.visible:
+		_close_graphics()
 	elif visible and controls_panel.visible:
 		_close_controls()
 	elif visible and look_panel.visible:
@@ -96,6 +108,7 @@ func open() -> void:
 	status.text = ""
 	_refresh_edu()
 	audio_panel.hide()
+	graphics_panel.hide()
 	controls_panel.hide()
 	look_panel.hide()
 	panel.show()
@@ -161,6 +174,52 @@ func _close_audio() -> void:
 	audio_btn.grab_focus()
 
 
+func _build_graphics_panel() -> void:
+	graphics_panel = PanelContainer.new()
+	graphics_panel.name = "GraphicsPanel"
+	graphics_panel.set_anchors_preset(Control.PRESET_CENTER)
+	graphics_panel.offset_left = -134
+	graphics_panel.offset_right = 134
+	graphics_panel.offset_top = -118
+	graphics_panel.offset_bottom = 118
+	graphics_panel.hide()
+	add_child(graphics_panel)
+	var vb := VBoxContainer.new()
+	vb.name = "VBox"
+	vb.add_theme_constant_override("separation", 3)
+	graphics_panel.add_child(vb)
+	var title := UiStyle.label("Gráficos", 11)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.name = "BodyScroll"
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(scroll)
+	var settings := GraphicsSettingsPanel.new()
+	settings.name = "Graphics"
+	scroll.add_child(settings)
+	var back := Button.new()
+	back.name = "Back"
+	back.text = "Voltar"
+	back.pressed.connect(_close_graphics)
+	vb.add_child(back)
+
+
+func _open_graphics() -> void:
+	AudioManager.play("menu_open")
+	panel.hide()
+	graphics_panel.show()
+	(graphics_panel.get_node("VBox/Back") as Button).grab_focus()
+
+
+func _close_graphics() -> void:
+	AudioManager.play("menu_close")
+	graphics_panel.hide()
+	panel.show()
+	graphics_btn.grab_focus()
+
+
 func _build_controls_panel() -> void:
 	controls_panel = PanelContainer.new()
 	controls_panel.name = "ControlsPanel"
@@ -210,10 +269,10 @@ func _build_look_panel() -> void:
 	look_panel = PanelContainer.new()
 	look_panel.name = "LookPanel"
 	look_panel.set_anchors_preset(Control.PRESET_CENTER)
-	look_panel.offset_left = -130
-	look_panel.offset_right = 130
-	look_panel.offset_top = -90
-	look_panel.offset_bottom = 90
+	look_panel.offset_left = -150
+	look_panel.offset_right = 150
+	look_panel.offset_top = -115
+	look_panel.offset_bottom = 115
 	look_panel.hide()
 	add_child(look_panel)
 	var vb := VBoxContainer.new()
@@ -240,6 +299,9 @@ func _build_look_panel() -> void:
 		_look_skin = wrapi(_look_skin + 1, 0, TravelerLook.SKINS.size())
 		_look_skin_label.text = String(TravelerLook.SKINS[_look_skin].label))
 	row.add_child(next)
+	_traveler = TravelerOptions.new()
+	_traveler.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(_traveler)
 	var apply := Button.new()
 	apply.name = "Apply"
 	apply.text = "Aplicar"
@@ -257,6 +319,7 @@ func _open_look() -> void:
 	_look_skin = TravelerLook.skin_index()
 	_look_name.text = TravelerLook.display_name()
 	_look_skin_label.text = String(TravelerLook.SKINS[_look_skin].label)
+	_traveler.load_state()
 	AudioManager.play("menu_open")
 	panel.hide()
 	look_panel.show()
@@ -266,8 +329,11 @@ func _open_look() -> void:
 func _apply_look() -> void:
 	TravelerLook.set_display_name(_look_name.text)
 	TravelerLook.set_skin_index(_look_skin)
+	_traveler.apply()
+	get_tree().call_group("hud", "refresh_tracker")
+	get_tree().call_group("hud", "refresh_clock")
 	AudioManager.play("ui_confirm")
-	status.text = "Aparência atualizada."
+	status.text = "Viajante atualizado."
 	_close_look()
 
 

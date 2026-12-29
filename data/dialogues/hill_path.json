@@ -1,0 +1,470 @@
+{
+	"_comment": "Trilha da serra (caminho alternativo entre a estrada das caravanas e Dotã). Personagens e nascente fictícios.",
+	"dialogues": [
+		{
+			"id": "cr_ridge_trail",
+			"start": "ask",
+			"nodes": {
+				"ask": {
+					"speaker": "narrator",
+					"text": "Um marco de pedras empilhadas. Dele sai uma trilha estreita, que sobe a serra pelo norte.",
+					"choices": [
+						{"text": "Subir pela trilha da serra.", "next": "go", "action": {"travel": {"region": "hill_path", "entry": "from_road"}}},
+						{"text": "Que caminho é esse?", "next": "info"},
+						{"text": "Seguir pela estrada.", "next": "end"}
+					]
+				},
+				"info": {
+					"speaker": "narrator",
+					"text": "Quem leva carga usa a estrada de baixo; quem leva rebanho prefere o alto, onde há nascente, pasto e um lugar para passar a noite. (As duas levam a Dotã. Nada da história se perde por escolher uma ou outra.)",
+					"next": "ask"
+				},
+				"go": {"speaker": "narrator", "text": "Você deixa a poeira da estrada para trás e começa a subir.", "next": "end"}
+			}
+		},
+		{
+			"id": "do_ridge_trail",
+			"start": "ask",
+			"nodes": {
+				"ask": {
+					"speaker": "narrator",
+					"text": "Pedras empilhadas marcam o começo da trilha que volta pela serra.",
+					"choices": [
+						{"text": "Voltar pela serra.", "next": "go", "action": {"travel": {"region": "hill_path", "entry": "from_dothan"}}},
+						{"text": "Ficar em Dotã.", "next": "end"}
+					]
+				},
+				"go": {"speaker": "narrator", "text": "A trilha sobe entre os carvalhos, e o vale vai ficando pequeno.", "next": "end"}
+			}
+		},
+		{
+			"id": "hp_sign",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Uma pedra em pé, gasta de tanta mão. A oeste, a descida para a estrada das caravanas; acima, a nascente; a leste, seguindo a crista, os pastos de Dotã.",
+					"next": "n2"
+				},
+				"n2": {
+					"speaker": "narrator",
+					"text": "(Trilha fictícia. Gênesis 37 conta que José foi de Hebrom a Siquém e dali a Dotã, sem descrever o caminho.)",
+					"next": "end"
+				}
+			}
+		},
+		{
+			"id": "naama_talk",
+			"start": "greet",
+			"start_if": [
+				{"if": {"all": [{"flag": "herd:hp_lost"}, {"not_flag": "hp_lost_thanked"}]}, "node": "lost_thanks"},
+				{"flag": "hp_lost_thanked", "node": "friend"},
+				{"flag": "hp_sheep_lost", "node": "lost_wait"},
+				{"objective": "ridge_spring/settle", "node": "settle"},
+				{"if": {"quest_completed": "ridge_spring"}, "node": "after"},
+				{"if": {"all": [{"all": [{"flag": "hp_heard_naama"}, {"flag": "hp_heard_lavi"}]}, {"not_flag": "hp_spring_solved"}]}, "node": "solve"},
+				{"flag": "hp_heard_naama", "node": "again"}
+			],
+			"nodes": {
+				"greet": {"speaker": "naama", "text": "Paz, viajante. Se veio pela água, entre na fila. Eu cheguei antes do sol.", "next": "greet2"},
+				"greet2": {
+					"speaker": "naama",
+					"text": "Meu rebanho bebe aqui desde o tempo do meu avô. Mas o rego entupiu, e agora só chega água para um de cada vez.",
+					"next": "greet3"
+				},
+				"greet3": {
+					"speaker": "naama",
+					"text": "E aquele homem quer encher dez odres antes de a primeira ovelha molhar o focinho. Pergunte a ele se isso é justo.",
+					"next": "end",
+					"set_flags": ["hp_heard_naama"],
+					"event": "hp_spring_dispute"
+				},
+				"again": {"speaker": "naama", "text": "Já falou com o carregador? Ouça os dois lados. É o que o meu avô faria.", "next": "end"},
+				"settle": {"speaker": "naama", "text": "Faz tempo que eu não termino de dar água antes de o sol esquentar. E sem gritar com ninguém.", "next": "settle2"},
+				"settle2": {"speaker": "naama", "text": "Leve este queijo. E, se um dia vier com sede, a nascente já conhece você.", "next": "settle3"},
+				"settle3": {
+					"speaker": "narrator",
+					"text": "(Gênesis 26 conta outra disputa por água: os pastores de Gerar brigaram por dois poços, e Isaque foi adiante e cavou um terceiro. Naama, Lavi e esta nascente são ficção do jogo.)",
+					"next": "end",
+					"scripture": "Gen 26:22",
+					"event": "hp_settled",
+					"unlock": ["isaac_wells"]
+				},
+				"after": {
+					"speaker": "naama",
+					"text": "Contei três vezes, e continua faltando uma. A malhada gosta do capim lá de baixo, depois das pedras.",
+					"choices": [
+						{"text": "Eu procuro por ela.", "next": "lost_go"},
+						{"text": "Ela volta sozinha?", "next": "lost_alone"},
+						{"text": "Agora não posso.", "next": "end"}
+					]
+				},
+				"lost_alone": {
+					"speaker": "naama",
+					"text": "Às vezes. Mas de noite tem chacal, e ela não corre como pensa que corre.",
+					"choices": [{"text": "Então eu vou.", "next": "lost_go"}, {"text": "Espero que volte.", "next": "end"}]
+				},
+				"lost_go": {
+					"speaker": "naama",
+					"text": "Não corra atrás dela. Chegue pelo outro lado, devagar, e ela anda para longe de você — na direção de casa.",
+					"next": "end",
+					"set_flags": ["hp_sheep_lost"]
+				},
+				"lost_wait": {"speaker": "naama", "text": "Chegue pelo outro lado, devagar. Ovelha anda para longe de quem se aproxima.", "next": "end"},
+				"lost_thanks": {
+					"speaker": "naama",
+					"text": "Olhe só. Ela veio na sua frente como se a ideia fosse dela.",
+					"next": "lost_thanks2",
+					"set_flags": ["hp_lost_thanked"],
+					"give": [{"item": "wool_tuft", "qty": 2}]
+				},
+				"lost_thanks2": {"speaker": "naama", "text": "Fique com esta lã. A dona dela não vai sentir falta.", "next": "end"},
+				"friend": {"speaker": "naama", "text": "Aqui em cima a gente aprende a dividir: água, sombra, notícia. O resto cada um carrega.", "next": "end"},
+				"solve": {
+					"speaker": "naama",
+					"text": "Você já ouviu os dois. E então, o que faria?",
+					"choices": [
+						{"text": "E se cada um tivesse a sua hora?", "next": "turns"},
+						{"text": "A água dá para os dois, se o rego estiver limpo.", "next": "channel_hint"},
+						{"text": "Ovelha bebe depressa em água parada. Dá para represar com pedras.", "next": "trough", "if": {"origin": "shepherd"}},
+						{"text": "Barro bem batido segura a água. Deixem-me vedar a beira.", "next": "seal", "if": {"origin": "potter"}},
+						{"text": "Ele tem cevada, você tem queijo. A água pode entrar na troca.", "next": "trade", "if": {"origin": "merchant"}},
+						{"text": "Combinem em voz alta, e eu marco o acordo na pedra.", "next": "pact", "if": {"origin": "scribe"}},
+						{"text": "Ainda estou pensando.", "next": "end"}
+					]
+				},
+				"turns": {
+					"speaker": "naama",
+					"text": "Rebanho de manhã, odres depois do meio-dia. Ninguém perde a viagem, e ninguém perde a paciência. Pode ser.",
+					"next": "agreed",
+					"decision": {"id": "ridge_spring", "option": "turns"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"channel_hint": {"speaker": "narrator", "text": "O rego fica logo abaixo da nascente, tomado de barro e folhas. Com um galho seco dá para limpar.", "next": "end"},
+				"trough": {
+					"speaker": "naama",
+					"text": "Uma represa de pedra, e bebem seis de uma vez? Quem lida com ovelha conhece ovelha. Vamos tentar.",
+					"next": "agreed",
+					"decision": {"id": "ridge_spring", "option": "trough"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"seal": {
+					"speaker": "naama",
+					"text": "Barro na beira... e a água sobe um palmo. Suas mãos já fizeram isso antes, não é?",
+					"next": "agreed",
+					"decision": {"id": "ridge_spring", "option": "seal"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"trade": {
+					"speaker": "naama",
+					"text": "Cevada por queijo, e a água no meio. Assim ninguém dá nada, e os dois ganham.",
+					"next": "agreed",
+					"decision": {"id": "ridge_spring", "option": "trade"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"pact": {
+					"speaker": "naama",
+					"text": "Um risco para o rebanho, um risco para os odres. Quem duvidar, que olhe a pedra.",
+					"next": "agreed",
+					"decision": {"id": "ridge_spring", "option": "pact"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"agreed": {"speaker": "narrator", "text": "Os dois se olham, meio sem jeito. A água continua correndo entre as pedras, sem saber de quem é.", "next": "end"}
+			}
+		},
+		{
+			"id": "lavi_talk",
+			"start": "greet",
+			"start_if": [
+				{"flag": "hp_spring_solved", "node": "after"},
+				{"if": {"all": [{"all": [{"flag": "hp_heard_naama"}, {"flag": "hp_heard_lavi"}]}, {"not_flag": "hp_spring_solved"}]}, "node": "solve"},
+				{"flag": "hp_heard_lavi", "node": "again"}
+			],
+			"nodes": {
+				"greet": {"speaker": "lavi", "text": "Dez odres vazios, um jumento teimoso e um patrão com pressa. É isso que eu carrego.", "next": "greet2"},
+				"greet2": {
+					"speaker": "lavi",
+					"text": "A caravana está parada lá embaixo, na estrada. Se eu não encher tudo, ela desce para o Egito com sede.",
+					"next": "greet3"
+				},
+				"greet3": {
+					"speaker": "lavi",
+					"text": "Não quero briga com a pastora. Mas ovelha pode esperar uma hora; caravana não.",
+					"next": "end",
+					"set_flags": ["hp_heard_lavi"],
+					"event": "hp_spring_dispute"
+				},
+				"again": {"speaker": "lavi", "text": "Fale com a pastora também. Quem sabe ela escuta você.", "next": "end"},
+				"after": {"speaker": "lavi", "text": "Enchi os dez. O jumento reclamou por nós dois.", "next": "after2"},
+				"after2": {
+					"speaker": "lavi",
+					"text": "Se passar por Malik na estrada, diga que a água da serra continua boa. Ele vai fingir que não se importa.",
+					"next": "end"
+				},
+				"solve": {
+					"speaker": "lavi",
+					"text": "Você já ouviu os dois. E então, o que faria?",
+					"choices": [
+						{"text": "E se cada um tivesse a sua hora?", "next": "turns"},
+						{"text": "A água dá para os dois, se o rego estiver limpo.", "next": "channel_hint"},
+						{"text": "Ovelha bebe depressa em água parada. Dá para represar com pedras.", "next": "trough", "if": {"origin": "shepherd"}},
+						{"text": "Barro bem batido segura a água. Deixem-me vedar a beira.", "next": "seal", "if": {"origin": "potter"}},
+						{"text": "Ele tem cevada, você tem queijo. A água pode entrar na troca.", "next": "trade", "if": {"origin": "merchant"}},
+						{"text": "Combinem em voz alta, e eu marco o acordo na pedra.", "next": "pact", "if": {"origin": "scribe"}},
+						{"text": "Ainda estou pensando.", "next": "end"}
+					]
+				},
+				"turns": {
+					"speaker": "lavi",
+					"text": "Rebanho de manhã, odres depois do meio-dia. Ninguém perde a viagem, e ninguém perde a paciência. Pode ser.",
+					"next": "agreed",
+					"decision": {"id": "ridge_spring", "option": "turns"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"channel_hint": {"speaker": "narrator", "text": "O rego fica logo abaixo da nascente, tomado de barro e folhas. Com um galho seco dá para limpar.", "next": "end"},
+				"trough": {
+					"speaker": "lavi",
+					"text": "Uma represa de pedra, e bebem seis de uma vez? Quem lida com ovelha conhece ovelha. Vamos tentar.",
+					"next": "agreed",
+					"decision": {"id": "ridge_spring", "option": "trough"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"seal": {
+					"speaker": "lavi",
+					"text": "Barro na beira... e a água sobe um palmo. Suas mãos já fizeram isso antes, não é?",
+					"next": "agreed",
+					"decision": {"id": "ridge_spring", "option": "seal"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"trade": {
+					"speaker": "lavi",
+					"text": "Cevada por queijo, e a água no meio. Assim ninguém dá nada, e os dois ganham.",
+					"next": "agreed",
+					"decision": {"id": "ridge_spring", "option": "trade"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"pact": {
+					"speaker": "lavi",
+					"text": "Um risco para o rebanho, um risco para os odres. Quem duvidar, que olhe a pedra.",
+					"next": "agreed",
+					"decision": {"id": "ridge_spring", "option": "pact"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"agreed": {"speaker": "narrator", "text": "Os dois se olham, meio sem jeito. A água continua correndo entre as pedras, sem saber de quem é.", "next": "end"}
+			}
+		},
+		{
+			"id": "hp_channel",
+			"start": "n1",
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "O rego que levava a água até a laje de baixo está tomado de barro, folhas e raízes finas.", "next": "n2"},
+				"n2": {
+					"speaker": "narrator",
+					"text": "Limpo, ele daria água em dois lugares ao mesmo tempo.",
+					"choices": [
+						{
+							"text": "Limpar com um galho seco.",
+							"next": "clean",
+							"if": {"all": [{"all": [{"flag": "hp_heard_naama"}, {"flag": "hp_heard_lavi"}]}, {"has_item": "dry_wood"}]},
+							"take": [{"item": "dry_wood", "qty": 1}]
+						},
+						{
+							"text": "Falta um galho para limpar.",
+							"next": "end",
+							"if": {"all": [{"all": [{"flag": "hp_heard_naama"}, {"flag": "hp_heard_lavi"}]}, {"lacks_item": "dry_wood"}]}
+						},
+						{"text": "Ouvir primeiro quem está discutindo.", "next": "end", "if": {"not": {"all": [{"flag": "hp_heard_naama"}, {"flag": "hp_heard_lavi"}]}}},
+						{"text": "Deixar como está.", "next": "end"}
+					]
+				},
+				"clean": {
+					"speaker": "narrator",
+					"text": "Você abre caminho com o galho até a mão gelar. De repente, a água acha a laje de baixo, e duas ovelhas chegam antes de todo mundo.",
+					"next": "clean2",
+					"decision": {"id": "ridge_spring", "option": "channel"},
+					"set_flags": ["hp_spring_solved"]
+				},
+				"clean2": {"speaker": "narrator", "text": "Naama ri. Lavi já está com o primeiro odre na mão.", "next": "end"}
+			}
+		},
+		{
+			"id": "hp_spring",
+			"start": "n1",
+			"nodes": {
+				"n1": {"speaker": "narrator", "text": "A água brota entre as pedras, tão fria que dói nos dentes. Você bebe com as mãos.", "next": "n2"},
+				"n2": {
+					"speaker": "narrator",
+					"text": "Nas colinas, as nascentes decidiam por onde se andava e onde se dormia.",
+					"next": "end",
+					"unlock": ["shepherding_water"]
+				}
+			}
+		},
+		{
+			"id": "hp_cairn",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Um monte de pedras, uma por cima da outra. Quem passa põe mais uma, e o monte nunca fica pronto.",
+					"next": "n2",
+					"grant_collectible": "hp_cairn"
+				},
+				"n2": {
+					"speaker": "narrator",
+					"text": "Ainda cabe uma pedra no alto.",
+					"choices": [
+						{"text": "Colocar a pedrinha de Ari.", "next": "ari", "if": {"has_item": "ari_pebble"}, "take": [{"item": "ari_pebble", "qty": 1}]},
+						{"text": "Pôr uma pedra sua.", "next": "own", "if": {"not_flag": "hp_stone_placed"}, "flags": {"hp_stone_placed": true}},
+						{"text": "Só olhar.", "next": "end"}
+					]
+				},
+				"ari": {
+					"speaker": "narrator",
+					"text": "A pedra do fundo do poço fica no alto da serra. É a menor de todas, e a única lisa. Daqui, Ari veria a aldeia inteira.",
+					"next": "end",
+					"event": "ari_pebble_placed"
+				},
+				"own": {"speaker": "narrator", "text": "Você escolhe uma pedra do chão e a encaixa. Ela balança, pensa um pouco e fica.", "next": "end"}
+			}
+		},
+		{
+			"id": "hp_lookout",
+			"start": "n1",
+			"nodes": {
+				"n1": {
+					"speaker": "narrator",
+					"text": "Daqui a estrada das caravanas é um fio. Ao norte, o verde de Dotã; ao sul, fumaça de aldeia.",
+					"next": "n2",
+					"grant_collectible": "hp_lookout"
+				},
+				"n2": {
+					"speaker": "narrator",
+					"text": "O vento chega antes das nuvens. Quem dorme na serra aprende a olhar para o oeste antes de escolher o lugar do fogo.",
+					"next": "end",
+					"unlock": ["hill_country_paths"]
+				}
+			}
+		},
+		{
+			"id": "hp_fire",
+			"start": "first",
+			"start_if": [{"flag": "hp_camp_seen", "node": "hub"}],
+			"nodes": {
+				"first": {
+					"speaker": "narrator",
+					"text": "Um círculo de pedras, cinza morna, um abrigo de ramos. Muita gente já dormiu aqui.",
+					"next": "first2",
+					"grant_collectible": "hp_camp",
+					"set_flags": ["hp_camp_seen"]
+				},
+				"first2": {
+					"speaker": "narrator",
+					"text": "(Gênesis 28 conta uma noite assim: Jacó partiu de Berseba, e o sol se pôs no caminho.)",
+					"next": "first3",
+					"scripture": "Gen 28:10-11",
+					"unlock": ["jacob_stone_pillow"]
+				},
+				"first3": {
+					"speaker": "narrator",
+					"text": "(O texto diz que Jacó, dormindo ali, sonhou com uma escada que ia da terra ao céu. O lugar recebeu o nome de Betel; este acampamento é outro, e é ficção do jogo.)",
+					"next": "hub",
+					"scripture": "Gen 28:12"
+				},
+				"hub": {
+					"speaker": "narrator",
+					"text": "O fogo estala. Você pode deixar o tempo passar.",
+					"choices": [
+						{"text": "Descansar até o meio do dia.", "next": "rest_day", "if": {"not": {"day_phase": "day"}}},
+						{"text": "Descansar até o entardecer.", "next": "rest_evening", "if": {"not": {"day_phase": "evening"}}},
+						{"text": "Esperar a noite.", "next": "rest_night", "if": {"not": {"day_phase": "night"}}},
+						{"text": "Dormir até o amanhecer.", "next": "rest_morning", "if": {"not": {"day_phase": "morning"}}},
+						{"text": "Agora não.", "next": "end"}
+					]
+				},
+				"rest_day": {"speaker": "narrator", "text": "Você cochila à sombra até o sol ficar alto.", "next": "end", "action": {"rest": "day"}},
+				"rest_evening": {"speaker": "narrator", "text": "A tarde passa devagar. Quando você abre os olhos, a luz já é outra.", "next": "end", "action": {"rest": "evening"}},
+				"rest_night": {"speaker": "narrator", "text": "O fogo vai ficando mais claro que o céu.", "next": "end", "action": {"rest": "night"}},
+				"rest_morning": {
+					"speaker": "narrator",
+					"text": "Você se enrola no manto e dorme. De manhã, a névoa cobre a serra, e as vozes chegam antes das pessoas.",
+					"next": "end",
+					"set_flags": ["hp_mist_morning"], "action": {"rest": "morning"}
+				}
+			}
+		},
+		{
+			"id": "keren_talk",
+			"start": "greet",
+			"start_if": [{"flag": "hp_keren_helped", "node": "camp"}, {"flag": "hp_met_keren", "node": "greet2"}],
+			"nodes": {
+				"greet": {
+					"speaker": "keren",
+					"text": "Paz, viajante. Não repare. É só o fôlego, que ficou no meio da subida.",
+					"next": "greet2",
+					"set_flags": ["hp_met_keren"]
+				},
+				"greet2": {
+					"speaker": "keren",
+					"text": "Levo pano e grão para a minha filha, do outro lado. A serra ficou mais alta do que era quando eu era moça.",
+					"choices": [
+						{"text": "Eu levo o fardo até o acampamento.", "next": "carried"},
+						{"text": "Beba da minha água.", "next": "water", "if": {"has_item": "water_skin"}},
+						{"text": "Dar um pão de cevada.", "next": "bread", "if": {"has_item": "barley_bread"}, "take": [{"item": "barley_bread", "qty": 1}]},
+						{"text": "Posso me sentar um pouco com você?", "next": "company"},
+						{"text": "Bom caminho para você.", "next": "end"}
+					]
+				},
+				"carried": {
+					"speaker": "keren",
+					"text": "Então vá na frente, que eu vou contando os seus passos. São mais bonitos que os meus.",
+					"next": "end",
+					"set_flags": ["hp_keren_helped"],
+					"decision": {"id": "keren_help", "option": "carried"}
+				},
+				"water": {
+					"speaker": "keren",
+					"text": "Água dada tem outro gosto. Pronto, já chego até o fogo.",
+					"next": "end",
+					"set_flags": ["hp_keren_helped"],
+					"decision": {"id": "keren_help", "option": "water"}
+				},
+				"bread": {
+					"speaker": "keren",
+					"text": "Metade agora, metade quando a filha perguntar se eu comi.",
+					"next": "end",
+					"set_flags": ["hp_keren_helped"],
+					"decision": {"id": "keren_help", "option": "bread"}
+				},
+				"company": {"speaker": "keren", "text": "Sente. Quase ninguém para. Passam, dão bom dia e olham para a estrada.", "next": "company2"},
+				"company2": {
+					"speaker": "keren",
+					"text": "Meu marido fez este caminho trinta anos. Dizia que a serra não cansa ninguém; o que cansa é andar calado.",
+					"next": "end",
+					"set_flags": ["hp_keren_helped"],
+					"decision": {"id": "keren_help", "option": "company"}
+				},
+				"camp": {
+					"speaker": "keren",
+					"text": "O fogo daqui é de todo mundo. Amanhã eu desço devagar.",
+					"choices": [
+						{"text": "Como é a sua filha?", "next": "daughter"},
+						{"text": "O que você está levando?", "next": "cloth"},
+						{"text": "Durma bem, Keren.", "next": "end"}
+					]
+				},
+				"daughter": {"speaker": "keren", "text": "Teimosa. Casou longe para provar que podia. Podia mesmo. Agora tem um menino que eu ainda não vi.", "next": "camp"},
+				"cloth": {
+					"speaker": "keren",
+					"text": "Um pano que eu teci no inverno. Ficou torto num canto. Ela vai dizer que não viu, e eu vou dizer que não sei do que ela está falando.",
+					"next": "camp"
+				}
+			}
+		},
+		{
+			"id": "hp_donkey_talk",
+			"start": "n1",
+			"nodes": {"n1": {"speaker": "narrator", "text": "O jumento de Lavi carrega odres vazios e toda a paciência da serra.", "next": "end"}}
+		}
+	]
+}

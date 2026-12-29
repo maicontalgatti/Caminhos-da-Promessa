@@ -34,6 +34,11 @@ func _init() -> void:
 		print("generate_art: concluido (v0.5)")
 		quit()
 		return
+	if "--living-only" in OS.get_cmdline_user_args():
+		_living_art()
+		print("generate_art: concluido (caminhos novos)")
+		quit()
+		return
 	rng.seed = 7_2026
 	_palettes()
 	_tiles()
@@ -45,6 +50,7 @@ func _init() -> void:
 	_v04_art()
 	_v05_art()
 	_market_art()
+	_living_art()
 	print("generate_art: concluido")
 	quit()
 
@@ -60,6 +66,11 @@ func _v05_art() -> void:
 ## Sempre depois da v0.5, com semente própria.
 func _market_art() -> void:
 	load("res://tools/art_gen/art_market.gd").new(self).generate()
+
+
+## Caminhos novos e interiores da aldeia. Sempre por último, com semente própria.
+func _living_art() -> void:
+	load("res://tools/art_gen/art_living.gd").new(self).generate()
 
 
 # ---------------------------------------------------------------- v0.4: regiões novas

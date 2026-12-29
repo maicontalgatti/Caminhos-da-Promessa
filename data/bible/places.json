@@ -180,6 +180,20 @@
 			"references": ["Ruth 2:3", "Ruth 2:4", "Ruth 2:23"],
 			"description": "Campos de cevada e trigo nos vales e encostas em volta de Belém. Rute 2 conta que Boaz veio de Belém ao campo, então os campos ficavam fora da aldeia, a pé. Onde ficava a parte do campo de Boaz é desconhecido: a tradição que o mostra em Beit Sahur, a leste, é bem posterior. Os campos do jogo são uma recriação.",
 			"verification": {"status": "pending_review", "reviewer": "", "notes": "Geografia segundo research_historical.md do ep_025. Escrito pelo roteirista (IA). Aguarda revisão humana."}
+		},
+		{
+			"id": "sin_desert",
+			"name": "Deserto de Sim",
+			"kind": "deserto",
+			"identification": "debated",
+			"eras": ["exodus"],
+			"references": ["Exod 16:1", "Num 33:11-12"],
+			"description": "Região entre Elim e o Sinai no caminho do Êxodo. A localização depende da rota proposta para o Êxodo e é debatida.",
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Paráfrase escrita pelo agente de IA e conferida com o texto bpm importado. Contexto histórico de conhecimento geral, a conferir com fontes. Aguarda revisão humana."
+			}
 		}
 	]
 }

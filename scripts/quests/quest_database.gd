@@ -41,6 +41,7 @@ const OBJECTIVE_TYPES := {
 	"unlock_region": ["region_unlocked"],
 	"read_scripture": ["presentation_finished"],
 	"observe_scene": ["scene_finished", "presentation_finished"],
+	"practice_craft": ["craft_finished"],
 }
 const REQUIRED_FIELDS := ["id", "title", "description", "type", "classification", "region", "place_id",
 	"era_id", "references", "intro", "start", "prerequisites", "objectives", "discoveries", "completion", "verification"]

@@ -12,6 +12,10 @@ extends CharacterBody2D
 @export var step_min_speed := 18.0
 
 var facing := Vector2.DOWN
+## Giro da entrada em relação à câmera (versão 3D); 0 no mapa 2D.
+var input_yaw := 0.0
+## Em primeira pessoa quem define a direção é o olhar, não o passo.
+var facing_locked := false
 ## Velocidade efetivamente percorrida no último quadro de física.
 var real_speed := 0.0
 var _interact_cooldown := 0.0
@@ -42,15 +46,15 @@ func _physics_process(delta: float) -> void:
 	_interact_cooldown = maxf(_interact_cooldown - delta, 0.0)
 	var input := Vector2.ZERO
 	if not is_blocked():
-		input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var running := Input.is_action_pressed("run")
+		input = Input.get_vector("move_left", "move_right", "move_up", "move_down").rotated(input_yaw)
+	var running := Input.is_action_pressed("run") and Needs.can_run()
 	var speed := (run_speed if running else walk_speed) * speed_multiplier()
 	var rate := acceleration if input != Vector2.ZERO else friction
 	velocity = velocity.move_toward(input * speed, rate * delta)
 	var before := global_position
 	move_and_slide()
 	real_speed = global_position.distance_to(before) / maxf(delta, 0.0001)
-	if input != Vector2.ZERO:
+	if input != Vector2.ZERO and not facing_locked:
 		facing = input.normalized()
 		detector.facing = facing
 	sprite.update_animation(velocity, facing, velocity.length() / walk_speed, delta)
@@ -67,9 +71,10 @@ func is_blocked() -> bool:
 	return DialogueManager.is_active() or GameState.is_ui_blocked()
 
 
-## Animal de transporte comprado na feira deixa a caminhada mais rápida.
+## Animal de transporte comprado na feira deixa a caminhada mais rápida; no modo
+## Peregrino, chuva e vento de areia a deixam mais lenta.
 func speed_multiplier() -> float:
-	return Market.speed_multiplier()
+	return Market.speed_multiplier() * (Weather.pace() if PlayMode.needs_enabled() else 1.0)
 
 
 func face(direction: Vector2) -> void:

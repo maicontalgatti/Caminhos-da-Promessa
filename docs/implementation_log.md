@@ -1,5 +1,279 @@
 # Histórico de implementação
 
+## 2026-12-29 — Versão 3D: casario ao fundo e lente (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 7 (B7 e B8), a última.
+
+### O que mudou
+- `bl_region.py --town` e cinco malhas `<pasta>_town.glb`; `region_scene3d.gd` as carrega. Ver "Casario ao fundo" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md).
+- `lens3d.gd`, `Graphics3D.lens`, linha "Lente de cinema nas cenas" em Gráficos e `caption_lift` no `SceneDirector` (o 2D não muda).
+
+### Verificado
+- Suíte 3477/3477 (`view3d` 638, com a legenda sempre acima da faixa nas 12 cenas), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos: as cinco regiões (Médio; celeiros e colinas no Baixo) e as cenas do mar e dos pastores no Médio.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Limites conhecidos
+- Nos campos e na noite de Belém as casas do mapa tapam boa parte do povoado; ele aparece mais nas tomadas altas.
+- O porte das povoações foi decidido por IA seguindo o papel de revisor histórico, sem fonte conferida: precisa de revisão humana.
+
+### Não verificado
+- A lente no nível Baixo em foto; movimento contínuo visto por uma pessoa; HD 4400 e UHD 630; 1080p; `check_wiki.ps1` (sem PowerShell).
+
+## 2026-12-29 — Versão 3D: cenas com efeito (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 6 (A5).
+
+### O que mudou
+- `View3D._tick_stage()`, `Effects3D.update_stage()`, `Seawall3D`, `seawall.gdshader`, `v3_glow` e malhas de barco em `bl_scene.py`. Ver "Cenas dirigidas" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md).
+- `data/scenes/shepherds_announcement.json`: só o parâmetro visual `height` nas luzes do céu, que o 2D ignora. Textos, legendas e ordem não mudaram.
+- O anjo continua sendo só luz, e os cinco vultos do barco são iguais: ninguém é identificado.
+- `play_shot.gd` e `bench.gd`: o prazo passou a contar tempo de verdade; antes, com relógio acelerado, cortava a cena. `bench.gd` mede cena inteira.
+
+### Verificado
+- Suíte 3405/3405 (`view3d` 566, com cada efeito, barco e bando, e a limpeza ao fim ou ao pular), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos: as seis cenas no Médio; travessia, tempestade na margem e pastores também no Baixo.
+- FPS em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Limites conhecidos
+- Na crista mais alta da tempestade a água ainda passa por uma ponta do barco por instantes.
+- Os barcos parados do cenário não balançam.
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; HD 4400 e UHD 630; 1080p; `check_wiki.ps1` (sem PowerShell).
+
+## 2026-12-29 — Versão 3D: ondas e reflexo (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 5 (B5 e B6).
+
+### O que mudou
+- `sea3d.gd`, `v3_sea`, ondas em `open_water.gdshader` e reflexo do céu nas duas águas. Ver "Água" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md). A malha gerada já tinha divisões bastantes (1 m).
+- `pano()` passou de `sky.gdshader` para `common.gdshaderinc`; `untone()` é o inverso de `tone()`.
+- O reflexo do cenário com segunda câmera, opcional no plano, não foi feito.
+
+### Verificado
+- Suíte 3357/3357 (`view3d` 518), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos: Galileia (Baixo e Médio, de dia; Médio à tarde e à noite), mar, ribeiro, canal egípcio e bebedouro (Médio). A saturação do reflexo foi reduzida depois das fotos do mar, do ribeiro e do bebedouro.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Limites conhecidos
+- Os barcos do cenário não balançam. Na cena da tempestade a imagem está escura demais: fica para a etapa 6.
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
+## 2026-12-29 — Versão 3D: feixes de luz (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 4 (B4).
+
+### O que mudou
+- `shaft.gdshader`, `Effects3D.update_shafts()`, `SkyLight3D.shaft_amount()` e `RegionScene3D.trees_near()`. Ver "Partículas" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md).
+- O feixe da janela sai de `window_light` do mapa 2D; `bl_room.py` não mudou.
+- `play_shot`: momento `feixes`.
+
+### Verificado
+- Suíte 3345/3345 (`view3d` 506), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos: aldeia (Médio) e Dotã (Médio e Alto), de manhã e à tarde, contra o sol e de lado; casas de Ezer e de Adina (Médio), uma delas em primeira pessoa. O Baixo não tem feixes e não foi fotografado.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; 1080p; HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
+## 2026-12-29 — Versão 3D: partículas e vapor (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 3 (B2 e B3).
+
+### O que mudou
+- `effects3d.gd` e `puff.gdshader`: fagulhas, vapor, pó do passo, anéis e respingos de chuva, bruma da manhã. Ver "Partículas" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md).
+- Correção: o shader escrevia `POSITION` só no ramo das cartas em pé, e as pegadas (carta deitada) não eram desenhadas.
+- `bench`: tempo e hora opcionais. `play_shot`: `particulas` e `brasa`.
+
+### Verificado
+- Suíte 3338/3338 (`view3d` 499), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos no Baixo e no Médio: aldeia (dia, noite, chuva, manhã); só no Médio, Dotã e colinas de Belém; só no Baixo, margem da Galileia.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; anéis de chuva sobre a água em foto; pó dos animais em foto; HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
+## 2026-12-29 — Versão 3D: cenas dirigidas em 3D (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 2 (A1 a A4): no modo 3D nada volta para o mapa 2D.
+
+### O que mudou
+- `View3D.suspend()` saiu; entraram `begin_scene()` e `end_scene()`. `scripts/view3d/stage3d.gd` lê o que o `SceneDirector` cria; não há segundo tocador de cenas. No 2D só foi acrescentado o sinal `camera_cut`.
+- Câmera, corpos, poses, cor da luz e efeitos simples: ver "Cenas dirigidas" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md).
+- Geradores: cinco poses em `bl_people.py` (as 15 pessoas refeitas), camelo em `bl_animals.py`, cajado em `bl_scene.py`.
+- `play_shot`: `cena=`, `ui=`, `olhar1a`, `depois` e `cajado=`.
+
+### Verificado
+- Suíte 3327/3327 (`view3d` 488), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos das seis cenas no Baixo e no Médio. Legendas nos três tamanhos de interface; cena começada em primeira pessoa, que volta a ela no fim; cajado do viajante e de Naama.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Limites conhecidos
+- Barco e codornizes não aparecem no 3D até a etapa 6; o teste os trata como exceção declarada.
+- Em Dotã, as copas abertas deixam no chão a sombra da mata e os tocos.
+- `bethlehem_hills` avisa vazamento de recursos ao fechar o jogo, com ou sem cena; não investigado.
+
+### Não verificado
+- Uma pessoa assistindo às cenas; as seis cenas da etapa 6 em foto; HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell); `tools/sync_2d.py` (esta máquina não tem a pasta do 2D).
+
+## 2026-12-29 — Versão 3D: nuvens em movimento (Claude, branch `feature/3d-migration`)
+
+### Pedido
+Seguir o ROADMAP_3D, etapa 1. Antes, as duas pontas da branch (passada, no Linux; plano, no GitHub) foram juntadas com um merge comum.
+
+### O que mudou
+- `cloud_sun()` (`common.gdshaderinc`): mancha de sombra calculada pelo ponto no mundo e pelo tempo, sem textura. Por pixel no chão, por vértice no resto, nos dois caminhos de shader.
+- Variável global nova `v3_clouds` (x = força da sombra, y = movimento do céu), zerada à noite e nos interiores.
+- `WEATHER` em `sky_light.gd` ganhou a força da sombra por tempo. Com `clouds` o sol subiu de 0,55 para 0,82: a sombra agora vem das manchas, e os vãos ficam claros.
+- Céu: as nuvens da foto deslizam em duas amostras alternadas; perto do sol e do horizonte a foto fica parada.
+- `play_shot`: momento `nuvens`.
+
+### Verificado
+- Suíte 3208/3208 (`view3d` 369), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos no Baixo e no Médio: manhã, dia, tarde, noite e tempo nublado na aldeia; margem da Galileia. As manchas e as nuvens andam entre duas fotos; a noite não mudou.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
+## 2026-12-28 — Versão 3D: passada (Claude, branch `feature/3d-migration`)
+
+### Pedido
+O criador apontou que o personagem anda abrindo as pernas.
+
+### Causa e correção
+- A perna guardava a pose aberta do modelo base (tornozelos a 34 cm, pés para fora): a cinemática só trabalhava no plano do passo. `Pose.leg()` (`bl_people.py`) agora resolve em três dimensões, com a distância à linha do meio e o giro do quadril. Passo um pouco mais curto (1,50 × perna), igual em `actor3d.gd`. Os 15 corpos foram refeitos.
+- Antebraço dobrado vinha para o lado na corrida; agora vem para a frente.
+- Achados nas fotos: o corpo entrava no poço (`BASE` em `view3d.gd`) e a grade de caminhos dos moradores ignorava as paredes 3D ao trocar de 2D para 3D na partida (`LivingWorld.rebuild_nav`).
+
+### Verificado
+- Suíte 3192/3192, fluxo 31/31. O teste da passada foi visto falhar com os corpos antigos. Fotos no jogo, de costas, de frente e no poço.
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; executável; `check_wiki.ps1` (sem PowerShell).
+
+## 2026-12-28 — Versão 3D: gestos das mãos e todos os mapas (Claude, branch `feature/3d-migration`)
+
+### Pedido
+O criador jogou o começo no 3D, aprovou e pediu todos os mapas na mesma mecânica, com animação das mãos nas interações, em terceira e primeira pessoa.
+
+### Entregue
+- Gestos (`scripts/view3d/hands3d.gd`): corda do poço, beber, colher, entregar e receber, aquecer-se, moer, amassar, ceifar, olhar ao longe.
+- Oito regiões abertas (`Open` em `tools/art3d/regions.py`), cerca de 70 peças novas (`bl_props2.py`, `bl_loose2.py`), quatro animais, Hapu e Shai.
+- Três interiores (`tools/art3d/bl_room.py`), água larga (`open_water.gdshader`), multidão, luz por estado da região, câmera que sobe sobre muro alto.
+- Fotos: `play_shot` aceita `olhos=x:z:giro[:hora]` e fecha os cartões de descoberta. Pontos de medição das regiões novas em `bench.gd`.
+
+### Problemas corrigidos
+- O Godot importa nó terminado em `_wheel` como roda de veículo: o torno do oleiro sumia. A malha chama-se `potter_table`.
+- Pórtico egípcio sem forro (via-se o céu entre a viga e a parede) e emendas abertas no muro de tijolo.
+
+### Verificado
+- Suíte 3140/3140, fluxo 31/31, validação, fábrica e sons sem erros. Fotos no Médio de todos os mapas; no Baixo, da tenda, da Galileia, do deserto e das colinas de Belém.
+- Geradores alterados não mudam as regiões antigas: serras da aldeia, da estrada, de Dotã e da serra, e o cenário de Dotã, saíram idênticos com o gerador antigo e o novo.
+
+### Não verificado
+- Regiões novas jogadas por uma pessoa; rotinas dos moradores entre as paredes 3D; Baixo nos demais mapas; 1080p e outros níveis; executável; Intel HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
+## 2026-12-28 — Versão 3D: trilha da serra (Claude, branch `feature/3d-migration`)
+
+### Pedido
+Preparar o projeto em outro computador (Linux) e continuar a versão 3D a partir de `docs/3d/TASKS_3D.md`.
+
+### Entregue
+- `tools/art3d/regions.py` (`Ridge`), `bl_region.py` (lajedo, pouso, rego e patamares) e `assets/3d/ridge/`; `view3d_layout.gd` passa a exportar `Rock`, `Camp` e `Green` (os hashes das outras três regiões não mudam).
+- Peças em `bl_props.py`: crista, abrigo de pedra, cabana de ramos, esteiras, fogueira do pouso, espinheiro, nascente, mirante e ervas. `props.glb` refeito com quatro objetos a mais.
+- `naama`, `lavi` e `keren` em `bl_people.py`; `hp_donkey` usa `donkey.glb`.
+- `scripts/view3d/spring3d.gd`: água da nascente, com o shader do bebedouro.
+- `tools/run_tests.sh`; pontos da serra em `bench.gd`; momentos `fala=` e `flag=` em `play_shot.gd`.
+
+### Problemas encontrados e corrigidos
+- `View3D._partner()` testava o tipo de um nó já liberado: erro a cada quadro quando Keren sai do mapa durante a conversa. Teste novo, visto falhar antes da correção.
+- O Godot importava `tools/blender/` e `tools/art3d/cache/`, e a importação do jogo parava no meio: precisa de `.gdignore` nas duas (locais, fora do Git).
+- `drystone()` deixa as pontas do muro ocas; na serra, onde se chega perto, pedras de amarração as fecham.
+
+### Testes
+- `tools/run_tests.sh`: suíte 2987/2987 em 14 seções (`view3d` 148), fluxo 31/31, validação, fábrica e sons sem erros, 18 s.
+- Regiões prontas refeitas à parte com o gerador novo. Estrada e Dotã: chão, relevo, árvores e capim idênticos; muda só ruído de assamento e a cor das serras do fundo (outro sistema e outra versão das bibliotecas). Aldeia: chão e relevo idênticos; a vegetação difere, como já registrado na entrada abaixo. O jogo usa as versões originais.
+- Fotos conferidas de manhã em Baixo e Médio, e à noite só no Médio. Desempenho medido em outra máquina: ver OPTIMIZATION_REPORT.
+
+### Não verificado
+- Serra jogada por uma pessoa; fotos em primeira pessoa (só medida no teste de desempenho); chuva e neblina na serra em 3D; executável; Intel HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
+## 2026-12-28 — Versão 3D: apontamentos do criador, estrada e Dotã (Claude, branch `feature/3d-migration`)
+
+### Pedido
+Jogando a versão 3D, o criador apontou: joelhos sem dobrar e braços para trás na corrida; sensibilidade do mouse; caixas de texto grandes demais; bebedouro que não enchia; o jogo cair para 2D ao sair da aldeia. Depois pediu para salvar tudo no Git e seguir em outro computador.
+
+### Entregue
+- `tools/art3d/bl_people.py`: passo com joelho e cotovelo no sentido certo, mãos relaxadas, gesto de despejar; cinco pessoas novas.
+- `scripts/view3d/trough3d.gd`, `mouse_speed_row.gd`; caixa de conversa compacta e tamanho da interface (`graphics3d.gd`, `dialogue_box.gd`).
+- Gerador de cenário por região (`tools/art3d/regions.py`, `bl_region.py`, `bl_loose.py`, `copy_import.py`); `assets/3d/road/` e `assets/3d/dothan/`.
+- `tree_open()` nos shaders: árvore que tapa o viajante abre inteira, copa e galhos.
+- Autoteste do executável passa a montar todas as regiões 3D.
+
+### Problemas encontrados e corrigidos
+- Legenda das falas soltas virava um painel da altura da tela (largura calculada tarde demais).
+- Sacos e marco de pedras no mesmo ponto em Dotã (KI-29): separados só no 3D.
+
+### Testes
+- `tools/run_tests.ps1`: suíte 2957/2957 em 14 seções (`view3d` 118), fluxo 31/31, validação, fábrica e sons sem erros, 58 s.
+- Aldeia refeita à parte com o gerador novo: chão, relevo, sombras e árvores idênticos. Arbustos e capim saem em quantidade quase igual (menos de 1% de diferença fora os arbustos do mapa, 48 e 49), mas em outros pontos, porque o sorteio mudou de sequência. O jogo usa a versão original.
+- Desempenho medido na Intel UHD, uma rodada por região.
+
+### Não verificado
+- Executável com as três regiões: não exportado. Intel HD 4400 e UHD 630 reais; Linux; estrada e Dotã em 3D jogadas por uma pessoa.
+
+## 2026-12-28 — Versão 3D: fatia vertical e reforma visual (Claude, branch `feature/3d-migration`)
+
+### Pedido
+Criar uma versão 3D em paralelo ao 2D, com aparência realista e leve o bastante para GPU integrada; câmera em primeira pessoa; depois, uma reforma visual completa do ambiente, com comparação e medição antes e depois.
+
+### Entregue
+- Camada `scripts/view3d/`, geradores em `tools/art3d/`, medição em `tools/view3d/`, recursos em `assets/3d/`, `tools/sync_2d.py`, `tests/view3d_tests.gd`.
+- Aldeia de Canaã completa, cinco níveis gráficos, tela de opções com medição, primeira pessoa.
+- Documentos em `docs/3d/` e licenças das fontes.
+
+### Problemas encontrados e corrigidos
+- Imagem lavada e amarelada: o renderer Compatibility faz a conta de luz em espaço de tela e converte só a passada do sol com sombra. A conta passou a ser linear, nos shaders do projeto.
+- Alto e Médio ficaram mais lentos logo após a reforma (até 22% no Alto): faixa de sombra a menos, sem passada de contraste, plantas numa passada. Voltaram ao tempo de antes.
+- Etiqueta de interação cobria o viajante; texto do HUD serrilhado no 3D.
+
+### Testes
+- `tools/run_tests.ps1`: suíte 2894/2894, fluxo 31/31, validação, fábrica e sons sem erros. Uma falha intermitente do 2D no pastoreio (KI-17).
+- Exportação Windows de teste: autoteste OK, com o cenário 3D incluído; a janela abriu.
+
+### Não verificado
+- Intel HD 4400 e UHD 630 reais; Linux; partida jogada por uma pessoa.
+
+## 2026-12-28 — v0.7.0: mundo vivo, modos, ofícios e quatro histórias (Claude)
+
+### Pedido
+Levar o jogo "para outro nível" em complexidade e imersão; o criador autorizou construir os seis pacotes propostos e testar depois.
+
+### Entregue
+- `data/living/` e `scripts/world/{living_world,map_nav,weather,weather_fx,ambient_life,bonds,needs,herd,herd_sheep}.gd`, `scripts/core/play_mode.gd` (ADR-033, ADR-034, ADR-037).
+- Mapas novos: trilha da serra, celeiros do Egito, deserto de Sim, colinas de Belém, margem da Galileia e casa do tear.
+- 10 missões, 7 cenas, 20 descobertas, 4 apresentações, 4 histórias no catálogo; 665 versículos importados do arquivo oficial.
+- Mapa das Escrituras em árvore (ADR-035); cenas com chuva e ondas (ADR-036).
+- `tools/run_tests.ps1`; seções `quests`, `systems` e `routines` na suíte.
+
+### Problemas encontrados e corrigidos
+- A missão do tear não começava para quem não tinha a escolha do queijo gravada: convite também no diálogo comum de Adina.
+- A legenda das cenas subia a cada troca de texto (`reset_size()`): agora fica presa à base.
+- A parada de chuva de Ezer caía em colisão; versão "v0.1.0" fixa no menu; Shira cumprimentava como conhecida quem abria o maná fora de ordem.
+
+### Não verificado
+- Sessão de jogo humana, escuta dos sons novos, revisão bíblica e histórica (KI-27, KI-28).
+
 ## 2026-10-16 — Configurações bugadas no menu
 
 ### Pedido

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/cairn.png" id="1_k7b3i"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_35s0f"]
+size = Vector2(16, 5)
+
+[node name="Cairn" type="StaticBody2D" unique_id=577018641]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=635285262]
+texture = ExtResource("1_k7b3i")
+centered = false
+offset = Vector2(-10, -21)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1559058556]
+position = Vector2(0, -2.5)
+shape = SubResource("RectangleShape2D_35s0f")

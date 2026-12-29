@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/sling_stones.png" id="1_bx8tk"]
+
+[node name="SlingStones" type="StaticBody2D" unique_id=2101444427]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1849958974]
+texture = ExtResource("1_bx8tk")
+centered = false
+offset = Vector2(-9, -9)

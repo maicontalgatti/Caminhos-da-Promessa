@@ -1,0 +1,45 @@
+{
+	"sets": [{"id": "legacy_traces", "title": "Rastros de outras mãos", "region": "canaan_village"}],
+	"collectibles": [
+		{
+			"id": "trace_shard",
+			"set": "legacy_traces",
+			"title": "Caco com uma marca",
+			"category": "object",
+			"region": "bethlehem_fields",
+			"classification": "plausible_fiction",
+			"summary": "Um pedaço de barro com uma marca riscada antes do forno. Você reconheceu o traço. Ficção do jogo: só lembra que objetos simples duram mais que as pessoas.",
+			"references": []
+		},
+		{
+			"id": "trace_song",
+			"set": "legacy_traces",
+			"title": "Cinco notas",
+			"category": "cultural",
+			"region": "bethlehem_hills",
+			"classification": "plausible_fiction",
+			"summary": "A cantiga que Malik assobiava na estrada, agora na boca de Gadi. Ficção do jogo.",
+			"references": []
+		},
+		{
+			"id": "trace_pebble",
+			"set": "legacy_traces",
+			"title": "A menor pedra do monte",
+			"category": "object",
+			"region": "bethlehem_hills",
+			"classification": "plausible_fiction",
+			"summary": "Um monte de pedras à beira do caminho, feito por gente que nunca se conheceu. Ficção do jogo.",
+			"references": []
+		},
+		{
+			"id": "trace_knot",
+			"set": "legacy_traces",
+			"title": "Três voltas e uma laçada",
+			"category": "cultural",
+			"region": "galilee_shore",
+			"classification": "plausible_fiction",
+			"summary": "O nó de Adina, na ponta da rede de Dalia. Ficção do jogo.",
+			"references": []
+		}
+	]
+}

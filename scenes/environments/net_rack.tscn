@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environments/net_rack.png" id="1_wwjem"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jv8tt"]
+size = Vector2(44, 4)
+
+[node name="NetRack" type="StaticBody2D" unique_id=1221856537]
+collision_mask = 0
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1716480930]
+texture = ExtResource("1_wwjem")
+centered = false
+offset = Vector2(-24, -34)
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1875020497]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_jv8tt")

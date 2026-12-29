@@ -40,8 +40,7 @@ func recipe(id: String) -> Dictionary:
 
 
 func day_key(craft_id: String) -> String:
-	var day := int(floor(GameState.play_time / WorldClock.DAY_LENGTH))
-	return "craft_done:%s:%d" % [craft_id, day]
+	return "craft_done:%s:%d" % [craft_id, WorldClock.day_index()]
 
 
 func is_done_today(craft_id: String) -> bool:

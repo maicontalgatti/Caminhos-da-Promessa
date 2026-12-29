@@ -1,0 +1,95 @@
+{
+	"regions": [
+		{
+			"id": "hill_path",
+			"display_name": "Trilha da serra",
+			"area_label": "Colinas de Canaã",
+			"subtitle": "Época dos patriarcas (datação aproximada)",
+			"biome": "canaa",
+			"map_scene": "res://scenes/maps/hill_path.tscn",
+			"classification": "plausible_fiction",
+			"notes": "Trilha fictícia de pastores pelo alto das colinas, entre a estrada das caravanas e os pastos de Dotã. Caminhos secundários pelas cristas são plausíveis na região central de Canaã; o traçado, a nascente e quem passa por ela são composição do jogo. Gênesis 37:14-17 conta que José saiu de Hebrom, foi a Siquém e seguiu até Dotã, sem descrever o caminho.",
+			"related_stories": ["gen_037_joseph_sold", "gen_026_isaac_wells"],
+			"context": {
+				"place_id": "canaan",
+				"era_id": "patriarchs",
+				"references": ["Gen 26:19-22", "Gen 28:10-12"],
+				"theme": "Água, pasto e noites ao relento nas colinas",
+				"discoveries_on_enter": ["hill_country_paths"]
+			},
+			"surface_layers": [["Paths", "dirt"], ["Camp", "dirt"], ["Rock", "stone"], ["Green", "grass"], ["DryGrass", "grass"], ["Ground", "grass"]],
+			"weather": [{"if": {"all": [{"flag": "hp_mist_morning"}, {"day_phase": "morning"}]}, "state": "mist"}],
+			"entries": {
+				"default": {"x": 24, "y": 500, "facing": "right"},
+				"from_road": {"x": 24, "y": 500, "facing": "right"},
+				"from_dothan": {"x": 868, "y": 180, "facing": "left"}
+			},
+			"exits": [
+				{"id": "down_to_road", "rect": [0, 476, 12, 40], "to": "caravan_road", "entry": "from_hill", "label": "Descer para o Caminho das Caravanas"},
+				{"id": "down_to_dothan", "rect": [884, 156, 12, 40], "to": "dothan", "entry": "from_hill", "label": "Descer para os pastos de Dotã"}
+			],
+			"areas": [
+				{"id": "hp_camp", "rect": [308, 372, 140, 120], "label": "Acampamento dos pastores"},
+				{"id": "hp_summit", "rect": [600, 132, 130, 64], "label": "Alto da serra"},
+				{"id": "hp_spring_area", "rect": [236, 256, 150, 84], "label": "Nascente"}
+			],
+			"npcs": [
+				{"id": "naama", "character": "naama", "x": 262, "y": 318},
+				{"id": "lavi", "character": "lavi", "x": 350, "y": 318},
+				{"id": "hp_donkey", "character": "hp_donkey", "x": 384, "y": 346},
+				{"id": "hp_sheep_1", "character": "sheep", "x": 214, "y": 300},
+				{"id": "hp_sheep_2", "character": "sheep", "x": 240, "y": 276},
+				{"id": "keren", "character": "keren", "x": 560, "y": 214, "visible_if": {"all": [{"not_flag": "hp_keren_helped"}, {"not": {"weather": "rain"}}]}},
+				{"id": "keren_shelter", "character": "keren", "x": 752, "y": 440, "visible_if": {"all": [{"not_flag": "hp_keren_helped"}, {"weather": "rain"}]}},
+				{"id": "keren_camp", "character": "keren", "x": 410, "y": 440, "visible_if": {"flag": "hp_keren_helped"}}
+			],
+			"examinables": [
+				{
+					"id": "hp_spring",
+					"x": 304,
+					"y": 300,
+					"prop": "spring_rocks",
+					"dialogue": "hp_spring",
+					"prompt": "Beber da nascente",
+					"radius": 24,
+					"center_y": -6,
+					"prompt_y": -34
+				},
+				{
+					"id": "hp_channel",
+					"x": 312,
+					"y": 322,
+					"prop": "rock_small",
+					"dialogue": "hp_channel",
+					"prompt": "Examinar o rego entupido",
+					"visible_if": {"not_flag": "hp_spring_solved"}
+				},
+				{"id": "hp_cairn", "x": 440, "y": 152, "prop": "cairn", "dialogue": "hp_cairn", "prompt": "Examinar o marco de pedras", "prompt_y": -28},
+				{"id": "hp_lookout", "x": 656, "y": 146, "prop": "lookout_rock", "dialogue": "hp_lookout", "prompt": "Olhar ao longe", "radius": 22, "prompt_y": -32},
+				{"id": "hp_fire", "x": 380, "y": 452, "dialogue": "hp_fire", "prompt": "Descansar junto ao fogo", "radius": 18},
+				{"id": "hp_sign", "x": 190, "y": 470, "prop": "boundary_stone", "dialogue": "hp_sign", "prompt": "Examinar a pedra da encruzilhada"}
+			],
+			"pickups": [
+				{"id": "hp_wood_1", "item": "dry_wood", "x": 540, "y": 400, "renewable": true},
+				{"id": "hp_wood_2", "item": "dry_wood", "x": 250, "y": 540, "renewable": true},
+				{"id": "hp_wood_3", "item": "dry_wood", "x": 800, "y": 280, "renewable": true},
+				{"id": "hp_herbs_1", "item": "wild_herbs", "x": 600, "y": 300, "renewable": true},
+				{"id": "hp_herbs_2", "item": "wild_herbs", "x": 160, "y": 400, "renewable": true},
+				{"id": "hp_flint_1", "item": "flint_stone", "x": 700, "y": 330, "renewable": true},
+				{"id": "hp_almond_1", "item": "almonds", "x": 380, "y": 230, "renewable": true},
+				{"id": "hp_wool_1", "item": "wool_tuft", "x": 200, "y": 350, "renewable": true}
+			],
+			"herds": [
+				{
+					"id": "hp_lost",
+					"spots": [[640, 360]],
+					"fold": [196, 250, 84, 92],
+					"if": {"flag": "hp_sheep_lost"},
+					"stay_if": {"flag": "hp_sheep_lost"},
+					"character": "sheep",
+					"done": "A ovelha voltou para junto das outras."
+				}
+			]
+		}
+	]
+}

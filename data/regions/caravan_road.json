@@ -20,7 +20,8 @@
 			"entries": {
 				"default": {"x": 24, "y": 272, "facing": "right"},
 				"from_canaan": {"x": 24, "y": 272, "facing": "right"},
-				"from_dothan": {"x": 1000, "y": 304, "facing": "left"}
+				"from_dothan": {"x": 1000, "y": 304, "facing": "left"},
+				"from_hill": {"x": 404, "y": 200, "facing": "down"}
 			},
 			"exits": [
 				{"id": "west_village", "rect": [0, 252, 12, 40], "to": "canaan_village", "entry": "from_caravan_road", "label": "Aldeia em Canaã (oeste)"},
@@ -30,7 +31,7 @@
 				{"id": "caravan_lookout", "rect": [448, 160, 96, 80], "label": "Trecho alto da estrada"}
 			],
 			"npcs": [
-				{"id": "malik", "character": "malik", "x": 446, "y": 236},
+				{"id": "malik", "character": "malik", "x": 446, "y": 236, "schedule": {"evening": {"at": [628, 176], "do": "idle", "face": "right"}, "night": {"at": [628, 176], "do": "idle", "face": "right"}}},
 				{"id": "ozi", "character": "ozi", "x": 196, "y": 244}
 			],
 			"examinables": [
@@ -38,7 +39,8 @@
 				{"id": "cr_marker", "x": 360, "y": 180, "prop": "boundary_stone", "dialogue": "cr_marker", "prompt": "Examinar a pedra", "center_y": -6, "prompt_y": -24},
 				{"id": "cr_campfire", "x": 650, "y": 160, "prop": "firepit", "dialogue": "cr_campfire", "prompt": "Examinar as cinzas", "prompt_y": -16},
 				{"id": "cr_bundle", "x": 860, "y": 340, "prop": "sacks", "dialogue": "cr_bundle", "prompt": "Examinar o fardo", "prompt_y": -18},
-				{"id": "cr_jar", "x": 150, "y": 306, "prop": "jar", "dialogue": "cr_jar", "prompt": "Examinar o jarro", "prompt_y": -20}
+				{"id": "cr_jar", "x": 150, "y": 306, "prop": "jar", "dialogue": "cr_jar", "prompt": "Examinar o jarro", "prompt_y": -20},
+				{"id": "cr_ridge_trail", "x": 404, "y": 178, "prop": "cairn", "dialogue": "cr_ridge_trail", "prompt": "Trilha da serra", "prompt_y": -28}
 			],
 			"pickups": [
 				{"id": "fiber_1", "item": "plant_fiber", "x": 120, "y": 236},

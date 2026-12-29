@@ -17,8 +17,8 @@
 			"people": ["ruth", "naomi", "boaz"],
 			"fictional_characters": ["bf_ilan", "bf_tova"],
 			"intro": "O livro de Rute se passa no tempo dos juízes. Noemi voltou de Moabe a Belém com a nora Rute no começo da colheita da cevada (Rute 1:22). O Mapa das Escrituras leva você aos campos de Belém nesses dias.",
-			"start": {"event": "quest_completed", "id": "exodus_sea_crossing"},
-			"prerequisites": {"quests_completed": ["exodus_sea_crossing"], "flags": []},
+			"start": {"event": "experience_started", "id": "ruth_bethlehem"},
+			"prerequisites": {"quests_completed": ["canaan_wells"], "flags": []},
 			"objectives": [
 				{
 					"id": "open_map",
@@ -121,7 +121,7 @@
 					{"if": {"choice": "ruth_field_corner", "option": "returned"}, "next": "Você devolveu os feixes do canto, e Ilan os deixou ali para quem viesse respigar."}
 				],
 				"unlock": [],
-				"next": "O livro de Rute continua nos capítulos 3 e 4; essa parte não faz parte desta experiência. No Mapa das Escrituras (M), a próxima experiência liberada é \"Os pastores de Belém\"."
+				"next": "O livro de Rute continua nos capítulos 3 e 4; essa parte não faz parte desta experiência. No Mapa das Escrituras (M), abriu-se \"O caçula no pasto\", com o bisneto de Rute."
 			},
 			"verification": {"status": "pending_review", "reviewer": "", "notes": "Proposta de design (IA). Referências conferidas contra a ficha bíblica do ep_025; Lev 19 e Deut 24 ainda faltam em verse_counts.json. Aguarda roteirista, verificador bíblico e revisão humana."}
 		}

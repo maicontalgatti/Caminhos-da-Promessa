@@ -1,0 +1,141 @@
+{
+	"_comment": "Caminhos novos (mundo vivo). Experiência \"O caçula no pasto\" (1 Samuel 16-17).",
+	"quests": [
+		{
+			"id": "david_keeper",
+			"title": "O caçula no pasto",
+			"category": "main",
+			"description": "Ajude um guarda de rebanhos perto de Belém, veja de longe o dia em que mandaram buscar Davi no pasto (1 Samuel 16) e passe uma noite de vigia.",
+			"type": "story_witness",
+			"classification": "plausible_fiction",
+			"classification_note": "Hadar, Gadi, o aprisco e a noite de vigia são criados para o jogo. Davi aparece como silhueta, de longe, com o texto da tradução carregada. O texto não diz quem ficou com o rebanho.",
+			"region": "bethlehem_hills",
+			"place_id": "bethlehem",
+			"era_id": "united_monarchy",
+			"references": ["1Sam 16:1-13", "1Sam 17:15", "1Sam 17:20", "1Sam 17:34-37"],
+			"theme": "O cuidado que ninguém vê",
+			"people": ["david", "samuel", "jesse"],
+			"fictional_characters": ["hadar", "gadi"],
+			"intro": "Belém, nos dias de Samuel e Saul. Nas colinas em volta, os rebanhos das famílias.",
+			"start": {"event": "experience_started", "id": "david_shepherd"},
+			"prerequisites": {"quests_completed": ["ruth_gleaning"], "flags": []},
+			"objectives": [
+				{
+					"id": "meet_hadar",
+					"type": "talk_to_npc",
+					"text": "Fale com o guarda do rebanho.",
+					"detail": "Ele está junto do abrigo de ramos, ao sul da estrada.",
+					"complete_on": {"event": "custom", "id": "bh_hadar_flock"},
+					"targets": [{"type": "npc", "id": "hadar"}],
+					"hints": [
+						"Um aprisco vazio de dia é bom sinal. De tarde, não.",
+						"O abrigo de ramos fica ao sul da estrada, a oeste do aprisco.",
+						"Siga a estrada para leste e converse com Hadar."
+					],
+					"log": "Hadar pediu ajuda: as cinco ovelhas se espalharam."
+				},
+				{
+					"id": "gather_flock",
+					"type": "wait_for_event",
+					"text": "Leve as 5 ovelhas para o aprisco.",
+					"detail": "Chegue por trás, devagar: elas andam para longe de você. A abertura fica ao norte.",
+					"complete_on": {"event": "condition", "id": "bh_flock_in", "condition": {"flag": "herd:bh_flock"}},
+					"targets": [{"type": "area", "id": "bh_fold"}, {"type": "npc", "id": "hadar"}],
+					"hints": [
+						"Ovelha não gosta de pressa.",
+						"Fique do lado oposto ao aprisco e aproxime-se devagar; elas se afastam de você.",
+						"Dê a volta em cada ovelha e empurre-a até a abertura norte do muro de pedra. As que entram ficam."
+					],
+					"log": "As cinco ovelhas estão no aprisco."
+				},
+				{
+					"id": "watch_hill",
+					"type": "observe_scene",
+					"text": "Descanse na laje e olhe o pasto do alto.",
+					"detail": "O rebanho de lá é da casa de Jessé.",
+					"complete_on": {"event": "scene_finished", "id": "david_called"},
+					"targets": [{"type": "examinable", "id": "bh_hill_view"}],
+					"hints": ["Hadar falou de um caçula.", "A laje fica ao norte da estrada, antes do riacho.", "Examine a laje grande ao norte da estrada, a leste do aprisco."],
+					"log": "De longe, você viu alguém vir buscar o caçula de Jessé no pasto (1 Samuel 16:11-12)."
+				},
+				{
+					"id": "find_tracks",
+					"type": "interact_with_object",
+					"text": "Examine as marcas perto do riacho.",
+					"detail": "Hadar não consegue mais descer até lá.",
+					"complete_on": {"event": "custom", "id": "bh_tracks_seen"},
+					"targets": [{"type": "examinable", "id": "bh_tracks"}],
+					"hints": ["O chão úmido guarda quem passou.", "Entre o aprisco e o riacho, ao sul da estrada.", "Examine as marcas no chão a oeste do vau do riacho."],
+					"log": "Marcas largas de fera foram do riacho até a cerca."
+				},
+				{
+					"id": "guard_fold",
+					"type": "wait_for_event",
+					"text": "Proteja a falha da cerca antes da noite.",
+					"detail": "Fica do lado leste do aprisco. Há mais de uma maneira.",
+					"complete_on": {"event": "condition", "id": "bh_guarded", "condition": {"flag": "bh_protected"}},
+					"targets": [{"type": "examinable", "id": "bh_gap"}, {"type": "npc", "id": "gadi"}],
+					"hints": [
+						"Espinho, fogo ou companhia: alguma coisa precisa ficar entre a fera e o rebanho.",
+						"Há espinheiros soltos nas encostas e lenha perto das árvores. Gadi também pode ajudar.",
+						"Examine a falha com 2 feixes de espinheiro ou 2 lenhas secas, ou peça a Gadi que vigie com você. A sua origem abre outra saída."
+					],
+					"log": "A falha da cerca está guardada."
+				},
+				{
+					"id": "night_watch",
+					"type": "interact_with_object",
+					"text": "Passe a noite de vigia junto ao fogo.",
+					"detail": "O fogo fica ao lado do abrigo de ramos.",
+					"complete_on": {"event": "custom", "id": "bh_night_kept"},
+					"targets": [{"type": "examinable", "id": "bh_fire"}],
+					"hints": ["A noite é a parte comprida do trabalho.", "O fogo do abrigo, a oeste do aprisco.", "Examine o fogo ao lado do abrigo de ramos."],
+					"log": "Alguma coisa rondou a cerca e foi embora."
+				},
+				{
+					"id": "dawn_count",
+					"type": "talk_to_npc",
+					"text": "Conte as ovelhas com Hadar.",
+					"detail": "O sol acabou de nascer.",
+					"complete_on": {"event": "custom", "id": "bh_dawn"},
+					"targets": [{"type": "npc", "id": "hadar"}],
+					"hints": ["Noite boa se confere de manhã.", "Hadar está junto do abrigo.", "Converse com Hadar."],
+					"log": "Cinco. Ninguém entrou."
+				},
+				{
+					"id": "read_story",
+					"type": "read_scripture",
+					"text": "Leia no diário o relato de 1 Samuel 16 e 17.",
+					"detail": "O caçula que apascentava as ovelhas.",
+					"complete_on": {"event": "presentation_finished", "id": "1sam_016_david"},
+					"targets": [{"type": "examinable", "id": "bh_hill_view"}],
+					"hints": ["O que houve dentro da casa está no texto.", "Volte à laje ao norte da estrada, ou abra o diário (J).", "Examine a laje e leia o relato até o fim."],
+					"log": "Você leu como Davi foi chamado do pasto e ungido."
+				}
+			],
+			"rewards": {"flags": ["kept_the_fold"]},
+			"discoveries": ["bethlehem_of_jesse", "david_called", "lion_and_bear", "shepherd_keeper"],
+			"completion": {
+				"title": "Todas as ovelhas voltam",
+				"references": ["1Sam 16:11-13", "1Sam 17:34-37"],
+				"summary": [
+					"1 Samuel 16 conta que Jessé apresentou sete filhos a Samuel, e o mais novo estava no pasto com as ovelhas. Mandaram buscá-lo, e Samuel o ungiu.",
+					"Mais tarde, Davi contou a Saul como tirava ovelhas da boca do leão e do urso (17:34-35).",
+					"Hadar, Gadi e a noite de vigia são criações do jogo."
+				],
+				"variants": [
+					{"if": {"choice": "bh_guard", "option": "thorns"}, "next": "Os espinhos ainda estão na cerca. Hadar diz que ficou melhor que antes."},
+					{"if": {"choice": "bh_guard", "option": "fire"}, "next": "No lugar do fogo ficou um círculo preto, e as ovelhas dão a volta nele."},
+					{"if": {"choice": "bh_guard", "option": "watch"}, "next": "Gadi jura que não dormiu. Você sabe que dormiu, e não vai contar."}
+				],
+				"unlock": [],
+				"next": "A história de Davi continua em 1 Samuel 17. No Mapa das Escrituras (M), veja os caminhos abertos."
+			},
+			"verification": {
+				"status": "pending_review",
+				"reviewer": "",
+				"notes": "Escrito pelo agente de IA com o texto da tradução carregada (bpm). Aguarda roteirista, verificador bíblico e revisão humana."
+			}
+		}
+	]
+}

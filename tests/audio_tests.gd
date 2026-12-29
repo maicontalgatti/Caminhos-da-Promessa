@@ -445,12 +445,18 @@ func test_in_game() -> void:
 	_reset_rules()
 	t = Time.get_ticks_msec()
 	Input.action_press("move_left")
-	await wait(40)
-	Input.action_release("move_left")
+	# O intervalo mínimo entre passos é em ms: com a máquina ocupada, 40 quadros
+	# podem não bastar; o limite continua em 120.
 	var steps := 0
-	for s in ["footstep_dirt", "footstep_grass", "footstep_stone"]:
-		steps += _since(s, t)
-	check(steps >= 3, "áudio: caminhar produz passos (%d em 40 quadros)" % steps)
+	var frames := 0
+	while frames < 120 and (frames < 40 or steps < 3):
+		await wait(10)
+		frames += 10
+		steps = 0
+		for s in ["footstep_dirt", "footstep_grass", "footstep_stone"]:
+			steps += _since(s, t)
+	Input.action_release("move_left")
+	check(steps >= 3, "áudio: caminhar produz passos (%d em %d quadros)" % [steps, frames])
 	check(steps <= 8, "áudio: passos seguem a animação, não um por quadro (%d)" % steps)
 	await wait(15)
 	t = Time.get_ticks_msec()

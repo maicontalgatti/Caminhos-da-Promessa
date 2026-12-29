@@ -26,6 +26,7 @@ var look_panel: PanelContainer
 var _look_name: LineEdit
 var _look_skin := 1
 var _look_skin_label: Label
+var _traveler: TravelerOptions
 
 
 func _ready() -> void:
@@ -53,6 +54,7 @@ func _ready() -> void:
 	credits.text = credits.text.replace("protótipo", "protótipo v%s" % ProjectSettings.get_setting("application/config/version", "?"))
 	if Bible.credit() != "":
 		credits.text += "\n" + Bible.credit()
+	($Version as Label).text = "v%s - protótipo" % ProjectSettings.get_setting("application/config/version", "?")
 	_build_slots_panel()
 	_build_look_panel()
 	_refresh_continue()
@@ -100,6 +102,11 @@ func _setup_settings_panel() -> void:
 	audio_settings = AudioSettingsPanel.new()
 	audio_settings.name = "Audio"
 	body.add_child(audio_settings)
+	var graphics_title := UiStyle.label("Gráficos", 9, UiStyle.BROWN)
+	body.add_child(graphics_title)
+	var graphics := GraphicsSettingsPanel.new()
+	graphics.name = "Graphics"
+	body.add_child(graphics)
 	var controls := ControlsSettingsPanel.new()
 	controls.name = "Controls"
 	body.add_child(controls)
@@ -254,6 +261,7 @@ func _start_new_game() -> void:
 	_look_skin = TravelerLook.skin_index()
 	_look_name.text = TravelerLook.display_name()
 	_refresh_look_skin()
+	_traveler.load_state()
 	_open_panel(look_panel)
 
 
@@ -261,23 +269,24 @@ func _build_look_panel() -> void:
 	look_panel = PanelContainer.new()
 	look_panel.name = "LookPanel"
 	look_panel.visible = false
-	_center_menu_panel(look_panel, 260.0)
+	_center_menu_panel(look_panel, 300.0)
 	look_panel.add_theme_stylebox_override("panel", UiStyle.wood_frame())
 	add_child(look_panel)
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 6)
+	root.add_theme_constant_override("separation", 3)
 	look_panel.add_child(root)
 	var title := UiStyle.label("SEU VIAJANTE", 8, UiStyle.BROWN)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(title)
-	root.add_child(UiStyle.label("Nome (ficção do jogo)", 7, UiStyle.MUTED))
 	_look_name = LineEdit.new()
 	_look_name.max_length = 24
 	_look_name.placeholder_text = TravelerLook.DEFAULT_NAME
 	root.add_child(_look_name)
-	root.add_child(UiStyle.label("Tom de pele", 7, UiStyle.MUTED))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
+	var skin := UiStyle.label("Pele", 7, UiStyle.MUTED)
+	skin.custom_minimum_size.x = 34
+	row.add_child(skin)
 	root.add_child(row)
 	var prev := UiStyle.small_button("<", 8, true)
 	prev.pressed.connect(func():
@@ -293,9 +302,8 @@ func _build_look_panel() -> void:
 		_look_skin = wrapi(_look_skin + 1, 0, TravelerLook.SKINS.size())
 		_refresh_look_skin())
 	row.add_child(next)
-	var hint := UiStyle.label("Roupas e panos se compram na feira da aldeia.", 6, UiStyle.MUTED, true)
-	hint.custom_minimum_size = Vector2(220, 0)
-	root.add_child(hint)
+	_traveler = TravelerOptions.new()
+	root.add_child(_traveler)
 	var go := Button.new()
 	go.text = "Começar a jornada"
 	go.set_meta("sfx", "ui_confirm")
@@ -318,6 +326,7 @@ func _refresh_look_skin() -> void:
 func _confirm_look_and_start() -> void:
 	TravelerLook.set_display_name(_look_name.text)
 	TravelerLook.set_skin_index(_look_skin)
+	_traveler.apply()
 	AudioManager.play("ui_confirm")
 	SceneRouter.change_scene(GAME_SCENE)
 

@@ -3,6 +3,83 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-29 — Versão 3D: casario ao fundo e lente (branch `feature/3d-migration`)
+- **Novo:** Belém e as duas regiões do Egito têm casas ao longe; as cenas ganham faixas de cinema e risco de luz, com opção para desligar em Gráficos.
+- Suíte 3477/3477, fluxo 31/31. Diferença de FPS dentro do ruído. Fim das sete etapas do ROADMAP_3D.
+
+## 2026-12-29 — Versão 3D: cenas com efeito (branch `feature/3d-migration`)
+- **Novo:** as doze cenas dirigidas tocam em 3D com tudo o que têm: glória e luzes no céu dos pastores, coluna de nuvem e de fogo, mar aberto, barcos na tempestade e codornizes.
+- **Corrigido:** a tempestade ficava escura e azul demais; fotos e medições de cena longa eram cortadas no meio.
+- Suíte 3405/3405, fluxo 31/31. De 280 a 398 FPS nas três cenas medidas.
+
+## 2026-12-29 — Versão 3D: ondas e reflexo (branch `feature/3d-migration`)
+- **Novo:** a superfície do lago, do mar e do canal se move, mais com vento; toda água reflete o céu da hora.
+- Suíte 3357/3357, fluxo 31/31. Sem custo de FPS perceptível.
+
+## 2026-12-29 — Versão 3D: feixes de luz (branch `feature/3d-migration`)
+- **Novo:** sol entre as copas de manhã e à tarde, e luz entrando pelas janelas das casas. Só do nível Médio para cima.
+- Suíte 3345/3345, fluxo 31/31. Custo de uns 2% do FPS no Médio, só de manhã e à tarde.
+
+## 2026-12-29 — Versão 3D: partículas e vapor (branch `feature/3d-migration`)
+- **Novo:** fagulhas e vapor nas fogueiras e fornos, pó no passo (viajante e animais), gotas batendo no chão e na água, bruma baixa de manhã.
+- **Correção:** as pegadas do viajante em 3D não apareciam; agora aparecem.
+- Suíte 3338/3338, fluxo 31/31. Custo de até 4% do FPS, de manhã cedo.
+
+## 2026-12-29 — Versão 3D: cenas dirigidas (branch `feature/3d-migration`)
+- **As cenas dirigidas tocam em 3D**, sem voltar ao mapa 2D: câmera, figurantes, poses, luz, vento, chuva e poeira. Personagens bíblicos seguem como vultos escuros, sem rosto.
+- **Novo:** cinco poses para todas as pessoas, camelo de carga e cajado na mão (cenas, Naama, Keren, Hadar, Gadi e o comprado na feira).
+- **Falta:** clarão, coluna, ondas, paredes de água, barco e codornizes, em seis cenas (etapa 6).
+- Suíte 3327/3327, fluxo 31/31. Sem custo de FPS no jogo normal.
+
+## 2026-12-29 — Versão 3D: nuvens em movimento (branch `feature/3d-migration`)
+- **Sombra das nuvens** passando pelo chão, casas, árvores, água e pessoas: leve com sol, forte com nuvens, nenhuma com chuva, neblina, areia, à noite ou dentro de casa.
+- **Céu:** as nuvens se movem devagar com o vento.
+- Suíte 3208/3208, fluxo 31/31. Custo de uns 5% do FPS no Baixo e 3% no Médio.
+
+## 2026-12-28 — Versão 3D: passada (branch `feature/3d-migration`)
+- **Andar e correr:** as pernas não abrem mais para os lados; os pés pisam quase na mesma linha e os cotovelos ficam junto do corpo. Vale para todas as pessoas.
+- **Poço, barco na areia e silos:** o viajante para na borda, em vez de entrar nas pedras.
+- **Moradores:** a grade de caminhos é refeita ao ligar e desligar o 3D, então eles contornam as paredes também quando se troca no meio da partida.
+- Suíte 3192/3192, fluxo 31/31.
+
+## 2026-12-28 — Versão 3D: todos os mapas e gestos das mãos (branch `feature/3d-migration`)
+- **Os 15 mapas em 3D:** Belém (colinas, campos de Boaz, noite dos pastores), margem da Galileia, acampamento do mar, deserto de Sim, casa egípcia, celeiros e os três interiores.
+- **Gestos das mãos** em terceira e primeira pessoa: puxar a corda do poço, encher o cocho, beber, colher, entregar e receber, moer, amassar, ceifar.
+- **Novo no cenário:** água larga com marola, barcos e píer, lavoura, multidão, cão, gato, gansos e gado; noite e entardecer seguem a história da região.
+- **Câmera:** sobe para olhar por cima de muro alto.
+- Suíte 3140/3140, fluxo 31/31. Todas as regiões abaixo de 150 desenhos em 720p. Ainda não jogado por uma pessoa.
+
+## 2026-12-28 — Versão 3D: trilha da serra (branch `feature/3d-migration`)
+- **Trilha da serra em 3D:** subida de verdade até o alto, de onde se veem os vales; nascente com água, pouso dos pastores, abrigo de pedra, muros de terraço. Da aldeia a Dotã, nenhum dos dois caminhos cai mais para o 2D.
+- **Naama, Lavi e Keren** com corpo 3D; a ovelha perdida aparece e foge em 3D.
+- **Correção:** erro a cada quadro quando quem conversa sai do mapa no meio da fala (Keren).
+- `tools/run_tests.sh`: os testes em paralelo no Linux. Suíte 2987/2987, fluxo 31/31.
+
+## 2026-12-28 — Versão 3D: estrada, Dotã e ajustes de quem jogou (branch `feature/3d-migration`)
+- **Caminho das Caravanas e pastos de Dotã em 3D**, com Malik, Ozi, Rafi, Talia e Oren: da aldeia até Dotã sem cair para o 2D. Lugar sem 3D agora avisa na tela.
+- **Personagens:** joelhos e cotovelos dobram para o lado certo ao andar e correr; mãos relaxadas.
+- **Bebedouro:** o viajante despeja o cântaro e o nível da água sobe a cada um.
+- **Interface:** sensibilidade do mouse, tamanho dos textos e painéis, caixa de conversa compacta no 3D.
+- **Câmera:** a árvore entre a câmera e o viajante abre, em vez de tapar a tela.
+- Suíte 2957/2957, fluxo 31/31. Medição das regiões novas em [OPTIMIZATION_REPORT](../3d/OPTIMIZATION_REPORT.md).
+
+## 2026-12-28 — Versão 3D, fatia vertical (branch `feature/3d-migration`, sem versão nova)
+- **Aldeia de Canaã em 3D** sobre a mesma simulação, missões e save do 2D; as demais regiões seguem em 2D. Troca em Gráficos → Visual.
+- Terceira e primeira pessoa (V), cinco níveis gráficos, medição automática e painel de desempenho (F4).
+- Reforma visual com luz linear, serras com erosão, caminhos com sulcos, plantas de fontes CC0, casas e tecidos gastos.
+- Medido na Intel UHD: Baixo 131 FPS em 720p e 66 FPS de média em 1080p. Máquinas-alvo reais ainda não testadas.
+- Documentação em [docs/3d/](../3d/MIGRATION_3D.md). Suíte 2894/2894, fluxo 31/31.
+
+## 2026-12-28 — v0.7.0: mundo vivo, modos, ofícios e quatro histórias novas
+- **Mundo vivo:** luz gradual, chuva, vento, areia e neblina por região; moradores com rotina que andam até o poço, o trabalho e o fogo; cerca de 60 conversas soltas; interiores mobiliados; descansar junto ao fogo.
+- **Laços e legado:** 22 moradores lembram do que você fez (diário); ecos fictícios entre épocas.
+- **Caminhos:** Mapa das Escrituras em árvore (10 experiências), trilha da serra como rota alternativa, missões com mais de uma saída.
+- **Modos e origem:** Jornada, Peregrino, Contemplativo; pastor, oleiro, mercador, escriba.
+- **Ofícios:** ceifa, mó, pão, tear, rede e pastoreio, além da roda.
+- **Histórias:** os anos de fartura e de fome (Gn 41–45), o pão da manhã (Êx 16), o caçula no pasto (1Sm 16), os outros barquinhos (Mc 4). 10 missões, 5 regiões, 7 cenas; 665 versículos importados.
+- **Correções:** legenda das cenas subia a cada troca; versão antiga no menu; HUD indica o Mapa (M) quando há caminho aberto.
+- **Testes:** 2.839 verificações em 13 seções, em paralelo com `tools/run_tests.ps1`.
+
 ## 2026-10-17 — Correções de playtest (sem versão nova)
 - Roda de Ezer só com Ezer conhecido; tendas decorativas (`tent_plain`) e pilha de retorno `@return` nos interiores.
 - Caravana no Egito não trava (SceneDirector `ALWAYS`, teto de espera); fim de cena atualiza NPCs/guia (`GameMap.refresh_world`).

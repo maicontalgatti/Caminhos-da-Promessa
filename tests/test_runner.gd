@@ -36,7 +36,28 @@ func check(cond: bool, label: String) -> void:
 		printerr("  FAIL ", label)
 
 
+## Seções independentes; "-- --only=world,audio" roda só as citadas (ver
+## tools/run_tests.ps1, que as distribui em processos paralelos com user:// isolado).
+const SECTIONS := ["core", "world", "journeys", "scenes", "playtest", "content", "audio", "music", "gameplay", "menu", "quests", "systems", "routines", "view3d"]
+
+
 func _run_all() -> void:
+	var only := _only_sections()
+	for s in only:
+		check(s in SECTIONS, "seção de testes \"%s\" existe" % s)
+	for s in SECTIONS:
+		if only.is_empty() or s in only:
+			await call("_run_" + s)
+
+
+func _only_sections() -> PackedStringArray:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			return a.trim_prefix("--only=").split(",", false)
+	return PackedStringArray()
+
+
+func _run_core() -> void:
 	print("\n[entrada]")
 	_test_input_map()
 	print("\n[dados]")
@@ -66,14 +87,28 @@ func _run_all() -> void:
 	_test_traveler_look()
 	_test_craft()
 	_test_save_v2()
-	print("\n[mundo: regiões, viagem e save v3]")
+
+
+func _world_tests() -> RefCounted:
 	var wt_script: GDScript = load("res://tests/world_tests.gd")
 	check(wt_script != null and wt_script.can_instantiate(), "tests/world_tests.gd compila")
-	if wt_script == null or not wt_script.can_instantiate():
+	return wt_script.new(self) if wt_script != null and wt_script.can_instantiate() else null
+
+
+func _run_world() -> void:
+	print("\n[mundo: regiões e entradas]")
+	var wt = _world_tests()
+	if wt == null:
 		return
-	var wt = wt_script.new(self)
 	wt.test_region_data()
 	await wt.test_entries_free()
+
+
+func _run_journeys() -> void:
+	print("\n[mundo: viagem, missões entre regiões e save v3]")
+	var wt = _world_tests()
+	if wt == null:
+		return
 	wt.test_save_v3_migration()
 	wt.test_inventory()
 	wt.test_supplies_quest()
@@ -86,6 +121,9 @@ func _run_all() -> void:
 	await wt.test_interiors()
 	await wt.test_pickups_and_screens()
 	await wt.test_market_in_game()
+
+
+func _run_scenes() -> void:
 	print("\n[cenas dirigidas, luz por estado e experiências]")
 	var st_script: GDScript = load("res://tests/scene_tests.gd")
 	check(st_script != null and st_script.can_instantiate(), "tests/scene_tests.gd compila")
@@ -97,6 +135,9 @@ func _run_all() -> void:
 		await st.test_play_and_skip()
 		await st.test_lighting()
 		await st.test_scripture_map_and_passage()
+
+
+func _run_playtest() -> void:
 	print("\n[correções de playtest]")
 	var pt_script: GDScript = load("res://tests/playtest_bugfix_tests.gd")
 	check(pt_script != null and pt_script.can_instantiate(), "tests/playtest_bugfix_tests.gd compila")
@@ -113,6 +154,47 @@ func _run_all() -> void:
 		pt.test_nava_name()
 		await pt.test_fold_round_gap_reachable()
 		await pt.test_identity_banner_readable_width()
+
+
+func _living_tests() -> RefCounted:
+	var lt_script: GDScript = load("res://tests/living_tests.gd")
+	check(lt_script != null and lt_script.can_instantiate(), "tests/living_tests.gd compila")
+	return lt_script.new(self) if lt_script != null and lt_script.can_instantiate() else null
+
+
+func _run_systems() -> void:
+	print("\n[mundo vivo: relógio, tempo, modos, laços e árvore]")
+	var lt = _living_tests()
+	if lt == null:
+		return
+	lt.test_clock()
+	lt.test_weather()
+	lt.test_modes()
+	lt.test_origin_solutions()
+	lt.test_bonds()
+	lt.test_barks()
+	lt.test_tree()
+
+
+func _run_routines() -> void:
+	print("\n[mundo vivo: rotinas e pastoreio nos mapas]")
+	var lt = _living_tests()
+	if lt == null:
+		return
+	await lt.test_routines()
+	await lt.test_walk_to_stop()
+	await lt.test_herding()
+
+
+func _run_quests() -> void:
+	print("\n[missões novas, do começo ao fim]")
+	var qt_script: GDScript = load("res://tests/playthrough_tests.gd")
+	check(qt_script != null and qt_script.can_instantiate(), "tests/playthrough_tests.gd compila")
+	if qt_script != null and qt_script.can_instantiate():
+		qt_script.new(self).test_new_quests_have_an_end()
+
+
+func _run_content() -> void:
 	print("\n[experiências: José no Egito, Mar, Rute, Pastores]")
 	var xt_script: GDScript = load("res://tests/experience_content_tests.gd")
 	check(xt_script != null and xt_script.can_instantiate(), "tests/experience_content_tests.gd compila")
@@ -122,6 +204,29 @@ func _run_all() -> void:
 		xt.test_quests_and_links()
 		xt.test_scenes()
 		xt.test_region_targets()
+
+
+func _run_view3d() -> void:
+	print("\n[camada 3D]")
+	var vt_script: GDScript = load("res://tests/view3d_tests.gd")
+	check(vt_script != null and vt_script.can_instantiate(), "tests/view3d_tests.gd compila")
+	if vt_script != null and vt_script.can_instantiate():
+		var vt = vt_script.new(self)
+		vt.begin()
+		vt.test_layout_matches_2d()
+		vt.test_presets()
+		vt.test_sun_matches_bakes()
+		vt.test_shader_variants()
+		vt.test_clouds()
+		vt.test_sea()
+		vt.test_joints_bend_like_people()
+		vt.test_mouse_speed()
+		await vt.test_attach_and_detach()
+		await vt.test_travel()
+		vt.finish()
+
+
+func _run_audio() -> void:
 	print("\n[áudio]")
 	var at_script: GDScript = load("res://tests/audio_tests.gd")
 	check(at_script != null and at_script.can_instantiate(), "tests/audio_tests.gd compila")
@@ -135,6 +240,9 @@ func _run_all() -> void:
 		await at.test_dialogue_and_interaction()
 		await at.test_settings()
 		await at.test_in_game()
+
+
+func _run_music() -> void:
 	print("\n[música temática]")
 	var mt_script: GDScript = load("res://tests/music_tests.gd")
 	check(mt_script != null and mt_script.can_instantiate(), "tests/music_tests.gd compila")
@@ -147,8 +255,14 @@ func _run_all() -> void:
 		mt.test_playback()
 		mt.test_ducking()
 		await mt.test_screens_in_game()
+
+
+func _run_gameplay() -> void:
 	print("\n[gameplay]")
 	await _test_gameplay()
+
+
+func _run_menu() -> void:
 	print("\n[menu]")
 	await _test_main_menu()
 

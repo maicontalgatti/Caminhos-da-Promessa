@@ -50,7 +50,7 @@
 			"history_note": "A cevada era um cereal comum e barato na região.",
 			"icon": "res://assets/items/barley_bread.png",
 			"max_stack": 5,
-			"use_text": "Você guarda o pão para a viagem. (O jogo não tem fome nem cansaço: os suprimentos servem para ajudar quem precisa.)",
+			"use_text": "Você guarda o pão para a viagem. (Os suprimentos servem para ajudar quem precisa; só no modo Peregrino o viajante também come pelo caminho.)",
 			"classification": "historical_context"
 		},
 		{
@@ -122,7 +122,7 @@
 			"name": "Saco de cevada",
 			"category": "quest",
 			"essential": true,
-			"description": "Saco de linho cheio de cevada debulhada na eira de Senbi. Vai para o depósito da casa.",
+			"description": "Saco de linho cheio de cevada debulhada, pronto para ir ao depósito.",
 			"history_note": "Nas grandes casas egípcias, o grão era medido, ensacado e anotado antes de entrar no depósito.",
 			"icon": "res://assets/items/barley_sack.png",
 			"max_stack": 3,
@@ -132,7 +132,7 @@
 			"id": "brushwood",
 			"name": "Galhos secos",
 			"category": "material",
-			"description": "Um feixe de galhos secos de arbusto, juntados no acampamento para o fogo do pão de Shira.",
+			"description": "Um feixe de galhos secos de arbusto, juntados perto do acampamento para o fogo.",
 			"history_note": "Na costa e no deserto, lenha era escassa; arbustos secos e esterco seco serviam de combustível.",
 			"icon": "res://assets/items/brushwood.png",
 			"max_stack": 3,
@@ -261,6 +261,57 @@
 			"icon": "res://assets/items/sea_shell.png",
 			"max_stack": 10,
 			"classification": "historical_context"
+		},
+		{
+			"id": "barley_flour",
+			"name": "Farinha de cevada",
+			"category": "material",
+			"description": "Farinha grossa, moída na pedra. Vira pão num forno quente.",
+			"history_note": "Moer o grão do dia numa pedra em forma de sela tomava horas. A farinha saía grossa, com um pouco da própria pedra.",
+			"icon": "res://assets/items/barley_flour.png",
+			"max_stack": 5,
+			"classification": "historical_context"
+		},
+		{
+			"id": "thorn_bundle",
+			"name": "Feixe de espinheiro",
+			"category": "material",
+			"description": "Ramos cheios de espinhos, amarrados com cuidado. Bons para fechar uma falha na cerca.",
+			"history_note": "Apriscos de pedra costumavam ter espinhos no alto do muro, para afastar animais e ladrões.",
+			"icon": "res://assets/items/thorn_bundle.png",
+			"max_stack": 4,
+			"classification": "historical_context"
+		},
+		{
+			"id": "dried_fish",
+			"name": "Peixe seco",
+			"category": "supply",
+			"description": "Peixe pequeno, salgado e seco ao sol. Leve e durável.",
+			"history_note": "O peixe do mar da Galileia era salgado e vendido longe do lago.",
+			"icon": "res://assets/items/dried_fish.png",
+			"max_stack": 5,
+			"classification": "historical_context",
+			"use_text": "Você guarda o peixe para o caminho."
+		},
+		{
+			"id": "linen_thread",
+			"name": "Novelo de linho",
+			"category": "material",
+			"description": "Fio de linho bem torcido, usado para remendar redes.",
+			"history_note": "Redes antigas eram feitas de linho e precisavam secar depois de cada pescaria.",
+			"icon": "res://assets/items/linen_thread.png",
+			"max_stack": 5,
+			"classification": "historical_context"
+		},
+		{
+			"id": "ari_pebble",
+			"name": "Pedrinha de Ari",
+			"category": "quest",
+			"description": "Uma pedra lisa do fundo do poço. Ari quer que ela fique no alto da serra.",
+			"icon": "res://assets/items/ari_pebble.png",
+			"max_stack": 1,
+			"classification": "plausible_fiction",
+			"essential": true
 		}
 	]
 }

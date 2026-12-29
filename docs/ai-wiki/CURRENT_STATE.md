@@ -4,24 +4,23 @@ Resumo do **presente**. Histórico em [CHANGELOG.md](CHANGELOG.md) e [docs/imple
 
 ## Identificação
 - **Projeto:** Caminhos da Promessa
-- **Versão:** 0.6.0 (`project.godot` → `config/version`)
-- **Última atualização:** 2026-10-16 (conselho crítico + profundidade dos poços/Dotã; ver [HANDOFF.md](HANDOFF.md) e [CRITICAL_REVIEW.md](../game-design/CRITICAL_REVIEW.md))
-- **Commit de referência:** branch `feature/fix-new-game-panels` (PR #6); `main` ainda em merges anteriores — ver HANDOFF
+- **Versão:** 0.7.0 (`project.godot` → `config/version`)
+- **Última atualização:** 2026-12-28 (mundo vivo, modos, ofícios e quatro histórias; ver [HANDOFF.md](HANDOFF.md))
+- **Commit de referência:** `e785c2c` (`main`, PR #7); a v0.7.0 está na branch local `feature/mundo-vivo`, **sem commit**
 - **Repositório:** público, https://github.com/maicontalgatti/Caminhos-da-Promessa
 - **Licenças:** código MIT; arte, sons e textos próprios CC BY 4.0; fontes OFL; texto bíblico BPM em domínio público ([docs/legal/ASSET_LICENSES.md](../legal/ASSET_LICENSES.md))
 - **CI:** `.github/workflows/tests.yml` roda suíte, fluxo, validação, fábrica e auditoria de áudio com o Godot oficial no Linux, em todo pull request e push na `main`
-- **Fase:** protótipo jogável com sete regiões; roadmap fase 5 (catálogo) em andamento e fase 6 (primeiras experiências) com seis experiências jogáveis em cadeia; parte da fase 4 (inventário, transição entre mapas) entregue na v0.4 — ver [docs/roadmap.md](../roadmap.md)
+- **Fase:** protótipo jogável com 10 experiências em árvore e 15 regiões (3 interiores); fases 4 a 6 do roadmap em andamento — ver [docs/roadmap.md](../roadmap.md)
 - **Canal de conteúdo:** `prototype` (`caminhos/content/channel`)
 - **Tradução bíblica:** `bpm` — Bíblia Portuguesa Mundial, domínio público, provisória (`caminhos/content/bible_translation`; NVI pedida, depende de permissão — KI-06)
 
 ## Funcionalidades concluídas e verificadas
-"Verificado" = coberto por teste automatizado executado e aprovado. Última execução em 2026-10-14, no build da v0.6.0 (18:25; detalhes em [HANDOFF.md](HANDOFF.md); houve falhas intermitentes em builds anteriores, KI-17):
-- `tests/test_runner.tscn`: 1816/1816 (2026-10-16, auditoria técnica; Godot Linux headless);
-- `tools/audio/audit_audio.gd`: 140 arquivos (131 efeitos + 9 músicas), 0 problemas (2026-10-16);
-- `tests/flow_smoke.gd`: 23/23 (2026-10-16; painéis de Novo jogo centrados);
+"Verificado" = coberto por teste automatizado executado e aprovado. Última execução em 2026-12-28 (Windows, `tools/run_tests.ps1`):
+- suíte (`tests/test_runner.tscn`, 13 seções): 2839/2839;
+- fluxo pelos menus: 31/31;
 - `tools/validate_content.gd`: sem erros de dados;
-- `tools/factory.gd -- check`: 0 erros em 78 episódios.
-Nenhuma foi validada por sessão de jogo humana ainda.
+- `tools/factory.gd -- check`: 0 erros em 78 episódios;
+- `tools/audio/audit_audio.gd`: 147 arquivos (138 efeitos + 9 músicas), 0 problemas.
 
 | Funcionalidade | Onde | Verificação |
 |---|---|---|
@@ -54,38 +53,39 @@ Nenhuma foi validada por sessão de jogo humana ainda.
 | Volume por bus (Geral, Música, Efeitos, Interface, Ambiente, Vozes), silenciar cada um, som de hover e de texto; em tempo real e salvo; no menu e na pausa | `scripts/core/settings.gd`, `scripts/ui/audio_settings.gd` | testes |
 | Cenas dirigidas no mapa (atores, silhuetas, câmera, efeitos luz/coluna/vento/paredes de água/poeira, legendas bíblicas; Esc pula), luz por estado da região, cartões de passagem, destinos e etapas de experiência, botão Revisitar/Continuar (ADR-028) | `scripts/world/scene_*.gd`, `data/scenes/` | testes + capturas em janela (`docs/images/v06_*.png`) |
 | Experiências da v0.6 em cadeia: "José no Egito" (Dotã + casa egípcia, Gn 37 e 39), "A travessia do mar" (Êx 13–14), "Rute em Belém" (Rt 1–2), "Os pastores de Belém" (Lc 2); 4 regiões novas, 13 missões, 5 cenas | `data/quests/{egypt,sea,bethlehem}/`, `data/regions/`, `data/world/experiences.json` | testes (`tests/experience_content_tests.gd`) + capturas; QA estático sem bloqueadores |
+| Mundo vivo (v0.7): luz gradual, tempo por região, rotinas, conversas soltas, interiores mobiliados, descanso, laços e ecos entre épocas (ADR-033) | `scripts/world/living_world.gd`, `data/living/` | testes (`tests/living_tests.gd`) + capturas |
+| Modos Jornada, Peregrino e Contemplativo; origem do viajante (ADR-034) | `scripts/core/play_mode.gd`, `scripts/world/needs.gd` | testes + capturas |
+| Ofícios (roda, ceifa, mó, pão, tear, rede) e pastoreio (ADR-037) | `scripts/items/craft.gd`, `scripts/ui/craft_screen.gd`, `scripts/world/herd.gd` | testes + capturas |
+| Experiências da v0.7: fartura e fome (Gn 41–45), maná (Êx 16), Davi no pasto (1Sm 16), tempestade na Galileia (Mc 4); trilha da serra e missões da aldeia; 10 missões, 5 regiões, 7 cenas (ADR-035, ADR-036) | `data/quests/{canaan,egypt,sin,bethlehem,galilee}/`, `data/scenes/` | testes (missões jogadas de ponta a ponta por `tests/playthrough_tests.gd`) + capturas |
 | Builds Windows + Linux com SO no nome e autoteste do binário nativo (`-- --self-test`) | `tools/build_export.ps1` | ver HANDOFF |
 
 ## Implementado, mas sem verificação completa
 - Música temática (`scripts/core/music_director.gd`, `data/audio/music.json`, ADR-029): coberta por `tests/music_tests.gd`, mas as 9 faixas são provisórias e ninguém as ouviu; melodias dos hinos transcritas de memória (KI-22).
-- Cenas dirigidas e as quatro experiências novas: vistas só em capturas automáticas; nenhuma pessoa jogou (KI-02, KI-20). Efeitos e sons de ambiente por estado da região (`_ambient_*_proposed`) não são suportados ainda.
+- Tudo da v0.7 (KI-27) e as cenas dirigidas (KI-20): vistos só em testes automáticos e capturas; nenhuma pessoa jogou do começo ao fim.
 - Painel de debug F3 (só build de debug): na v0.2.0 foi conferido que ele carrega via "Testar missão" e que fica **fora** do exe (autoteste); não há teste automatizado das ações dele, e o uso manual não foi verificado.
 - Plugin "Editor de missões" (`addons/quest_editor/`): modelo de dados testado; **interface gráfica no editor não testada** com mouse.
 - Ajuste de sensação de jogo (velocidade, legibilidade, ritmo): critérios da fase 3 do roadmap ainda **não validados jogando**.
 
 ## Em andamento
-- Revisão humana do conteúdo bíblico: **72 itens sem aprovação**, nenhum aprovado (contagem de `tools/validate_content.gd` na v0.4.0; inclui as 4 missões novas, 4 descobertas novas e a apresentação de Gn 37). No canal `public`, missões e descobertas não aparecem. O texto bíblico importado (BPM, 220 versículos) também está `pending_review`.
+- Revisão humana do conteúdo bíblico: **187 itens sem aprovação**, nenhum aprovado (`tools/validate_content.gd`, 2026-12-28). No canal `public`, missões e descobertas não aparecem. O texto bíblico importado (BPM) também está `pending_review`.
 - Revisões de agente do conteúdo da v0.4 (ep_008): auditoria bíblica, pesquisa histórica e QA aplicadas; registro em `production/episodes/ep_008_jose_e_seus_irmaos/review.json`. Nenhum agente aprova conteúdo.
 - Fábrica de missões: ep_006 ("A importância dos poços") e ep_009, ep_016, ep_025, ep_048 (v0.6) em `tested`; ep_008 continua em planejamento (só a parte Gn 37:12-17 virou jogo). Vereditos dos agentes da v0.6 são `ok_for_human_review`; decisões provisórias do coordenador em KI-21.
-- Texto bíblico importado: 327 versículos (BPM), `pending_review`.
+- Texto bíblico importado: 665 versículos (BPM), `pending_review`.
 - Escolha da tradução definitiva: o criador pediu NVI; falta permissão da Biblica (KI-06, ADR-016).
 
 ## Planejado (não implementado)
-Clima; música e vozes gravadas (hoje procedurais / faixas provisórias, KI-22/KI-12); efeitos de ambiente por estado da missão; rotinas de NPC mais ricas; objetivo `escort_npc`;
-continuação de José (Gn 39:7-41), deserto após o mar (Êx 15:22 em diante), Rute 3–4; ofícios/minijogos; cabelo/gênero do viajante além de nome+pele (trabalho local).
-Já no trabalho local sem commit: interiores Ezer/tenda, ciclo dia/noite, 3 saves, gamepad/teclas, diário busca+álbum, personalização nome+pele.
-Fonte: [docs/roadmap.md](../roadmap.md) e [docs/game_design.md](../game_design.md).
+Música e vozes gravadas (hoje procedurais / faixas provisórias, KI-22/KI-12); objetivo `escort_npc`; Rute 3–4; Sinai;
+José preso (Gn 39:20–41:40); cabelo/gênero do viajante; Bíblia NVI (depende de permissão). Fonte: [docs/roadmap.md](../roadmap.md) e [docs/game_design.md](../game_design.md).
+A versão 3D é desenvolvida à parte, na branch `feature/3d-migration`: os 15 mapas são jogáveis em 3D (as cenas dirigidas também; seis ainda sem os efeitos especiais), com troca para o 2D a qualquer momento; o criador começou a jogá-la em 2026-12-28. Ver [docs/3d/MIGRATION_3D.md](../3d/MIGRATION_3D.md).
 
 ## Problemas conhecidos (resumo)
-Nenhum teste de jogo humano (KI-02); conteúdo bíblico sem revisão humana (KI-03);
+Pouco teste de jogo humano (KI-02), nenhum da v0.7 (KI-27); pontos de conteúdo da v0.7 em aberto (KI-28); conteúdo bíblico sem revisão humana (KI-03);
 `build_all.ps1` sobrescreve o mapa (KI-04); tradução bíblica provisória, NVI sem permissão (KI-06); partes da expansão pendentes (KI-13);
 afirmações históricas da estrada e de Dotã aguardam revisão humana (KI-14); feira sem revisão nem teste de equilíbrio (KI-23); efeitos sonoros procedurais sem escuta humana (KI-16); falha intermitente da suíte em observação (KI-17); cenas dirigidas vistas só em capturas automáticas (KI-20); decisões provisórias das quatro experiências aguardam o criador (KI-21). Lista completa em [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Próximos passos
-1. Repositório público e pronto para colaboração ([CONTRIBUTING.md](../../CONTRIBUTING.md), [START_WITH_AI.md](../../START_WITH_AI.md)). Mudanças entram por pull request revisado.
-2. Criador: jogar a v0.6.0 (release no GitHub) do começo ao fim da cadeia — Canaã, Dotã, José no Egito, travessia do mar, Rute, pastores — conferindo as cenas dirigidas, e **ouvir os sons** na ordem de [docs/audio.md](../audio.md#escuta-humana-necessária).
-2a. Criador: decidir os itens `open_for_human` dos `review.json` de ep_009, ep_016, ep_025 e ep_048 (KI-21).
-2b. Criador: jogar a feira (Yaron em Canaã, Ozi na estrada, Nefer no Egito, Liora em Belém), ajustar preços em `data/market/market.json` e revisar falas e notas novas (KI-23).
-3. Criador: revisar o conteúdo novo e decidir os pontos abertos do `review.json` do ep_008 (Gn 13 na missão das famílias, fibras, hospitalidade, prata pesada).
-4. Criador: decidir a tradução (NVI com permissão da Biblica, ou manter uma livre; KI-06).
-5. Próximo conteúdo pela fábrica: a continuação de José (Gn 39:7-41) ou outra experiência do catálogo.
+1. Criador: jogar a v0.7.0 (um trecho em cada modo) e **ouvir os sons** na ordem de [docs/audio.md](../audio.md#escuta-humana-necessária) (KI-27).
+2. Criador: conferir os pontos que restam em KI-28 e os itens `open_for_human` dos `review.json` anteriores (KI-21).
+3. Ajustar ritmo, preços e dificuldade em `data/living/`, `data/crafts/` e `data/market/` conforme o jogo.
+4. Abrir commits e pull request da branch `feature/mundo-vivo` quando o criador pedir.
+5. Criador: decidir a tradução (NVI com permissão da Biblica, ou manter uma livre; KI-06).
