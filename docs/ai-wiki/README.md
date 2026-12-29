@@ -57,7 +57,7 @@ comum, versionado junto com o código. Ponto de entrada: [`AGENTS.md`](../../AGE
 | Diálogo ou NPC | BIBLICAL_RULES, game_design.md (diálogos) | `data/dialogues/`, `data/characters/` |
 | Conteúdo bíblico (refs, cronologia, lugares) | BIBLICAL_RULES, bible_catalog.md | `data/bible/`, `scripts/bible/` |
 | UI / HUD / diário / cinemática | GAME_SYSTEMS, ARCHITECTURE_MAP | `scripts/ui/` |
-| Versão 3D (cenário, luz, câmera, desempenho) | [ARCHITECTURE_3D](../3d/ARCHITECTURE_3D.md), [TASKS_3D](../3d/TASKS_3D.md), [ROADMAP_3D](../3d/ROADMAP_3D.md) | `scripts/view3d/`, `tools/art3d/`, `tools/view3d/` |
+| Versão 3D (cenário, luz, câmera, desempenho) | [ARCHITECTURE_3D](../3d/ARCHITECTURE_3D.md), [CONTINUAR_3D](../3d/CONTINUAR_3D.md), [ROADMAP_3D](../3d/ROADMAP_3D.md), [TASKS_3D](../3d/TASKS_3D.md) | `scripts/view3d/`, `tools/art3d/`, `tools/view3d/` |
 | Mapa, arte, sprites | art_bible.md, DECISIONS (ADR-005/006) | `tools/art_gen/`, `scenes/` |
 | Save | ARCHITECTURE_MAP (save), DECISIONS (ADR-008) | `scripts/save/`, `scripts/core/game_state.gd` |
 | Build / exe | build_windows.md, TESTING | `tools/build_export.ps1` |

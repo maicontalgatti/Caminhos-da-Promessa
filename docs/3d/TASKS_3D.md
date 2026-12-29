@@ -1,6 +1,7 @@
 # Tarefas da versão 3D
 
 Também faz o papel de passagem de bastão desta frente. Atualizado em 2026-12-29.
+**Sessão nova? Use o prompt de [CONTINUAR_3D](CONTINUAR_3D.md).**
 
 ## Continuar em outro computador
 A frente 3D foi salva no Git em 2026-12-28 para seguir em outra máquina, e a continuação já foi feita no Linux (Debian 13).
@@ -31,7 +32,7 @@ de pronto estão no **[ROADMAP_3D](ROADMAP_3D.md)**. Ninguém jogou ainda as reg
 - Os 15 mapas jogáveis em 3D, terceira e primeira pessoa, com a v0.7 do 2D sincronizada. Gestos das mãos nas interações.
 - O criador começou a jogar no 3D em 2026-12-28; os cinco primeiros apontamentos dele estão resolvidos (abaixo).
 - Testes desta data: ver a última entrada de [implementation_log](../implementation_log.md).
-- Na branch `feature/3d-migration`: tudo enviado, inclusive gestos e mapas novos. Sem pull request; nada na `main`.
+- Na branch `feature/3d-migration`: tudo enviado, inclusive gestos e mapas novos. [PR #8](https://github.com/maicontalgatti/Caminhos-da-Promessa/pull/8) para a `main`.
 - Falta exportar o executável de teste: o último só tem a aldeia.
 
 ## Feito
