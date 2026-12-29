@@ -8,6 +8,13 @@ extends Node3D
 const PX := 16.0
 const PRINTS := 40
 const RAIN := 800
+## Fagulhas por fogueira, poeira de passo ao mesmo tempo, gotas batendo no chão e bancos de bruma.
+const SPARKS := 12
+const KICKS := 40
+const DROPS := 150
+const BANKS := 16
+const KICK_LIFE := 1.4
+const DROP_LIFE := 0.42
 
 var scene: RegionScene3D
 var life: AmbientLife
@@ -36,6 +43,19 @@ var _levels := {"rain": 0.0, "dust": 0.0, "wind": 0.0}
 var _time := 0.0
 var _left := false
 var _ovens: Array[Vector3] = []
+var _spark: MultiMesh
+var _kick: MultiMesh
+var _ring: MultiMesh
+var _splash: MultiMesh
+var _steam: MultiMesh
+var _bank: MultiMesh
+var _kick_i := 0
+var _kicks: Array[Dictionary] = []
+var _drops: Array[Dictionary] = []
+var _banks: Array[Dictionary] = []
+var _mist := 0.0
+## Chão molhado (0..1): o passo não levanta pó.
+var _wet := 0.0
 
 
 func setup(region: RegionScene3D, ambient: AmbientLife) -> void:
@@ -50,6 +70,13 @@ func setup(region: RegionScene3D, ambient: AmbientLife) -> void:
 	_flame = _cards("Flame", 1, 12)
 	_glow = _cards("Fireflies", 2, 24)
 	_prints = _cards("Prints", 3, PRINTS)
+	_spark = _cards("Sparks", 5, SPARKS * 4)
+	_kick = _cards("Kicks", 4, KICKS)
+	_ring = _cards("Rings", 6, DROPS)
+	_splash = _cards("Splashes", 7, DROPS)
+	_steam = _cards("Steam", 8, 32)
+	_bank = _cards("ValleyMist", 9, BANKS)
+	_find_banks()
 	_print_t.resize(PRINTS)
 	_print_t.fill(-1000.0)
 	_print_xf.resize(PRINTS)
@@ -106,9 +133,15 @@ func _cards(label: String, mode: int, count: int) -> MultiMesh:
 	if mode == 3:
 		mesh = PlaneMesh.new()
 		(mesh as PlaneMesh).size = Vector2(0.13, 0.27)
+	elif mode == 6:
+		mesh = PlaneMesh.new()
+		(mesh as PlaneMesh).size = Vector2(0.34, 0.34)
+	elif mode == 9:
+		mesh = QuadMesh.new()
+		(mesh as QuadMesh).size = Vector2(1.0, 0.11)
 	else:
 		mesh = QuadMesh.new()
-		if mode == 1:
+		if mode == 1 or mode == 7:
 			(mesh as QuadMesh).center_offset = Vector3(0, 0.5, 0)
 	var m := ShaderMaterial.new()
 	m.shader = Materials3D.shader("puff")
@@ -180,8 +213,9 @@ static func _butterfly_mesh() -> ArrayMesh:
 
 
 ## `steady` = acesa também de dia (lareira de casa): clarão constante, sem depender da noite.
-func add_fire(at: Vector3, steady := false) -> void:
-	fires.append({"at": at, "steady": steady})
+## `pot` = panela sobre o fogo, que solta vapor.
+func add_fire(at: Vector3, steady := false, pot := false) -> void:
+	fires.append({"at": at, "steady": steady, "pot": pot})
 
 
 func remove_fire(at: Vector3) -> void:
@@ -210,8 +244,39 @@ func footprint(at: Vector3, yaw: float) -> void:
 	_print_i = (_print_i + 1) % PRINTS
 
 
-func update(delta: float, weather: String, night: float, wind: float, actors: Array[Actor3D], shadows_on: bool) -> void:
+## Pé batendo em terra solta. `force` 0..1 conforme o passo e o peso.
+func kick(at: Vector3, force: float) -> void:
+	if _wet > 0.25 or force <= 0.05:
+		return
+	if _kicks.size() < KICKS:
+		_kicks.append({})
+	_kick_i = (_kick_i + 1) % KICKS if _kicks.size() == KICKS else _kicks.size() - 1
+	_kicks[_kick_i] = {"at": Vector3(at.x, scene.height_at(at.x, at.z) + 0.05, at.z), "t": _time, "f": clampf(force, 0.0, 1.0)}
+
+
+## Partes baixas do terreno, afastadas entre si: é onde a bruma da manhã se deita.
+func _find_banks() -> void:
+	if scene.interior:
+		return
+	var spots: Array[Vector3] = []
+	var x := scene.rect.position.x + 4.0
+	while x < scene.rect.end.x - 3.0:
+		var z := scene.rect.position.y + 4.0
+		while z < scene.rect.end.y - 3.0:
+			spots.append(Vector3(x, maxf(scene.height_at(x, z), scene.water_level), z))
+			z += 3.0
+		x += 3.0
+	spots.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.y < b.y)
+	for p in spots.slice(0, maxi(spots.size() / 3, 1)):
+		if _banks.size() >= BANKS:
+			break
+		if _banks.all(func(o: Dictionary) -> bool: return Vector2(o.at.x - p.x, o.at.z - p.z).length() > 10.0):
+			_banks.append({"at": p, "seed": fposmod(p.x * 0.37 + p.z * 0.71, 1.0)})
+
+
+func update(delta: float, weather: String, night: float, wind: float, actors: Array[Actor3D], shadows_on: bool, progress := 0.35, wet := 0.0, eye := Vector3.INF) -> void:
 	_time += delta
+	_wet = wet
 	for k: String in _levels:
 		var on := weather == k or (k == "wind" and weather == "dust")
 		_levels[k] = move_toward(_levels[k], 1.0 if on else 0.0, delta / 3.0)
@@ -223,6 +288,9 @@ func update(delta: float, weather: String, night: float, wind: float, actors: Ar
 			((n.multimesh.mesh as QuadMesh).material as ShaderMaterial).set_shader_parameter("level", lv * lerpf(0.45, 1.0, density))
 	_update_fires(night, wind, weather)
 	_update_soil(wind)
+	_update_kicks(wind)
+	_update_drops(eye)
+	_update_mist(delta, progress, weather, wind)
 	_update_life(weather)
 	_update_prints()
 	_update_blobs(actors, shadows_on)
@@ -232,6 +300,8 @@ func _update_fires(night: float, wind: float, weather: String) -> void:
 	var smoke := 0
 	var flames := 0
 	var n_fire := 0
+	var sparks := 0
+	var steam := 0
 	var wet := weather == "rain"
 	for f in fires:
 		var at: Vector3 = f.at
@@ -249,12 +319,107 @@ func _update_fires(night: float, wind: float, weather: String) -> void:
 			_flame.set_instance_transform(flames, Transform3D(Basis(), at + Vector3(cos(a) * 0.09, 0.10, sin(a) * 0.09)))
 			_flame.set_instance_custom_data(flames, Color(0, 0.92 * minf(lit * 1.6, 1.0), (0.34 + 0.22 * lit) * (1.0 - i * 0.16), i * 0.37))
 			flames += 1
+		var bits := int(round(SPARKS * lerpf(0.35, 1.0, dark) * density * (0.3 if wet else 1.0)))
+		for i in bits:
+			if sparks >= _spark.instance_count:
+				break
+			# cada fagulha tem seu ritmo e muda de caminho a cada subida
+			var life_k := _time * (0.42 + 0.13 * fposmod(i * 0.37, 1.0)) + i * 0.618
+			var k := fposmod(life_k, 1.0)
+			var turn := floorf(life_k) * 2.4 + i * 1.7
+			var out := 0.06 + 0.34 * k
+			var p := at + Vector3(cos(turn) * out + sin(_time * 5.0 + i) * 0.05 * k + wind * k * 1.1, 0.30 + k * (1.2 + 0.7 * fposmod(turn, 1.0)), sin(turn) * out + wind * k * 0.5)
+			_spark.set_instance_transform(sparks, Transform3D(Basis(), p))
+			_spark.set_instance_custom_data(sparks, Color(k, (1.0 - k * k) * lerpf(0.55, 1.0, dark) * (0.6 + 0.4 * sin(_time * 21.0 + i * 3.0)), 0.046 * (1.0 - 0.5 * k), 0))
+			sparks += 1
+		if f.get("pot", false):
+			steam = _steams(steam, at + Vector3(0, 0.62, 0), 5, 0.16, wind)
 		smoke = _puffs(smoke, at + Vector3(0, 0.45, 0), 6, 0.20 if wet else 0.13, wind)
 	for o in _ovens:
 		if night < 0.6:
 			smoke = _puffs(smoke, o + Vector3(0, 1.0, 0), 6, 0.12, wind)
+			steam = _steams(steam, o + Vector3(0, 0.45, 0.75), 3, 0.09, wind)
 	_smoke.visible_instance_count = smoke
 	_flame.visible_instance_count = flames
+	_spark.visible_instance_count = sparks
+	_steam.visible_instance_count = steam
+
+
+## Vapor de panela e de boca de forno: branco, baixo e ligeiro.
+func _steams(from: int, at: Vector3, count: int, strength: float, wind: float) -> int:
+	for i in count:
+		if from >= _steam.instance_count:
+			return from
+		var k := fposmod(_time * 0.42 + float(i) / count, 1.0)
+		var sway := Vector3(sin(_time * 1.3 + i * 2.0), 0, cos(_time * 1.1 + i)) * 0.05 * k
+		_steam.set_instance_transform(from, Transform3D(Basis(), at + sway + Vector3(k * k * (0.10 + wind * 0.9), k * 0.75, k * k * wind * 0.4)))
+		_steam.set_instance_custom_data(from, Color(k, strength * sin(k * PI) * (1.0 - k * 0.5), 0.14 + k * 0.42, i * 0.31))
+		from += 1
+	return from
+
+
+func _update_kicks(wind: float) -> void:
+	var n := 0
+	for d in _kicks:
+		var k: float = (_time - float(d.t)) / KICK_LIFE
+		if k >= 1.0:
+			continue
+		var grow := 1.0 - (1.0 - k) * (1.0 - k)
+		var size := (0.26 + grow * 0.95) * (0.6 + 0.5 * float(d.f))
+		# a carta fica quase toda acima do chão, senão ele a corta em linha reta
+		_kick.set_instance_transform(n, Transform3D(Basis(), d.at + Vector3(k * wind * 0.9, size * 0.36, k * wind * 0.4)))
+		_kick.set_instance_custom_data(n, Color(k, 0.80 * float(d.f) * (1.0 - k) * (1.0 - k), size, fposmod(float(d.t), 1.0)))
+		n += 1
+	_kick.visible_instance_count = n
+
+
+## Gotas batendo perto da câmera: anel deitado (na água, maior e mais claro) e coroa.
+func _update_drops(eye: Vector3) -> void:
+	var level: float = _levels.rain
+	var rings := 0
+	var crowns := 0
+	if level > 0.01 and eye.is_finite() and not scene.interior:
+		var want := int(DROPS * level * lerpf(0.45, 1.0, density))
+		while _drops.size() < want:
+			_drops.append({"t": -randf() * DROP_LIFE, "at": Vector3.INF, "sea": false})
+		for i in want:
+			var d := _drops[i]
+			var k: float = (_time - float(d.t)) / DROP_LIFE
+			if k >= 1.0 or not (d.at as Vector3).is_finite():
+				k = fposmod(k, 1.0)
+				d.t = _time - k * DROP_LIFE
+				# mais juntas perto, onde dá para ver
+				var r := 0.6 + 9.0 * randf()
+				var a := randf() * TAU
+				var x := eye.x + cos(a) * r
+				var z := eye.z + sin(a) * r
+				var y := scene.height_at(x, z)
+				d.sea = y < scene.water_level
+				d.at = Vector3(x, maxf(y, scene.water_level) + 0.02, z)
+			_ring.set_instance_transform(rings, Transform3D(Basis.from_scale(Vector3.ONE * (1.9 if d.sea else 1.0)), d.at))
+			_ring.set_instance_custom_data(rings, Color(k, (0.70 if d.sea else 0.45) * (1.0 - k), 1, 0))
+			rings += 1
+			_splash.set_instance_transform(crowns, Transform3D(Basis(), d.at))
+			_splash.set_instance_custom_data(crowns, Color(k, 0.50 * (1.0 - k * 0.6), 0.15, 0))
+			crowns += 1
+	_ring.visible_instance_count = rings
+	_splash.visible_instance_count = crowns
+
+
+## Bruma baixa: só no começo da manhã, sem chuva, areia nem vento forte.
+func _update_mist(delta: float, progress: float, weather: String, wind: float) -> void:
+	var want := (1.0 - smoothstep(0.09, 0.19, progress)) * (0.0 if weather in ["rain", "dust", "wind"] else 1.0)
+	_mist = want if _time <= delta * 1.5 else move_toward(_mist, want, delta / 4.0)
+	var n := 0
+	if _mist > 0.01:
+		for i in int(ceil(_banks.size() * lerpf(0.5, 1.0, density))):
+			var b := _banks[i]
+			var s: float = 24.0 + 10.0 * b.seed
+			var drift := Vector3(sin(_time * 0.05 + b.seed * 9.0) * 1.8 + wind, 0, cos(_time * 0.04 + b.seed * 5.0) * 0.8)
+			_bank.set_instance_transform(n, Transform3D(Basis(), b.at + drift + Vector3(0, s * 0.040, 0)))
+			_bank.set_instance_custom_data(n, Color(0, 0.42 * _mist, s, b.seed))
+			n += 1
+	_bank.visible_instance_count = n
 
 
 ## Pó que sobe do chão, abre e some.

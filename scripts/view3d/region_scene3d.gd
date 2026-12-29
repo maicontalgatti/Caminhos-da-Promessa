@@ -30,6 +30,8 @@ var lod0_dist := 13.0
 var lod1_dist := 30.0
 var tree_dist := 190.0
 var grass_density := 1.0
+## Altura da água aberta da região (INF negativo = não há).
+var water_level := -INF
 var grass_dist := 26.0
 var shadows_on := true
 
@@ -71,6 +73,7 @@ func build(folder: String) -> bool:
 		_add_static(base + folder + "_static.glb", "Static", false)
 		return true
 	_read_heights(data.height)
+	water_level = float(data.get("water", -INF))
 	_add_static(base + "terrain.glb", "Terrain", false)
 	_add_static(base + folder + "_static.glb", "Static", true)
 	var tm := Materials3D.terrain()

@@ -317,6 +317,44 @@ func _shot_poeira() -> void:
 	await wait(3.0)
 
 
+## Etapa 3: pó do passo, gotas no chão, fagulhas, vapor e bruma da manhã. Vale em qualquer região.
+func _shot_particulas() -> void:
+	view.force_progress = 0.35
+	view.rig._dist_t = 3.4
+	view.rig._pitch_t = 14.0
+	Input.action_press("run")
+	hold("move_right")
+	await wait(0.9)
+	await snap("po")
+	hold("move_right", false)
+	Input.action_release("run")
+	await wait(0.8)
+	await snap("pegadas")
+	view.force_weather = "rain"
+	await wait(5.0)
+	await snap("gotas")
+	view.force_weather = "clear"
+	view.rig._dist_t = 11.0
+	view.force_progress = 0.04
+	await wait(6.0)
+	await snap("bruma")
+	view.force_progress = 0.35
+
+
+## A primeira fogueira da região, de perto, de dia e à noite.
+func _shot_brasa() -> void:
+	if view.fx.fires.is_empty():
+		push_error("play_shot: não há fogueira aqui")
+		return
+	var at: Vector3 = view.fx.fires[0].at
+	for p: float in [0.35, 0.88]:
+		view.force_progress = p
+		await put(at.x, at.z + 1.5, 0.5, 10.0, 2.6)
+		await wait(1.0)
+		await snap("brasa_%s" % ("dia" if p < 0.5 else "noite"))
+	view.force_progress = 0.35
+
+
 ## Sombras de nuvem no chão, do alto e em dois instantes: as manchas têm de ter andado.
 func _shot_nuvens() -> void:
 	view.force_weather = "clouds"

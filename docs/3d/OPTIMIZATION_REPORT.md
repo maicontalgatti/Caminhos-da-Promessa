@@ -113,6 +113,16 @@ Aldeia, 1280×720, tempo limpo, duas rodadas de cada.
 | | Médio | 326 e 328 | 318 e 317 | 2,39 | 2,47 | 5,3 |
 | 2. Cenas dirigidas | Baixo | 437 e 436 | 433 e 441 | 1,65 | 1,65 | não anotado |
 | | Médio | 318 e 317 | 314 e 317 | 2,47 | 2,47 | não anotado |
+| 3. Partículas e vapor, dia | Baixo | 434 | 423 | 1,67 | 1,66 | 4,6 |
+| | Médio | 315 | 318 | 2,50 | 2,51 | 5,1 |
+| 3. Com chuva | Baixo | 426 e 433 | 431 e 423 | 1,66 | 1,68 | 4,9 |
+| | Médio | 314 e 317 | 310 e 313 | 2,51 | 2,53 | 5,4 |
+| 3. Manhã com bruma | Baixo | 430 | 413 | 1,67 | 1,74 | 4,4 |
+| | Médio | 315 | 304 | 2,54 | 2,66 | 5,1 |
+
+Na etapa 3 o "antes" é o commit da etapa 2, medido na mesma sessão. Dia e manhã tiveram uma rodada só.
+Desenhos no Médio (pico, não média): 148 → 150 de dia, 147 → 151 com chuva, 158 → 161 de manhã. A meta é menos de 150; de manhã o pico já passava antes.
+O `bench` agora aceita tempo e hora no fim da linha: `... canaan_village rain 0.35`.
 
 A etapa 2 não custa nada fora das cenas. Dentro delas não houve medição sem limite de quadros: nas 89 fotos das seis cenas (Baixo e Médio) o jogo
 ficou no limite de 60 FPS, com até 231 mil triângulos (caravana em Dotã, no Médio).

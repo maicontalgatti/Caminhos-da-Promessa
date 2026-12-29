@@ -25,6 +25,8 @@ Seções da v0.7: `quests` (jogador automático leva as dez missões novas do co
 `systems` (relógio, tempo, modos, laços, árvore) e `routines` (caminhos dos moradores e pastoreio nos mapas reais).
 Versão 3D: `view3d` (cenário bate com o mapa 2D, viagem aldeia → estrada → Dotã → interior, juntas dos personagens, bebedouro, tamanho da interface, sensibilidade do mouse, níveis, variantes de shader, entrar e sair do 3D, primeira pessoa, save intacto). Desempenho é medido à parte: [OPTIMIZATION_REPORT](../3d/OPTIMIZATION_REPORT.md).
 
+**Na branch do 3D, com partículas e vapor (2026-12-29, Linux, `tools/run_tests.sh`):** suíte 3338/3338 em 14 seções (`view3d` 499), fluxo 31/31, validação, fábrica e sons sem erros.
+
 **Na branch do 3D, com as cenas dirigidas (2026-12-29, Linux, `tools/run_tests.sh`):** suíte 3327/3327 em 14 seções (`view3d` 488), fluxo 31/31, validação, fábrica e sons sem erros. `view3d` agora toca e pula as 12 cenas em 3D.
 
 **Na branch do 3D, com as nuvens (2026-12-29, Linux, `tools/run_tests.sh`):** suíte 3208/3208 em 14 seções (`view3d` 369), fluxo 31/31, validação, fábrica e sons sem erros; 35 s no total.

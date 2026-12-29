@@ -1,7 +1,7 @@
 extends Node
 ## Mede o jogo 3D de verdade (partida aberta, moradores, interface) num roteiro fixo
 ## e grava os números. Sem vsync e sem limite de quadros.
-##   godot --path . res://tools/view3d/bench.tscn -- <saida.json> <presets csv> <LxA> [segundos por ponto] [região]
+##   godot --path . res://tools/view3d/bench.tscn -- <saida.json> <presets csv> <LxA> [segundos por ponto] [região] [tempo] [hora 0..1]
 ## Rode com APPDATA apontando para uma pasta descartável e nada pesado ao lado.
 const SPOTS := {"canaan_village": [
 	# x, z, giro, inclinação, distância, primeira pessoa
@@ -96,8 +96,11 @@ func _ready() -> void:
 	await get_tree().create_timer(1.0).timeout
 	view = View3D.current
 	player = get_tree().get_first_node_in_group("player")
-	view.force_weather = "clear"
-	view.force_progress = 0.35
+	view.force_weather = a[5] if a.size() > 5 else "clear"
+	view.force_progress = float(a[6]) if a.size() > 6 else 0.35
+	if a.size() > 5:
+		# o tempo entra aos poucos
+		await get_tree().create_timer(6.0).timeout
 	var vp := get_viewport()
 	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
 	var res := {"gpu": RenderingServer.get_video_adapter_name(), "api": RenderingServer.get_video_adapter_api_version(), "window": "%dx%d" % [get_window().size.x, get_window().size.y], "load_ms": load_ms, "presets": {}}

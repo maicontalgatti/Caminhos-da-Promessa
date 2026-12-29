@@ -21,7 +21,7 @@ Fazer uma por vez, na ordem, com commit no fim de cada uma. As etapas 1, 3, 4 e 
 |---|---|---|---|
 | 1 | Nuvens em movimento com sombra no chão | B1 | [x] 2026-12-29 |
 | 2 | Cenas dirigidas em 3D: base e as cenas simples | A1 a A4 | [x] 2026-12-29 |
-| 3 | Partículas novas e vapor | B2, B3 | [ ] |
+| 3 | Partículas novas e vapor | B2, B3 | [x] 2026-12-29 |
 | 4 | Raios de luz | B4 | [ ] |
 | 5 | Ondas e reflexo do céu na água | B5, B6 | [ ] |
 | 6 | Cenas com efeito: pastores, deserto, Galileia e mar | A5 | [ ] |
@@ -115,8 +115,8 @@ A lista "Fora do projeto" do [PERFORMANCE_BUDGET](PERFORMANCE_BUDGET.md) continu
 | Terreno fractal | Feito | `tools/art3d/make_hills.py`: ruído fractal com erosão |
 | Vegetação procedural | Feito | Capim por umidade, secura e distância dos caminhos |
 | Nuvens volumétricas | Adaptar | B1 |
-| Simulação de partículas | Ampliar | B2 |
-| Vapor volumétrico | Adaptar | B3 |
+| Simulação de partículas | Feito | B2 |
+| Vapor volumétrico | Feito em cartas | B3 |
 | Raios de luz | Adaptar | B4 |
 | Espectro de ondas | Ampliar | B5 |
 | Reflexos com ray tracing | Adaptar | B6 |
@@ -136,16 +136,16 @@ Como era: o céu é uma foto parada por fase do dia (`scripts/view3d/shaders/sky
 - [x] **Armadilha:** céu que usa `TIME` pode fazer o motor refazer o mapa de luz do céu a cada quadro. O jogo não usa essa luz; medir e, se pesar, desviar com `AT_CUBEMAP_PASS`.
 
 ### B2. Partículas
-Padrão da casa em `scripts/view3d/effects3d.gd`: um `MultiMesh` por tipo, uma chamada de desenho, e o shader `puff.gdshader` com um `mode` por efeito (0 fumaça, 1 chama, 2 vaga-lume, 3 pegada). O próximo livre é o 4.
-- [ ] Fagulhas subindo das fogueiras acesas, mais à noite; menos com chuva.
-- [ ] Poeira no passo em terra seca. `Actor3D.stepped` avisa cada pé no chão, mas só o viajante está ligado (`View3D._on_step()`); ligar também rebanhos e jumentos próximos. Sem poeira com o chão molhado (`v3_wind.w`).
-- [ ] Respingos e anéis de chuva no chão e na água, perto da câmera.
-- [ ] Respeitar `Effects3D.density`, que já segue a opção de vegetação.
+Padrão da casa em `scripts/view3d/effects3d.gd`: um `MultiMesh` por tipo, uma chamada de desenho, e o shader `puff.gdshader` com um `mode` por efeito (0 fumaça, 1 chama, 2 vaga-lume, 3 pegada). Em uso até o 9 (4 pó, 5 fagulha, 6 anel, 7 respingo, 8 vapor, 9 bruma); o próximo livre é o 10.
+- [x] Fagulhas subindo das fogueiras acesas, mais à noite; menos com chuva.
+- [x] Poeira no passo em terra seca. `Actor3D.stepped` avisa cada pé no chão, mas só o viajante está ligado (`View3D._on_step()`); ligar também rebanhos e jumentos próximos. Sem poeira com o chão molhado (`v3_wind.w`).
+- [x] Respingos e anéis de chuva no chão e na água, perto da câmera.
+- [x] Respeitar `Effects3D.density`, que já segue a opção de vegetação.
 
 ### B3. Vapor
-- [ ] Panela no fogo (`P.firepit` tem a panela a uns 0,55 m do chão), forno e bruma baixa no vale de manhã. A neblina por altura já existe em `aerial()`; aqui são cartas largas e quase transparentes.
-- [ ] Sumir ao chegar perto da câmera, para não encher a tela. Não ler a profundidade da cena: exige uma cópia do quadro, cara na GPU integrada.
-- [ ] A coluna de nuvem do Êxodo (A5) usa a mesma técnica.
+- [x] Panela no fogo (`P.firepit` tem a panela a uns 0,55 m do chão), forno e bruma baixa no vale de manhã. A neblina por altura já existe em `aerial()`; aqui são cartas largas e quase transparentes.
+- [x] Sumir ao chegar perto da câmera, para não encher a tela. Não ler a profundidade da cena: exige uma cópia do quadro, cara na GPU integrada.
+- [ ] (Etapa 6) A coluna de nuvem do Êxodo (A5) usa a mesma técnica.
 
 ### B4. Raios de luz
 - [ ] Feixes de cartas translúcidas entre as copas, na direção de `v3_sun_dir`, só de manhã e à tarde e com sol. Força conforme o ângulo entre a câmera e o sol.

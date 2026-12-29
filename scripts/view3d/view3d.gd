@@ -386,7 +386,7 @@ func _read_solids() -> void:
 		var id: String = n.scene_file_path.get_file().get_basename()
 		var p := to_3d((n as Node2D).global_position, scene)
 		if id in ["firepit", "firepit_out", "bread_stone_fire", "hearth"]:
-			fx.add_fire(p, scene.interior)
+			fx.add_fire(p, scene.interior, id.begins_with("firepit"))
 		elif id in ["oven", "oven_plain"]:
 			fx.add_oven(p + Vector3(0, 0, -0.45))
 		elif CROWDS.has(id):
@@ -492,6 +492,8 @@ func _sync() -> void:
 				a.give_staff(_prop_meshes.staff)
 		elif _who(node) in STAFF:
 			a.give_staff(_prop_meshes.staff)
+		if a.animal:
+			a.stepped.connect(_on_hoof.bind(a))
 		actors.append(a)
 	_sync_props()
 
@@ -554,7 +556,7 @@ func _sync_props() -> void:
 			if mesh_id == "spring":
 				mi.add_child(Spring3D.new())
 			elif mesh_id == "firepit_out":
-				fx.add_fire(at)
+				fx.add_fire(at, false, true)
 				mi.tree_exiting.connect(_put_out.bind(at))
 			elif mesh_id == "garden_pool":
 				mi.add_child(_pool_water())
@@ -647,7 +649,7 @@ func _process(delta: float) -> void:
 	fx.scene_dust.clear()
 	if stage:
 		fx.scene_dust.assign(stage.dust())
-	fx.update(delta, _weather(), sky.night_amount, sky.wind_strength(), actors, sky.casts())
+	fx.update(delta, _weather(), sky.night_amount, sky.wind_strength(), actors, sky.casts(), _progress(), sky.wetness(), traveler.position if rig.stage_zoom <= 0.0 or not pan.is_finite() else pan)
 	_update_overlay(delta)
 
 
@@ -758,6 +760,16 @@ func _on_step() -> void:
 	player.sprite.step.emit()
 	if player.real_speed > player.step_min_speed and map.surface_at(player.global_position) in AmbientLife.PRINT_ON:
 		fx.footprint(traveler.position, traveler.rotation.y)
+		fx.kick(traveler.position - traveler.basis.z * 0.12, clampf((traveler.speed - 0.6) / 4.0, 0.12, 1.0))
+
+
+## Patas de rebanho, jumento e camelo por perto também levantam pó na terra seca.
+func _on_hoof(a: Actor3D) -> void:
+	if not a.visible or not is_instance_valid(a.source) or a.position.distance_squared_to(rig.global_position) > 400.0:
+		return
+	if a.model in ["cat", "goose"] or not map.surface_at((a.source as Node2D).global_position) in AmbientLife.PRINT_ON:
+		return
+	fx.kick(a.position + Vector3(randf_range(-0.2, 0.2), 0, randf_range(-0.3, 0.3)), {"camel": 0.9, "donkey": 0.6, "cattle": 0.8}.get(a.model, 0.35))
 
 
 func _on_focus(target: Interactable) -> void:

@@ -1,5 +1,23 @@
 # Histórico de implementação
 
+## 2026-12-29 — Versão 3D: partículas e vapor (Claude, branch `feature/3d-migration`)
+
+### Pedido
+ROADMAP_3D, etapa 3 (B2 e B3).
+
+### O que mudou
+- `effects3d.gd` e `puff.gdshader`: fagulhas, vapor, pó do passo, anéis e respingos de chuva, bruma da manhã. Ver "Partículas" em [ARCHITECTURE_3D](3d/ARCHITECTURE_3D.md).
+- Correção: o shader escrevia `POSITION` só no ramo das cartas em pé, e as pegadas (carta deitada) não eram desenhadas.
+- `bench`: tempo e hora opcionais. `play_shot`: `particulas` e `brasa`.
+
+### Verificado
+- Suíte 3338/3338 (`view3d` 499), fluxo 31/31, validação, fábrica e sons sem erros.
+- Fotos no Baixo e no Médio: aldeia (dia, noite, chuva, manhã); só no Médio, Dotã e colinas de Belém; só no Baixo, margem da Galileia.
+- FPS antes e depois em [OPTIMIZATION_REPORT](3d/OPTIMIZATION_REPORT.md).
+
+### Não verificado
+- Movimento contínuo visto por uma pessoa; anéis de chuva sobre a água em foto; pó dos animais em foto; HD 4400 e UHD 630; `check_wiki.ps1` (sem PowerShell).
+
 ## 2026-12-29 — Versão 3D: cenas dirigidas em 3D (Claude, branch `feature/3d-migration`)
 
 ### Pedido

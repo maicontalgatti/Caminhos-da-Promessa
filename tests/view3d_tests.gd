@@ -238,6 +238,7 @@ func test_travel() -> void:
 			scenes += await _scenes(view, game, region)
 			if region == "canaan_village":
 				await _well_edge(view)
+				_particles(view)
 	check(scenes == 12, "as 12 cenas dirigidas foram tocadas em 3D (%d)" % scenes)
 	game.queue_free()
 	await wait(3)
@@ -615,6 +616,41 @@ func test_clouds() -> void:
 	var re := RegEx.create_from_string("global uniform \\w+ (\\w+);")
 	for m in re.search_all(FileAccess.get_file_as_string(Materials3D.SHADERS + "common.gdshaderinc")):
 		check(ProjectSettings.has_setting("shader_globals/" + m.get_string(1)), "%s está declarada em project.godot" % m.get_string(1))
+
+
+## Etapa 3: fagulhas, vapor, pó, gotas e bruma aparecem quando devem e só quando devem.
+func _particles(view: View3D) -> void:
+	var fx := view.fx
+	var none: Array[Actor3D] = []
+	var at := view.traveler.position
+	var run := func(weather: String, night: float, progress: float, wet: float, secs: float) -> void:
+		for i in int(secs * 10.0):
+			fx.update(0.1, weather, night, 0.1, none, true, progress, wet, at)
+	run.call("clear", 0.0, 0.35, 0.0, 6.0)
+	var day := fx._spark.visible_instance_count
+	check(day > 0 and fx._steam.visible_instance_count > 0, "a fogueira solta fagulhas e a panela, vapor")
+	check(fx._ring.visible_instance_count == 0 and fx._bank.visible_instance_count == 0, "sem chuva não há gotas; de dia não há bruma")
+	run.call("clear", 1.0, 0.88, 0.0, 1.0)
+	check(fx._spark.visible_instance_count > day, "à noite sobem mais fagulhas (%d > %d)" % [fx._spark.visible_instance_count, day])
+	fx.kick(at, 1.0)
+	run.call("clear", 0.0, 0.35, 0.0, 0.2)
+	check(fx._kick.visible_instance_count == 1, "o passo na terra seca levanta pó")
+	run.call("clear", 0.0, 0.35, 0.0, 2.0)
+	check(fx._kick.visible_instance_count == 0, "o pó baixa sozinho")
+	run.call("rain", 0.0, 0.35, 0.9, 4.0)
+	check(fx._ring.visible_instance_count > 0 and fx._ring.visible_instance_count == fx._splash.visible_instance_count, "a chuva faz anéis e respingos")
+	check(fx._spark.visible_instance_count < day, "com chuva sobem menos fagulhas")
+	fx.kick(at, 1.0)
+	run.call("rain", 0.0, 0.35, 0.9, 0.2)
+	check(fx._kick.visible_instance_count == 0, "chão molhado não levanta pó")
+	run.call("clear", 0.0, 0.02, 0.0, 6.0)
+	check(fx._bank.visible_instance_count > 0, "de manhã cedo a bruma se deita nas partes baixas")
+	run.call("wind", 0.0, 0.02, 0.0, 6.0)
+	check(fx._bank.visible_instance_count == 0, "o vento leva a bruma")
+	run.call("clear", 0.0, 0.35, 0.0, 6.0)
+	# as cartas deitadas (pegada e anel) precisam escrever POSITION como as outras
+	var code := FileAccess.get_file_as_string(Materials3D.SHADERS + "puff.gdshader")
+	check(code.count("POSITION = ") == 2, "pegada e anel também escrevem POSITION")
 
 
 func test_shader_variants() -> void:

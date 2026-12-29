@@ -34,6 +34,15 @@ View3D ── RegionScene3D (terreno, cenário, plantas, capim)
 
 Os 15 mapas têm cenário 3D. Se um mapa novo não tiver pasta em `assets/3d/`, ele abre em 2D, com um aviso na tela na primeira visita.
 
+## Partículas
+Todas em `effects3d.gd`, um `MultiMesh` por tipo, com `puff.gdshader`. Contagem conforme `density` (opção de vegetação).
+- **Fogueira:** fagulhas (mais à noite, menos com chuva) e vapor nas que têm panela; vapor também na boca do forno.
+- **Passo:** pó em terra e areia secas, do viajante e dos animais a menos de 20 m da câmera. Chão molhado não levanta pó.
+- **Chuva:** anel e respingo no chão e na água (`RegionScene3D.water_level`), em volta do viajante.
+- **Bruma:** cartas largas nas partes mais baixas do terreno, só no começo da manhã e sem vento, chuva ou areia.
+
+**Armadilha:** shader que escreve `POSITION` em um ramo tem de escrever em todos; foi o que escondia as pegadas.
+
 ## Cenas dirigidas
 O `SceneDirector` toca a cena no mapa 2D escondido, e o 3D mostra (`View3D.begin_scene()` / `end_scene()`).
 - **Figurantes:** cada `SceneActor` ganha corpo no mesmo quadro em que nasce. `Stage3D.CAST` diz o corpo de cada tipo; família são três e rebanho, cinco. Silhueta do 2D continua vulto: a mesma cor escura no corpo inteiro (`Actor3D.darken()`), sem rosto visível.

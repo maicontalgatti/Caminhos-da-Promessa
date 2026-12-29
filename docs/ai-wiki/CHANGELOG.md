@@ -3,6 +3,11 @@
 Resumo por versão/entrega. Detalhes, problemas corrigidos e o que não foi verificado estão em
 [docs/implementation_log.md](../implementation_log.md).
 
+## 2026-12-29 — Versão 3D: partículas e vapor (branch `feature/3d-migration`)
+- **Novo:** fagulhas e vapor nas fogueiras e fornos, pó no passo (viajante e animais), gotas batendo no chão e na água, bruma baixa de manhã.
+- **Correção:** as pegadas do viajante em 3D não apareciam; agora aparecem.
+- Suíte 3338/3338, fluxo 31/31. Custo de até 4% do FPS, de manhã cedo.
+
 ## 2026-12-29 — Versão 3D: cenas dirigidas (branch `feature/3d-migration`)
 - **As cenas dirigidas tocam em 3D**, sem voltar ao mapa 2D: câmera, figurantes, poses, luz, vento, chuva e poeira. Personagens bíblicos seguem como vultos escuros, sem rosto.
 - **Novo:** cinco poses para todas as pessoas, camelo de carga e cajado na mão (cenas, Naama, Keren, Hadar, Gadi e o comprado na feira).
